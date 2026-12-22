@@ -29,6 +29,7 @@ type
   CliOptions* = object
     paths*: seq[string]       ## project roots; empty means the catalog scan
     categories*: seq[string]
+    listCategories*: bool      ## `-c` without a value
     minSize*: int64
     depth*: int               ## -1 means unlimited
     items*: int               ## child rows shown per location; -1 means all
@@ -55,7 +56,7 @@ const
   DefaultItems* = 5
 
 const OptionSpecs*: seq[OptionSpec] = @[
-  OptionSpec(shortName: "-c", longName: "--category", description: "show only this category (repeatable)", argKind: akString, argName: "name", repeatable: true),
+  OptionSpec(shortName: "-c", longName: "--category", description: "show only this category (repeatable); no name lists them", argKind: akString, argName: "name", repeatable: true),
   OptionSpec(shortName: "-m", longName: "--min-size", description: "hide rows smaller than this, e.g. 500M or 2G (default 100M)", argKind: akString, argName: "size"),
   OptionSpec(shortName: "-a", longName: "--all", description: "show every row, whatever its size", argKind: akNone),
   OptionSpec(shortName: "-L", longName: "--depth", description: "limit tree depth", argKind: akInt, argName: "n"),
@@ -234,6 +235,12 @@ proc parseArgs*(argv: seq[string], env = EnvOptions()): CliOptions =
         if hasVal:
           argVal = val
         else:
+          if spec.longName == "--category" and
+              (i + 1 >= argv.len or argv[i + 1].startsWith("-")):
+            # Without a value the flag lists the categories to choose from.
+            result.listCategories = true
+            inc i
+            continue
           inc i
           if i >= argv.len:
             raise newException(ValueError, "missing value for " & flag)

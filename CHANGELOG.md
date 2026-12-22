@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `-c` without a name lists the categories and how many tools each has.
+
 ## 0.1.2
 
 - Linux binaries are static, so they run on any distribution. The earlier

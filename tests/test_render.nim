@@ -70,6 +70,10 @@ suite "options":
     let o = parseArgs(@["-c", "js,lang", "--category=ai", "-m", "1G", "-L", "2", "--safe",
                         "-i", "~/code", "/tmp"])
     check o.categories == @["js", "lang", "ai"]
+    check not o.listCategories
+    check parseArgs(@["-c"]).listCategories
+    check parseArgs(@["--category", "--all"]).listCategories
+    check parseArgs(@["--category", "--all"]).minSize == 0
     check o.minSize == 1024 * 1024 * 1024
     check o.depth == 2
     check o.safeOnly and o.info

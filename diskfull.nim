@@ -237,6 +237,15 @@ proc main() =
   for c in cli.categories:
     if categoryIndex(c) == Categories.high and c != Categories[^1].id:
       fail("unknown category: " & c & " (expected one of " & categoryList() & ")")
+  if cli.listCategories:
+    let cat = loadCatalog()
+    var tools: array[Categories.len, int]
+    for t in cat.tools: inc tools[categoryIndex(t.cat)]
+    for i, c in Categories:
+      if tools[i] > 0:
+        stdout.write(c.id.alignLeft(10) & " " & c.label.alignLeft(22) &
+                     plural(tools[i], "tool", "tools") & "\n")
+    quit(0)
   interrupt.install()
   when defined(macosx): refuseDownloads()
   let cat = loadCatalog()

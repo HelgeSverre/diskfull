@@ -190,7 +190,7 @@ diskfull [options] <dir>...  build output and dependencies of the projects in <d
 
 | Flag | Effect | Environment variable |
 | --- | --- | --- |
-| `-c`, `--category <name>` | Show only this category; repeat or separate with commas | — |
+| `-c`, `--category <name>` | Show only this category; repeat or separate with commas. Without a name, lists the categories | — |
 | `-m`, `--min-size <size>` | Hide rows smaller than this, such as `500M` or `2G` (default `100M`) | `DISKFULL_MIN_SIZE=<size>` |
 | `-a`, `--all` | Show every row and every child row | — |
 | `-L`, `--depth <n>` | Limit tree depth; `-1` means unlimited | `DISKFULL_DEPTH=<n>` |
