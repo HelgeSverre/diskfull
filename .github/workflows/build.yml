@@ -30,13 +30,13 @@ jobs:
             arch: x86_64
             target: linux
             exe: ""
-            extra: ""
+            extra: "--gcc.exe:musl-gcc --gcc.linkerexe:musl-gcc --passL:-static"
             nim_url: https://nim-lang.org/download/nim-2.2.8-linux_x64.tar.xz
           - os: ubuntu-24.04-arm
             arch: arm64
             target: linux
             exe: ""
-            extra: ""
+            extra: "--gcc.exe:musl-gcc --gcc.linkerexe:musl-gcc --passL:-static"
             nim_url: https://nim-lang.org/download/nim-2.2.8-linux_arm64.tar.xz
           - os: windows-latest
             arch: x86_64
@@ -58,6 +58,12 @@ jobs:
             tar -xf nim.tar.xz
           fi
           echo "$(pwd)/nim-2.2.8/bin" >> "$GITHUB_PATH"
+
+      # Linux binaries are linked statically against musl, so they run on
+      # any distribution whatever its glibc version.
+      - name: Install musl
+        if: matrix.target == 'linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
 
       - name: Tests
         shell: bash
@@ -88,6 +94,15 @@ jobs:
           cat smoke_projects.txt
           grep -q "node_modules" smoke_projects.txt
           grep -Eq "1 director(y|ies) of 1 project" smoke_projects.txt
+
+      - name: Runs on older distributions
+        if: matrix.target == 'linux'
+        shell: bash
+        run: |
+          bin="diskfull-${{ matrix.target }}-${{ matrix.arch }}"
+          for image in ubuntu:20.04 debian:11 alpine:3.20; do
+            docker run --rm -v "$PWD/dist:/d:ro" "$image" "/d/$bin" --version | grep -q "^diskfull "
+          done
 
       - name: Archive (Homebrew / installers)
         shell: bash

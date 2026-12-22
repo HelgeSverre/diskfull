@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Linux binaries are static, so they run on any distribution. The earlier
+  ones needed glibc 2.38 and did not start on Ubuntu 22.04 or Debian 12.
+
 ## 0.1.1
 
 - Windows: directories are listed with `FindFirstFileEx`, so no file is
