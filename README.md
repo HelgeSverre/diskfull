@@ -19,8 +19,17 @@ command of each tool; you run the command.
 
 ## Install
 
-Requires [Nim 2.0+](https://nim-lang.org/install.html) and
-[just](https://github.com/casey/just).
+With Homebrew on macOS or Linux:
+
+```sh
+brew install helgesverre/tap/diskfull
+```
+
+Binaries for macOS, Linux and Windows are on the
+[releases page](https://github.com/HelgeSverre/diskfull/releases).
+
+To build from source you need [Nim 2.0+](https://nim-lang.org/install.html)
+and [just](https://github.com/casey/just).
 
 ```sh
 git clone https://github.com/HelgeSverre/diskfull.git
