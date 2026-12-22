@@ -38,7 +38,7 @@ class Diskfull < Formula
 
   def install
     bin.install "diskfull"
-    generate_completions_from_executable(bin/"diskfull", "--completions", shells: [:bash, :zsh, :fish])
+    generate_completions_from_executable(bin/"diskfull", "--completions")
   end
 
   test do
