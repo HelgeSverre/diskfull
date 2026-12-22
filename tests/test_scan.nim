@@ -120,7 +120,7 @@ suite "project artifacts":
     s.finish()
     for f in s.found:
       if f.rule >= 0:
-        result.add relativePath(f.path, root) & " #" & $f.rule & " @" &
+        result.add relativePath(f.path, root).replace('\\', '/') & " #" & $f.rule & " @" &
           relativePath(f.project, root)
 
   test "markers decide generic names and matches are not searched further":

@@ -5,12 +5,21 @@ proc fill(path: string, bytes: int) =
   createDir(parentDir(path))
   writeFile(path, repeat('x', bytes))
 
+when defined(posix): import std/posix
+
 proc duBytes(path: string): int64 =
   when defined(windows):
     # No allocated sizes on Windows: the scanner reports file lengths.
     for f in walkDirRec(path): result += getFileSize(f)
   else:
     result = parseBiggestInt(execProcess("du", args = ["-sk", path], options = {poUsePath}).split('\t')[0]) * 1024
+
+proc ownBytes(dir: string): int64 =
+  ## Blocks of the directory itself, which `du` counts and which belong to
+  ## no row when the directory is only the parent of the scanned ones.
+  when defined(posix):
+    var st: Stat
+    if stat(dir.cstring, st) == 0: result = int64(st.st_blocks) * 512
 
 proc find(rows: seq[Row], label: string): Row =
   for r in rows:
@@ -66,7 +75,7 @@ cat = system
     s.finish()
     var sum: Summary
     let rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1), @[], sum)
-    check sum.bytes == duBytes(real)
+    check sum.bytes == duBytes(real) - ownBytes(real)
     check sum.rows == 4
     check find(rows, "Cache").bytes == duBytes(real / "caches" / "known")
     let other = find(rows, "Caches")
