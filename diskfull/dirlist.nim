@@ -27,6 +27,10 @@ type
 
 const BufSize* = 256 * 1024
 
+var listedDirAlloc* {.threadvar.}: int64
+  ## Blocks held by the directory `entries` listed last on this thread.
+  ## Zero on APFS and wherever the backend cannot tell.
+
 proc `$`*(e: Entry): string =
   result = newString(e.nameLen)
   if e.nameLen > 0:
@@ -162,6 +166,7 @@ elif defined(posix):
   var AT_SYMLINK_NOFOLLOW {.importc, header: "<fcntl.h>".}: cint
 
   iterator entries*(path: string, buf: pointer, status: var ListStatus): Entry =
+    listedDirAlloc = 0
     let d = opendir(path.cstring)
     if d == nil:
       status = statusFromErrno()
@@ -169,7 +174,7 @@ elif defined(posix):
       status = lsOk
       let dfd = dirfd(d)
       var rootSt: Stat
-      discard fstat(dfd, rootSt)
+      if fstat(dfd, rootSt) == 0: listedDirAlloc = int64(rootSt.st_blocks) * 512
       while true:
         let ent = readdir(d)
         if ent == nil: break

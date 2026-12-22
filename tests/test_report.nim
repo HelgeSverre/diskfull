@@ -6,7 +6,11 @@ proc fill(path: string, bytes: int) =
   writeFile(path, repeat('x', bytes))
 
 proc duBytes(path: string): int64 =
-  parseBiggestInt(execProcess("du", args = ["-sk", path], options = {poUsePath}).split('\t')[0]) * 1024
+  when defined(windows):
+    # No allocated sizes on Windows: the scanner reports file lengths.
+    for f in walkDirRec(path): result += getFileSize(f)
+  else:
+    result = parseBiggestInt(execProcess("du", args = ["-sk", path], options = {poUsePath}).split('\t')[0]) * 1024
 
 proc find(rows: seq[Row], label: string): Row =
   for r in rows:

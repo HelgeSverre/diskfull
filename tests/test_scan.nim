@@ -5,8 +5,12 @@ proc fill(path: string, bytes: int) =
   createDir(parentDir(path))
   writeFile(path, repeat('x', bytes))
 
-proc duKb(path: string): int64 =
-  parseBiggestInt(execProcess("du", args = ["-sk", path], options = {poUsePath}).split('\t')[0])
+proc duBytes(path: string): int64 =
+  when defined(windows):
+    # No allocated sizes on Windows: the scanner reports file lengths.
+    for f in walkDirRec(path): result += getFileSize(f)
+  else:
+    result = parseBiggestInt(execProcess("du", args = ["-sk", path], options = {poUsePath}).split('\t')[0]) * 1024
 
 proc bytesOf(s: ptr Scanner, i: int): int64 = s.found[i].slot.bytes.load
 
@@ -18,7 +22,7 @@ suite "sizing":
       for f in 0 ..< 20:
         fill(root / ("d" & $d) / "sub" / ("f" & $f), 1000 * (f + 1))
     fill(root / "top", 123456)
-    let expected = duKb(root) * 1024
+    let expected = duBytes(root)
     for workers in [1, 2, 8]:
       let s = newScanner()
       let i = s.addRoot(root)
@@ -43,7 +47,7 @@ suite "sizing":
       let i = s.addRoot(root)
       s.start(4)
       s.finish()
-      check s.bytesOf(i) == duKb(root) * 1024
+      check s.bytesOf(i) == duBytes(root)
       check s.bytesOf(i) < 800_000
 
   test "a claimed directory is left out of its parent":
@@ -61,9 +65,9 @@ suite "sizing":
     let file = s.addFile(root / "image.raw")
     s.start(2)
     s.finish()
-    check s.bytesOf(inner) == duKb(root / "inner") * 1024
+    check s.bytesOf(inner) == duBytes(root / "inner")
     check s.bytesOf(file) >= 200_000
-    check s.bytesOf(outer) + s.bytesOf(inner) + s.bytesOf(file) == duKb(root) * 1024
+    check s.bytesOf(outer) + s.bytesOf(inner) + s.bytesOf(file) == duBytes(root)
 
   test "split reports child directories as rows":
     let root = createTempDir("diskfull-split-", "")
@@ -83,7 +87,7 @@ suite "sizing":
         sum += s.bytesOf(k)
     check names.len == 2
     check "one" in names and "two" in names
-    check sum == duKb(root) * 1024
+    check sum == duBytes(root)
     check s.bytesOf(i) < 20_000
 
   test "a missing or unreadable root yields zero, not an error":

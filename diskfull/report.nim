@@ -287,14 +287,14 @@ proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
   var gitTimes: Table[string, int64]
 
   proc display(path: string): string =
-    if roots.len == 1 and path.startsWith(roots[0] & "/"): path[roots[0].len + 1 .. ^1]
+    if roots.len == 1 and path.startsWith(roots[0] & DirSep): path[roots[0].len + 1 .. ^1]
     elif roots.len == 1 and path == roots[0]: "."
     else: tildePath(path)
 
   for project in order:
     var stopAt = ""
     for r in roots:
-      if project == r or project.startsWith(r & "/"): stopAt = r
+      if project == r or project.startsWith(r & DirSep): stopAt = r
     var mtime = lastWorkedOn(project, stopAt, gitTimes)
     var artifacts: seq[Row]
     var total: Totals
@@ -308,7 +308,7 @@ proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
       if f.safeOnly and rule.safe != sYes: continue
       if t.bytes == 0: continue
       var label = found.path
-      if label.startsWith(project & "/"): label = label[project.len + 1 .. ^1]
+      if label.startsWith(project & DirSep): label = label[project.len + 1 .. ^1]
       else: label = extractFilename(label)
       var note = rule.note
       if rule.regen.len > 0: note = "Regenerate: " & rule.regen
@@ -332,7 +332,7 @@ proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
           inc sum.hidden
           sum.hiddenBytes += a.bytes
           continue
-        a.label = display(project) & "/" & a.label
+        a.label = display(project) & DirSep & a.label
         a.age = age
         a.path = ""
         result.add a

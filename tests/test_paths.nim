@@ -4,7 +4,7 @@ import diskfull/paths
 suite "path templates":
   test "home, variables and tokens":
     var ok: bool
-    check substitute("~/x", ok) == getHomeDir().strip(leading = false, chars = {'/'}) & "/x"
+    check substitute("~/x", ok) == getHomeDir().strip(leading = false, chars = {'/', '\\'}) & "/x"
     check ok
     putEnv("DISKFULL_TEST_DIR", "/opt/thing/")
     check substitute("$DISKFULL_TEST_DIR/cache", ok) == "/opt/thing/cache"
@@ -38,8 +38,8 @@ suite "path templates":
     check expandPath(root & "/tool/cache") == @[root / "tool" / "cache"]
 
   test "home is shortened for display":
-    let home = getHomeDir().strip(leading = false, chars = {'/'})
-    check tildePath(home / "x") == "~/x"
+    let home = getHomeDir().strip(leading = false, chars = {'/', '\\'})
+    check tildePath(home / "x") == "~" & DirSep & "x"
     check tildePath(home) == "~"
     check tildePath("/opt/x") == "/opt/x"
     check tildePath(home & "other") == home & "other"

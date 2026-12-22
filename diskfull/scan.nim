@@ -153,6 +153,7 @@ proc addRule*(rs: var RuleSet, dirs, markers, inside: openArray[string]) =
     if cut >= 0:
       r.parents = "/" & d[0 ..< cut]
       r.depth = r.parents.count('/')
+      when defined(windows): r.parents = r.parents.replace('/', '\\')
     if '*' in name: rs.globs.add (name, r)
     else: rs.byName.mgetOrPut(name, @[]).add r
 
@@ -279,7 +280,7 @@ proc sizeDir(s: ptr Scanner, job: Job, buf: pointer, local: var seq[Job]) =
       if e.mount: continue
       var child = newStringOfCap(job.path.len + 1 + e.nameLen)
       child.add job.path
-      child.add '/'
+      child.add DirSep
       child.add $e
       if s.hasClaims and child in s.claims: continue
       var slot = job.slot
@@ -298,7 +299,9 @@ proc sizeDir(s: ptr Scanner, job: Job, buf: pointer, local: var seq[Job]) =
       if e.mtime > newest: newest = e.mtime
   if status == lsProtected: job.slot.protected.atomicInc
   elif status == lsDenied or status == lsFailed: job.slot.denied.atomicInc
-  if files > 0:
+  # The directory's own blocks: zero on APFS, a block or more on ext4.
+  bytes += listedDirAlloc
+  if files > 0 or bytes > 0:
     job.slot.bytes.atomicInc(bytes)
     job.slot.files.atomicInc(files)
     job.slot.newest.raiseMax(newest)
@@ -332,7 +335,7 @@ proc matchChild(s: ptr Scanner, dir, name: string, listing: var Listing,
       var listed = false
       ok = anyHolds(rule.markers, root, rootListing, listed)
     if ok and rule.inside.len > 0:
-      ok = anyHolds(rule.inside, dir & "/" & name, childListing, childListed)
+      ok = anyHolds(rule.inside, dir & DirSep & name, childListing, childListed)
     if ok:
       best = r.rule
       project = root
@@ -374,7 +377,7 @@ proc findDir(s: ptr Scanner, job: Job, buf: pointer, local: var seq[Job]) =
     if not listing.isDir[i]: continue
     var project: string
     let matched = s.matchChild(job.path, name, listing, project)
-    let child = job.path & "/" & name
+    let child = job.path & DirSep & name
     if matched >= 0:
       artifact(child, name, matched, project)
     elif name notin rules.skip:
