@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - `-c` without a name lists the categories and how many tools each has.
 
