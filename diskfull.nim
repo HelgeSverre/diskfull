@@ -118,6 +118,7 @@ proc printList(cat: Catalog, cli: CliOptions) =
       var trow = Row(label: tool.name, group: true, note: tool.about)
       for loc in tool.locations:
         if loc.paths.len == 0: continue
+        if cli.safeOnly and loc.safe != sYes: continue
         inc locations
         trow.children.add Row(label: loc.title, detail: loc.detail, path: loc.paths[0],
                               paths: loc.paths, verdict: verdictOf(loc.safe),
@@ -155,7 +156,10 @@ template timed(label: string, body: untyped) =
 
 proc runCatalog(cli: CliOptions, cat: Catalog) =
   let s = newScanner()
-  let stored = if cli.refresh: ScanCache() else: cache.load()
+  # --refresh scans everything it shows again, but what a filtered run does
+  # not look at stays in the stored scan.
+  let kept = cache.load()
+  let stored = if cli.refresh: ScanCache() else: kept
   globMemo = stored.globs
   # Only what the filters can show is scanned.
   let safeOnly = cli.safeOnly
@@ -167,7 +171,7 @@ proc runCatalog(cli: CliOptions, cat: Catalog) =
   var seconds: float
   timed "scan": seconds = runScan(s, cli.threads, cli.json)
   if scanPlan.fresh > 0 or stored.roots.len == 0:
-    cache.save(s, scanPlan.splits, taken = scanPlan.taken, carry = stored, globs = globMemo)
+    cache.save(s, scanPlan.splits, taken = scanPlan.taken, carry = kept, globs = globMemo)
   var sum: Summary
   let filters = Filters(minSize: cli.minSize, items: cli.items, safeOnly: cli.safeOnly,
                         flat: cli.flat)
@@ -197,6 +201,15 @@ proc runProjects(cli: CliOptions, cat: Catalog) =
   for p in cli.paths:
     let abs = try: expandFilename(expandTilde(p)) except CatchableError: ""
     if abs.len == 0 or not dirExists(abs): fail("no such directory: " & p)
+    # A directory named twice, or inside another one, is searched once.
+    var covered = false
+    for r in roots:
+      if abs == r or abs.startsWith(r & DirSep): covered = true
+    if covered: continue
+    var kept: seq[string]
+    for r in roots:
+      if not r.startsWith(abs & DirSep): kept.add r
+    roots = kept
     roots.add abs
   let s = newScanner()
   var rules: RuleSet
@@ -204,10 +217,22 @@ proc runProjects(cli: CliOptions, cat: Catalog) =
   for name in cat.skipDirs: rules.addSkip(name)
   s.setRules(rules)
   for r in roots: s.addSearch(r)
-  let seconds = runScan(s, cli.threads, cli.json)
-  var sum: Summary
   let filters = Filters(minSize: cli.minSize, items: cli.items, safeOnly: cli.safeOnly,
                         olderDays: cli.olderDays, flat: cli.flat)
+  var seconds: float
+  if cli.olderDays > 0 or cli.safeOnly:
+    # Search first, then size only what the filters can show.
+    s.findOnly = true
+    seconds = runScan(s, cli.threads, cli.json)
+    let sizer = newScanner()
+    var sized: seq[tuple[found, root: int]]
+    for i in wantedArtifacts(s, cat, roots, filters):
+      sized.add (i, sizer.addRoot(s.found[i].path))
+    seconds += runScan(sizer, cli.threads, cli.json)
+    for pair in sized: s.found[pair.found].slot = sizer.found[pair.root].slot
+  else:
+    seconds = runScan(s, cli.threads, cli.json)
+  var sum: Summary
   let rows = projectRows(s, cat, roots, filters, sum)
   if cli.json:
     writeJson(rows, sum, seconds)

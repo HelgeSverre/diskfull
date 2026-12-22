@@ -81,6 +81,7 @@ type
     found*: seq[Found]
     claims: HashSet[string]
     hasClaims: bool
+    findOnly*: bool   ## record artifact directories without sizing them
     fileClaims: Table[string, seq[string]]
     rules: RuleSet
     linkLocks: array[64, Lock]
@@ -362,7 +363,8 @@ proc findDir(s: ptr Scanner, job: Job, buf: pointer, local: var seq[Job]) =
     let owner = s.register(Found(slot: slot, parent: -1, path: artifactPath,
                                  name: artifactName, rule: ruleIndex,
                                  project: projectDir, projectMtime: newest))
-    local.add Job(path: artifactPath, slot: slot, owner: owner, kind: jkSize)
+    if not s.findOnly:
+      local.add Job(path: artifactPath, slot: slot, owner: owner, kind: jkSize)
 
   if triggered:
     # The directory's own content marks it as an artifact (a virtualenv, a

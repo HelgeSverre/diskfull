@@ -1,4 +1,4 @@
-import std/[os, osproc, strutils, tables, tempfiles, times, unittest]
+import std/[algorithm, atomics, os, osproc, strutils, tables, tempfiles, times, unittest]
 import diskfull/[cache, catalog, paths, render, report, scan]
 
 proc fill(path: string, bytes: int) =
@@ -239,3 +239,24 @@ safe = yes
     sum = Summary()
     rows = projectRows(s, cat, @[real], Filters(minSize: 0, items: -1, safeOnly: true), sum)
     check find(rows, "old").detail == "node_modules"
+
+    # The same filters decide what to size when the search runs first.
+    let finder = newScanner()
+    var rules2: RuleSet
+    for r in cat.rules: rules2.addRule(r.dirs, r.markers, r.inside)
+    rules2.addSkip(".git")
+    finder.setRules(rules2)
+    finder.findOnly = true
+    finder.addSearch(real)
+    finder.start(2)
+    finder.finish()
+    check finder.totalBytes.load == 0
+    proc names(wanted: seq[int]): seq[string] =
+      for i in wanted: result.add finder.found[i].path.relativePath(real).replace('\\', '/')
+      result.sort()
+    check names(wantedArtifacts(finder, cat, @[real], Filters())) ==
+      @["new/target", "old/.next", "old/node_modules"]
+    check names(wantedArtifacts(finder, cat, @[real], Filters(olderDays: 180))) ==
+      @["old/.next", "old/node_modules"]
+    check names(wantedArtifacts(finder, cat, @[real], Filters(olderDays: 180, safeOnly: true))) ==
+      @["old/node_modules"]

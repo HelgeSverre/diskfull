@@ -136,7 +136,16 @@ proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache,
     else:
       let (dir, name) = splitPath(item.path)
       s.claimFile(dir, name)
-      ls.roots.add s.addFile(item.path)
+      if item.path in stored.roots:
+        # Files come from the stored scan too, or a log that grows between
+        # two runs would make their totals differ.
+        let c = stored.roots[item.path]
+        let root = s.addKnown(item.path, "", -1, c.row.bytes, c.row.files, c.row.newest,
+                              c.row.denied, c.row.protected)
+        result.taken[root] = c.taken
+        ls.roots.add root
+      else:
+        ls.roots.add s.addFile(item.path)
 
 proc itemRows(items: var seq[Row], total: int64, f: Filters, dropLone = true): seq[Row] =
   ## The largest child rows, with the rest folded into one line.
@@ -291,6 +300,30 @@ proc lastWorkedOn(project, stopAt: string, cache: var Table[string, int64]): int
     dir = up
   for v in visited: cache[v] = result
 
+proc stopFor(project: string, roots: seq[string]): string =
+  for r in roots:
+    if project == r or project.startsWith(r & DirSep): result = r
+
+proc wantedArtifacts*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters): seq[int] =
+  ## The artifact directories the filters can show, decided from what the
+  ## search found, before anything is sized. `--older` and `--safe` then
+  ## read only those.
+  let now = getTime().toUnix
+  var gitTimes: Table[string, int64]
+  var ages: Table[string, int64]
+  for found in s.found:
+    if found.rule < 0: continue
+    if found.project notin ages:
+      ages[found.project] = lastWorkedOn(found.project, stopFor(found.project, roots), gitTimes)
+    # Outside a repository the age comes from the first artifact that has one.
+    if ages[found.project] == 0: ages[found.project] = found.projectMtime
+  for i, found in s.found:
+    if found.rule < 0: continue
+    let mtime = ages[found.project]
+    if f.olderDays > 0 and (mtime == 0 or now - mtime < int64(f.olderDays) * 86400): continue
+    if f.safeOnly and cat.rules[found.rule].safe != sYes: continue
+    result.add i
+
 proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
                   sum: var Summary): seq[Row] =
   ## One row per project, holding a row per artifact directory.
@@ -309,10 +342,7 @@ proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
     else: tildePath(path)
 
   for project in order:
-    var stopAt = ""
-    for r in roots:
-      if project == r or project.startsWith(r & DirSep): stopAt = r
-    var mtime = lastWorkedOn(project, stopAt, gitTimes)
+    var mtime = lastWorkedOn(project, stopFor(project, roots), gitTimes)
     var artifacts: seq[Row]
     var total: Totals
     var safeBytes = 0'i64

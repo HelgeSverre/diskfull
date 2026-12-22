@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.5
+
+- Project scan: `--older` and `--safe` search first and size only the
+  directories they can show. `--older 180` on a large code folder reads a
+  few percent of the files it read before.
+- Project scan: a directory given twice, or inside another one, is searched
+  once.
+- A stored scan also holds file locations, so its totals no longer drift
+  when a log grows between two runs.
+- `--refresh` with `--safe` or `-c` keeps the stored rows it did not scan.
+- `--list --safe` lists only the safe locations.
+
 ## 0.1.4
 
 - `--safe` and `-c` scan only the locations they can show; the sizes are the
