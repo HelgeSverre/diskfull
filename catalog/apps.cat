@@ -1,0 +1,3179 @@
+[jetbrains] JetBrains IDEs (IntelliJ IDEA, PhpStorm, PyCharm, WebStorm, GoLand, RustRover, CLion, Rider, DataGrip, RubyMine)
+cat = ide
+about = Family of IDEs that each keep a separate config, cache, plugin and log directory per product and per major version.
+
+  @ System directory per product+version (indexes, caches, local history)
+  kind = cache
+  safe = caution
+  note = Indexes and caches are rebuilt on next open (slow on big projects), but the LocalHistory subfolder is lost for good; folders of versions no longer installed are pure leftovers.
+  clean = IDE menu: File | Invalidate Caches
+  mac = ~/Library/Caches/JetBrains
+  linux = {cache}/JetBrains
+  win = %LOCALAPPDATA%\JetBrains
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Index and caches of one product version
+  kind = index
+  safe = caution
+  note = File indexes and compiled caches are rebuilt on next open, but caches/ holds the virtual file system that Local History is tied to, so Local History can be lost with it.
+  clean = IDE menu: File | Invalidate Caches
+  mac = ~/Library/Caches/JetBrains/*/index
+  mac = ~/Library/Caches/JetBrains/*/caches
+  mac = ~/Library/Caches/JetBrains/*/tmp
+  linux = {cache}/JetBrains/*/index
+  linux = {cache}/JetBrains/*/caches
+  linux = {cache}/JetBrains/*/tmp
+  win = %LOCALAPPDATA%\JetBrains\*\index
+  win = %LOCALAPPDATA%\JetBrains\*\caches
+  win = %LOCALAPPDATA%\JetBrains\*\tmp
+  src = verified on macOS 15.6, 2026-12-22 (caches/ is the VFS, not only an index)
+
+  @ Local history
+  kind = data
+  safe = no
+  note = The IDE's own undo history of file changes outside version control; cannot be regenerated.
+  mac = ~/Library/Caches/JetBrains/*/LocalHistory
+  linux = {cache}/JetBrains/*/LocalHistory
+  win = %LOCALAPPDATA%\JetBrains\*\LocalHistory
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Configuration and plugins per product+version
+  kind = state
+  safe = caution
+  note = Settings, keymaps, licences, scratches and installed plugins; folders for old versions (and "<name>-backup" folders made on upgrade) are leftovers, the current one is user state.
+  mac = ~/Library/Application Support/JetBrains
+  linux = {config}/JetBrains
+  linux = {data}/JetBrains
+  win = %APPDATA%\JetBrains
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs, thread dumps, indexing diagnostics
+  kind = logs
+  safe = yes
+  note = Only diagnostic logs are lost.
+  mac = ~/Library/Logs/JetBrains
+  linux = {cache}/JetBrains/*/log
+  win = %LOCALAPPDATA%\JetBrains\*\log
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Remote development backends (JetBrains Gateway / Client)
+  kind = versions
+  safe = caution
+  note = IDE backends downloaded onto the remote host and JetBrains Client builds on the local machine; each is re-downloaded on the next connection.
+  mac = ~/Library/Caches/JetBrains/RemoteDev
+  linux = {cache}/JetBrains/RemoteDev
+  win = %LOCALAPPDATA%\JetBrains\RemoteDev
+  src = from memory
+
+  @ Fleet and Air app data (chat history, per-project state)
+  kind = data
+  safe = no
+  note = Settings, chat and agent history and per-project workspace state of the Fleet and Air apps; deleting loses them, along with the downloaded agent files inside.
+  mac = ~/Library/Application Support/JetBrains/Fleet
+  mac = ~/Library/Application Support/JetBrains/Air
+  mac = ~/.fleet
+  linux = ~/.fleet
+  win = %USERPROFILE%\.fleet
+  src = verified on macOS 15.6, 2026-12-22 (split: Air holds thread history databases, was caution)
+
+  @ Shared analyzer and daemon components
+  kind = versions
+  safe = caution
+  note = The jetbrainsd daemon bundle (with a backup copy) and analyzer workspace databases; downloaded or rebuilt by the JetBrains apps that use them.
+  mac = ~/Library/Application Support/JetBrains/analyzer
+  mac = ~/Library/Application Support/JetBrains/Daemon
+  src = verified on macOS 15.6, 2026-12-22 (split from the Fleet/Air location)
+
+[jetbrains-toolbox] JetBrains Toolbox App
+cat = ide
+about = Installer and updater that manages JetBrains IDE installs and can keep previous IDE versions for rollback.
+
+  @ Toolbox-managed IDE installs (and kept old versions)
+  kind = versions
+  safe = caution
+  note = The IDE applications themselves (in ~/Applications on macOS) plus Toolbox's own app under apps/Toolbox; with "Keep previous version for rollback" enabled each IDE is stored twice.
+  clean = Toolbox: tool menu | Uninstall (and Settings | Tools | Keep previous versions for rollback)
+  mac = ~/Library/Application Support/JetBrains/Toolbox/apps
+  mac = ~/Applications/Android Studio*.app
+  mac = ~/Applications/PhpStorm*.app
+  mac = ~/Applications/RustRover*.app
+  mac = ~/Applications/IntelliJ IDEA*.app
+  mac = ~/Applications/PyCharm*.app
+  mac = ~/Applications/WebStorm*.app
+  mac = ~/Applications/GoLand*.app
+  mac = ~/Applications/CLion*.app
+  mac = ~/Applications/Rider*.app
+  mac = ~/Applications/DataGrip*.app
+  mac = ~/Applications/RubyMine*.app
+  linux = {data}/JetBrains/Toolbox/apps
+  win = %LOCALAPPDATA%\JetBrains\Toolbox\apps
+  win = %LOCALAPPDATA%\Programs
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (added ~/Applications, where Toolbox installs the IDEs)
+
+  @ Toolbox download cache and logs
+  kind = downloads
+  safe = yes
+  note = Partially downloaded IDE archives and update logs; re-downloaded when needed.
+  mac = ~/Library/Caches/JetBrains/Toolbox
+  mac = ~/Library/Logs/JetBrains/Toolbox
+  linux = {data}/JetBrains/Toolbox/download
+  linux = {data}/JetBrains/Toolbox/logs
+  win = %LOCALAPPDATA%\JetBrains\Toolbox\download
+  win = %LOCALAPPDATA%\JetBrains\Toolbox\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Junie CLI versions
+  kind = versions
+  safe = caution
+  note = One folder per Junie CLI release installed by Toolbox; the one the current symlink points to is in use and the older ones are leftovers.
+  mac = ~/.local/share/junie/versions
+  linux = {data}/junie/versions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (added: was missing)
+
+[android-studio] Android Studio
+cat = ide
+about = Google's Android IDE (IntelliJ based) which uses Google-named per-version directories instead of the JetBrains ones.
+
+  @ System directory per version (indexes, caches)
+  kind = cache
+  safe = caution
+  note = Only the children named AndroidStudio<version> belong here (the parent is shared with Chrome); indexes rebuild on next open, LocalHistory inside is lost, and folders of versions that were upgraded away are leftovers.
+  clean = IDE menu: File | Invalidate Caches
+  linux = {cache}/Google
+  win = %LOCALAPPDATA%\Google
+  each = true
+  src = verified locally
+
+  @ Configuration and plugins per version
+  kind = state
+  safe = caution
+  note = Only the children named AndroidStudio<version>: settings and installed plugins (over 1 GB per version is normal); old-version folders are leftovers, the current one is user state.
+  linux = {config}/Google
+  linux = {data}/Google
+  win = %APPDATA%\Google
+  each = true
+  src = verified locally
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only diagnostic logs are lost.
+  linux = {cache}/Google/*/log
+  win = %LOCALAPPDATA%\Google\*\log
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (removed shared parent ~/Library/Logs/Google; the infra catalog already has AndroidStudio*)
+
+[vscode] Visual Studio Code (also Insiders and VSCodium)
+cat = ide
+about = Microsoft's Electron-based code editor; Insiders and VSCodium use the same layout under a different folder name.
+
+  @ Chromium caches (Cache, CachedData, Code Cache, GPUCache, Dawn caches)
+  kind = cache
+  safe = yes
+  note = Recreated on next start; CachedData holds V8 bytecode per VS Code build and keeps old builds' folders around.
+  mac = ~/Library/Application Support/Code/Cache
+  mac = ~/Library/Application Support/Code/CachedData
+  mac = ~/Library/Application Support/Code/Code Cache
+  mac = ~/Library/Application Support/Code/GPUCache
+  mac = ~/Library/Application Support/Code/DawnGraphiteCache
+  mac = ~/Library/Application Support/Code/DawnWebGPUCache
+  mac = ~/Library/Application Support/Code/CachedProfilesData
+  mac = ~/Library/Application Support/Code/Service Worker/CacheStorage
+  mac = ~/Library/Application Support/Code/Service Worker/ScriptCache
+  mac = ~/Library/Application Support/Code - Insiders/Cache
+  mac = ~/Library/Application Support/Code - Insiders/CachedData
+  mac = ~/Library/Application Support/VSCodium/Cache
+  mac = ~/Library/Application Support/VSCodium/CachedData
+  linux = {config}/Code/Cache
+  linux = {config}/Code/CachedData
+  linux = {config}/Code/Code Cache
+  linux = {config}/Code/GPUCache
+  linux = {config}/Code - Insiders/CachedData
+  linux = {config}/VSCodium/CachedData
+  win = %APPDATA%\Code\Cache
+  win = %APPDATA%\Code\CachedData
+  win = %APPDATA%\Code\Code Cache
+  win = %APPDATA%\Code\GPUCache
+  win = %APPDATA%\Code - Insiders\CachedData
+  win = %APPDATA%\VSCodium\CachedData
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cached extension downloads (VSIX)
+  kind = downloads
+  safe = yes
+  note = Copies of every downloaded extension package; extensions stay installed and the files are fetched again on the next update.
+  mac = ~/Library/Application Support/Code/CachedExtensionVSIXs
+  mac = ~/Library/Application Support/Code - Insiders/CachedExtensionVSIXs
+  mac = ~/Library/Application Support/VSCodium/CachedExtensionVSIXs
+  linux = {config}/Code/CachedExtensionVSIXs
+  linux = {config}/VSCodium/CachedExtensionVSIXs
+  win = %APPDATA%\Code\CachedExtensionVSIXs
+  win = %APPDATA%\VSCodium\CachedExtensionVSIXs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed extensions (including superseded versions)
+  kind = versions
+  safe = caution
+  note = Deleting a folder uninstalls that extension; old versions listed in the .obsolete file are safe and are normally pruned on restart.
+  mac = ~/.vscode/extensions
+  mac = ~/.vscode-insiders/extensions
+  mac = ~/.vscode-oss/extensions
+  mac = $VSCODE_EXTENSIONS
+  linux = ~/.vscode/extensions
+  linux = ~/.vscode-insiders/extensions
+  linux = ~/.vscode-oss/extensions
+  linux = $VSCODE_EXTENSIONS
+  win = %USERPROFILE%\.vscode\extensions
+  win = %USERPROFILE%\.vscode-insiders\extensions
+  win = %USERPROFILE%\.vscode-oss\extensions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Workspace storage (per-workspace extension state, chat sessions, language-server indexes)
+  kind = state
+  safe = caution
+  note = One folder per workspace ever opened; deleting loses per-project UI state, chat sessions and extension caches such as C++/Java/Copilot indexes, including those of projects deleted long ago.
+  mac = ~/Library/Application Support/Code/User/workspaceStorage
+  mac = ~/Library/Application Support/Code - Insiders/User/workspaceStorage
+  mac = ~/Library/Application Support/VSCodium/User/workspaceStorage
+  linux = {config}/Code/User/workspaceStorage
+  linux = {config}/VSCodium/User/workspaceStorage
+  win = %APPDATA%\Code\User\workspaceStorage
+  win = %APPDATA%\VSCodium\User\workspaceStorage
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (unsaved-editor backups live in Code/Backups, not here)
+
+  @ Global extension storage
+  kind = state
+  safe = caution
+  note = Per-extension global data, often downloaded language servers, toolchains and models (re-downloaded) mixed with extension settings, login state and empty-window chat sessions (lost).
+  mac = ~/Library/Application Support/Code/User/globalStorage
+  mac = ~/Library/Application Support/Code - Insiders/User/globalStorage
+  linux = {config}/Code/User/globalStorage
+  win = %APPDATA%\Code\User\globalStorage
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (holds emptyWindowChatSessions)
+
+  @ Local file history (Timeline)
+  kind = data
+  safe = no
+  note = Snapshots of saved files shown in the Timeline view; deleting only loses the ability to restore older saves.
+  mac = ~/Library/Application Support/Code/User/History
+  linux = {config}/Code/User/History
+  win = %APPDATA%\Code\User\History
+  src = verified on macOS 15.6, 2026-12-22 (user history, cannot be recreated)
+
+  @ Logs and crash dumps
+  kind = logs
+  safe = yes
+  note = Only diagnostic logs are lost.
+  mac = ~/Library/Application Support/Code/logs
+  mac = ~/Library/Application Support/Code/Crashpad
+  linux = {config}/Code/logs
+  linux = {config}/Code/Crashpad
+  win = %APPDATA%\Code\logs
+  win = %APPDATA%\Code\Crashpad
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Update staging (macOS ShipIt, Windows updater)
+  kind = downloads
+  safe = yes
+  note = Downloaded update packages waiting to be applied; downloaded again if removed.
+  mac = ~/Library/Caches/com.microsoft.VSCode.ShipIt
+  mac = ~/Library/Caches/com.microsoft.VSCodeInsiders.ShipIt
+  win = %LOCALAPPDATA%\Temp\vscode-stable-user-x64
+  src = from memory
+
+  @ Remote server installs (SSH, WSL, containers, tunnels)
+  kind = versions
+  safe = caution
+  note = On a machine used as a remote target this holds one full VS Code server per client version plus remote extensions; old server builds are never pruned and everything is re-installed on the next connect.
+  mac = ~/.vscode-server
+  mac = ~/.vscode/cli
+  linux = ~/.vscode-server
+  linux = ~/.vscode-server-insiders
+  linux = ~/.vscode/cli
+  linux = ~/.vscode-remote
+  win = %USERPROFILE%\.vscode-server
+  win = %USERPROFILE%\.vscode\cli
+  src = verified on macOS 15.6, 2026-12-22
+
+[sublime-text] Sublime Text / Sublime Merge
+cat = ide
+about = Fast native text editor (and its Git client sibling) with a symbol index and package cache.
+
+  @ Symbol index and cache
+  kind = index
+  safe = yes
+  note = Project symbol index and compiled syntax/theme caches; rebuilt automatically on next start.
+  mac = ~/Library/Caches/Sublime Text
+  mac = ~/Library/Caches/com.sublimetext.4
+  mac = ~/Library/Caches/Sublime Merge
+  linux = {cache}/sublime-text
+  linux = {cache}/sublime-merge
+  win = %LOCALAPPDATA%\Sublime Text
+  win = %LOCALAPPDATA%\Sublime Merge
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Packages, settings and session
+  kind = state
+  safe = no
+  note = Installed packages, user settings and the session file with unsaved buffers.
+  mac = ~/Library/Application Support/Sublime Text
+  mac = ~/Library/Application Support/Sublime Merge
+  linux = {config}/sublime-text
+  linux = {config}/sublime-merge
+  win = %APPDATA%\Sublime Text
+  win = %APPDATA%\Sublime Merge
+  src = verified on macOS 15.6, 2026-12-22
+
+[neovim] Neovim
+cat = ide
+about = Terminal editor whose plugin managers clone plugins and download language servers into the XDG data dir.
+
+  @ Plugins (lazy.nvim, packer, site/pack) and Mason tools
+  kind = downloads
+  safe = caution
+  note = Plugin git clones, compiled Tree-sitter parsers and Mason-installed language servers/debuggers; the plugin manager re-installs everything on next start, which can take a while.
+  mac = ~/.local/share/nvim/lazy
+  mac = ~/.local/share/nvim/mason
+  mac = ~/.local/share/nvim/site
+  mac = $XDG_DATA_HOME/nvim
+  linux = {data}/nvim/lazy
+  linux = {data}/nvim/mason
+  linux = {data}/nvim/site
+  win = %LOCALAPPDATA%\nvim-data\lazy
+  win = %LOCALAPPDATA%\nvim-data\mason
+  win = %LOCALAPPDATA%\nvim-data\site
+  each = true
+  src = https://neovim.io/doc/user/starting.html#standard-path
+
+  @ State: swap, undo, shada, logs
+  kind = state
+  safe = caution
+  note = Persistent undo history, swap files of unsaved edits, command/jump history and LSP logs (lsp.log can grow to GB); only the log is fully safe.
+  mac = ~/.local/state/nvim
+  mac = $XDG_STATE_HOME/nvim
+  linux = {state}/nvim
+  win = %LOCALAPPDATA%\nvim-data\swap
+  win = %LOCALAPPDATA%\nvim-data\undo
+  win = %LOCALAPPDATA%\nvim-data\shada
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache (luac bytecode, plugin caches)
+  kind = cache
+  safe = yes
+  note = Regenerated on next start.
+  mac = ~/.cache/nvim
+  mac = $XDG_CACHE_HOME/nvim
+  linux = {cache}/nvim
+  win = %LOCALAPPDATA%\Temp\nvim
+  src = verified on macOS 15.6, 2026-12-22
+
+[vim] Vim
+cat = ide
+about = Classic terminal editor; plugins and optional undo/swap directories live under ~/.vim.
+
+  @ Plugins and undo/swap directories
+  kind = state
+  safe = caution
+  note = Plugin clones (plugged/, bundle/, pack/) are re-installable; undo/ and swap/ hold edit history and unsaved work.
+  mac = ~/.vim
+  linux = ~/.vim
+  win = %USERPROFILE%\vimfiles
+  each = true
+  src = from memory
+
+[emacs] Emacs
+cat = ide
+about = Extensible editor whose package managers store package sources, builds and native-compiled code in the user Emacs directory.
+
+  @ Native-compilation cache
+  kind = cache
+  safe = yes
+  note = .eln files are recompiled in the background on next start.
+  mac = ~/.emacs.d/eln-cache
+  mac = ~/.config/emacs/eln-cache
+  linux = ~/.emacs.d/eln-cache
+  linux = {config}/emacs/eln-cache
+  win = %APPDATA%\.emacs.d\eln-cache
+  each = true
+  src = https://www.gnu.org/software/emacs/manual/html_node/elisp/Native_002dCompilation-Variables.html
+
+  @ Packages (elpa, straight.el, elpaca, Doom .local)
+  kind = downloads
+  safe = caution
+  note = Installed packages and, for straight/elpaca, full git clones of every package; re-installed on next start if the config declares them.
+  mac = ~/.emacs.d/elpa
+  mac = ~/.emacs.d/straight
+  mac = ~/.emacs.d/elpaca
+  mac = ~/.config/emacs/elpa
+  mac = ~/.config/emacs/straight
+  mac = ~/.config/emacs/.local
+  linux = ~/.emacs.d/elpa
+  linux = ~/.emacs.d/straight
+  linux = ~/.emacs.d/elpaca
+  linux = {config}/emacs/elpa
+  linux = {config}/emacs/straight
+  linux = {config}/emacs/.local
+  win = %APPDATA%\.emacs.d\elpa
+  win = %APPDATA%\.emacs.d\straight
+  src = verified on macOS 15.6, 2026-12-22
+
+[nova] Nova
+cat = ide
+about = Panic's native macOS code editor.
+
+  @ Caches and extensions
+  kind = cache
+  safe = caution
+  note = The cache is rebuilt; deleting the Application Support folder removes installed extensions and settings.
+  mac = ~/Library/Caches/com.panic.Nova
+  mac = ~/Library/Application Support/Nova
+  src = from memory
+
+[unity] Unity (Hub and Editor)
+cat = ide
+about = Game engine whose Hub installs multi-GB editor versions and whose editor keeps several global caches.
+
+  @ Installed editor versions
+  kind = versions
+  safe = caution
+  note = Each editor version with its platform modules is 5-25 GB; removing one means re-downloading it to open projects made with that version.
+  clean = Unity Hub: Installs | gear icon | Uninstall
+  mac = /Applications/Unity/Hub/Editor
+  linux = ~/Unity/Hub/Editor
+  win = %PROGRAMFILES%\Unity\Hub\Editor
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Package Manager global cache
+  kind = cache
+  safe = yes
+  note = Downloaded registry packages (capped at 10 GB by Unity); projects re-download what they need.
+  mac = ~/Library/Caches/Unity/upm
+  mac = $UPM_CACHE_ROOT
+  linux = {cache}/Unity/upm
+  linux = $UPM_CACHE_ROOT
+  win = %LOCALAPPDATA%\Unity\cache\upm
+  win = %PROGRAMDATA%\Unity\cache\upm
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Asset Store package cache
+  kind = downloads
+  safe = caution
+  note = Downloaded .unitypackage files from the Asset Store; they can be downloaded again as long as the asset is still published.
+  mac = ~/Library/Unity/Asset Store-5.x
+  mac = $ASSETSTORE_CACHE_PATH
+  linux = {data}/unity3d/Asset Store-5.x
+  win = %APPDATA%\Unity\Asset Store-5.x
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Global illumination cache and Bee build cache
+  kind = cache
+  safe = yes
+  note = Lightmap baking cache and incremental build cache; rebuilt on the next bake or build.
+  clean = Unity Editor: Preferences | GI Cache | Clean Cache
+  mac = ~/Library/Caches/com.unity3d.UnityEditor
+  win = %LOCALAPPDATA%\..\LocalLow\Unity\Caches\GiCache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Hub data: project templates, downloads, logs
+  kind = downloads
+  safe = yes
+  note = Downloaded project templates and partially downloaded editors; fetched again when needed.
+  mac = ~/Library/Application Support/UnityHub/Templates
+  mac = ~/Library/Application Support/UnityHub/downloads
+  mac = ~/Library/Application Support/UnityHub/logs
+  linux = {config}/UnityHub/Templates
+  linux = {config}/UnityHub/logs
+  win = %APPDATA%\UnityHub\Templates
+  win = %APPDATA%\UnityHub\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Editor logs
+  kind = logs
+  safe = yes
+  note = Only diagnostic logs are lost.
+  mac = ~/Library/Logs/Unity
+  linux = {config}/unity3d/Editor.log
+  win = %LOCALAPPDATA%\Unity\Editor
+  src = verified on macOS 15.6, 2026-12-22
+
+[unreal] Unreal Engine
+cat = ide
+about = Epic's game engine; engine installs are 40-100+ GB and compiled asset/shader data goes to a derived data cache.
+
+  @ Derived Data Cache (local, shared between projects)
+  kind = cache
+  safe = yes
+  note = Compiled shaders and cooked asset data; rebuilt on demand, with long shader compiles on the next project open.
+  mac = ~/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache
+  mac = $UE-LocalDataCachePath
+  linux = $UE-LocalDataCachePath
+  win = %LOCALAPPDATA%\UnrealEngine\Common\DerivedDataCache
+  win = %UE-LocalDataCachePath%
+  src = https://forums.unrealengine.com/t/how-to-change-local-data-cache-location/32354
+
+  @ Zen storage server data (UE 5.4+ default local cache)
+  kind = cache
+  safe = yes
+  note = Replacement for the file-based DDC in newer engine versions; rebuilt on demand.
+  win = %LOCALAPPDATA%\UnrealEngine\Common\Zen\Data
+  win = %PROGRAMDATA%\Epic\Zen\Data
+  mac = ~/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data
+  src = https://github.com/BootBlock/Deguffer/issues/71
+
+  @ Engine installs
+  kind = versions
+  safe = caution
+  note = Each engine version is 40-100+ GB and must be re-downloaded through the Epic launcher.
+  clean = Epic Games Launcher: Unreal Engine | Library | Remove
+  mac = /Users/Shared/Epic Games
+  win = %PROGRAMFILES%\Epic Games
+  each = true
+  src = from memory
+
+  @ Fab / Marketplace vault cache
+  kind = downloads
+  safe = caution
+  note = Downloaded marketplace assets kept for adding to projects; can be re-downloaded from the launcher.
+  mac = /Users/Shared/UnrealEngine/Launcher/VaultCache
+  win = %PROGRAMDATA%\Epic\EpicGamesLauncher\VaultCache
+  each = true
+  src = from memory
+
+  @ Per-engine-version user data (logs, editor settings, autosaves)
+  kind = state
+  safe = caution
+  note = Saved editor settings and logs per engine version; folders for removed engine versions are leftovers.
+  mac = ~/Library/Application Support/Epic/UnrealEngine
+  mac = ~/Library/Logs/Unreal Engine
+  win = %LOCALAPPDATA%\UnrealEngine
+  each = true
+  src = from memory
+
+[godot] Godot Engine
+cat = ide
+about = Open-source game engine with downloadable per-version export templates.
+
+  @ Export templates
+  kind = versions
+  safe = caution
+  note = About 1 GB per engine version; needed only to export games and re-downloadable from the editor.
+  clean = Godot editor: Editor | Manage Export Templates | Uninstall
+  mac = ~/Library/Application Support/Godot/export_templates
+  linux = {data}/godot/export_templates
+  win = %APPDATA%\Godot\export_templates
+  each = true
+  src = https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html
+
+  @ Editor cache
+  kind = cache
+  safe = yes
+  note = Shader and thumbnail caches; regenerated.
+  mac = ~/Library/Caches/Godot
+  linux = {cache}/godot
+  win = %LOCALAPPDATA%\Godot
+  src = https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html
+
+  @ Game user data written by projects run from the editor
+  kind = data
+  safe = no
+  note = user:// data (saves, logs, shader caches) of every Godot game run on the machine.
+  mac = ~/Library/Application Support/Godot/app_userdata
+  linux = {data}/godot/app_userdata
+  win = %APPDATA%\Godot\app_userdata
+  each = true
+  src = https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html
+
+[blender] Blender
+cat = media
+about = 3D creation suite that keeps a full config/add-on directory per minor version.
+
+  @ Per-version config, add-ons and extensions
+  kind = versions
+  safe = caution
+  note = One folder per Blender version (4.2, 4.3, ...); folders of versions no longer installed are leftovers, the current one holds preferences and add-ons.
+  mac = ~/Library/Application Support/Blender
+  mac = $BLENDER_USER_RESOURCES
+  linux = {config}/blender
+  linux = $BLENDER_USER_RESOURCES
+  win = %APPDATA%\Blender Foundation\Blender
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache (extension repository index, asset thumbnails, compiled shaders)
+  kind = cache
+  safe = yes
+  note = Regenerated on next use.
+  mac = ~/Library/Caches/Blender
+  linux = {cache}/blender
+  win = %LOCALAPPDATA%\Blender Foundation\Blender\Cache
+  src = https://docs.blender.org/manual/en/latest/advanced/blender_directory_layout.html
+
+[figma] Figma desktop
+cat = app
+about = Electron wrapper around the Figma web app plus a background font agent.
+
+  @ Desktop app profile, font agent and caches
+  kind = cache
+  safe = caution
+  note = Chromium caches of file data are re-fetched, but local-only drafts not yet synced and the login are lost; also holds the FigmaAgent.app font helper, which needs reinstalling.
+  mac = ~/Library/Application Support/Figma
+  mac = ~/Library/Caches/com.figma.agent
+  win = %APPDATA%\Figma
+  win = %LOCALAPPDATA%\Figma
+  src = verified on macOS 15.6, 2026-12-22 (only the font agent is installed here)
+
+[sketch] Sketch
+cat = app
+about = macOS vector design tool.
+
+  @ Caches and app data
+  kind = cache
+  safe = caution
+  note = The cache is rebuilt; Application Support holds plugins, libraries and templates.
+  mac = ~/Library/Caches/com.bohemiancoding.sketch3
+  mac = ~/Library/Application Support/com.bohemiancoding.sketch3
+  src = from memory
+
+[postman] Postman
+cat = app
+about = Electron API client that stores collections locally and keeps old app versions on Windows.
+
+  @ User data dir
+  kind = state
+  safe = caution
+  note = Electron profile; cache subfolders (see NOTES) are safe, IndexedDB holds unsynced collections and history.
+  mac = ~/Library/Application Support/Postman
+  linux = {config}/Postman
+  win = %APPDATA%\Postman
+  src = from memory
+
+  @ Old app versions (Squirrel)
+  kind = versions
+  safe = caution
+  note = app-<version> folders of previous releases are kept after updates; all but the newest are unused.
+  win = %LOCALAPPDATA%\Postman
+  each = true
+  src = from memory
+
+[insomnia] Insomnia
+cat = app
+about = Electron API client with a local request database.
+
+  @ User data dir
+  kind = state
+  safe = no
+  note = Holds the local request collections (insomnia.*.db) next to Chromium caches.
+  mac = ~/Library/Application Support/Insomnia
+  linux = {config}/Insomnia
+  win = %APPDATA%\Insomnia
+  src = from memory
+
+[bruno] Bruno
+cat = app
+about = Electron API client that keeps collections as plain files in user-chosen folders.
+
+  @ User data dir
+  kind = cache
+  safe = caution
+  note = Preferences and Chromium caches only; collections live elsewhere on disk.
+  mac = ~/Library/Application Support/bruno
+  linux = {config}/bruno
+  win = %APPDATA%\bruno
+  src = from memory
+
+[proxyman] Proxyman
+cat = app
+about = macOS HTTP debugging proxy that records captured traffic.
+
+  @ Caches
+  kind = cache
+  safe = yes
+  note = Network and web view caches; recreated on next start.
+  mac = ~/Library/Caches/com.proxyman.NSProxy
+  mac = ~/Library/Caches/Proxyman
+  src = verified on macOS 15.6, 2026-12-22 (split from Application Support)
+
+  @ Rules, scripts, saved requests and certificates
+  kind = data
+  safe = no
+  note = Map-local and breakpoint rules, scripts, saved requests, request history and the Proxyman root certificate and key; deleting loses them.
+  mac = ~/Library/Application Support/com.proxyman.NSProxy
+  src = verified on macOS 15.6, 2026-12-22 (was listed as a cache)
+
+[sourcetree] Sourcetree
+cat = devops
+about = Atlassian's Git GUI.
+
+  @ Caches, avatar cache and logs
+  kind = cache
+  safe = yes
+  note = Avatars and caches are re-fetched.
+  mac = ~/Library/Caches/com.torusknot.SourceTreeNotMAS
+  mac = ~/Library/Application Support/SourceTree/ImageCache
+  mac = ~/Library/Logs/Sourcetree
+  win = %LOCALAPPDATA%\Atlassian\SourceTree
+  src = verified on macOS 15.6, 2026-12-22
+
+[gitkraken] GitKraken
+cat = devops
+about = Electron Git GUI.
+
+  @ Profile data and caches
+  kind = state
+  safe = caution
+  note = Profiles, repo tabs and login state alongside Chromium caches.
+  mac = ~/.gitkraken
+  mac = ~/Library/Application Support/GitKraken
+  linux = ~/.gitkraken
+  linux = {config}/GitKraken
+  win = %APPDATA%\.gitkraken
+  win = %APPDATA%\GitKraken
+  src = from memory
+
+  @ Old app versions (Squirrel)
+  kind = versions
+  safe = caution
+  note = app-<version> folders of previous releases; only the newest is used.
+  win = %LOCALAPPDATA%\gitkraken
+  each = true
+  src = from memory
+
+[fork-git] Fork
+cat = devops
+about = Native Git GUI for macOS and Windows.
+
+  @ App data and logs
+  kind = state
+  safe = caution
+  note = Repository list, settings and logs.
+  mac = ~/Library/Application Support/com.DanPristupov.Fork
+  win = %LOCALAPPDATA%\Fork
+  src = from memory
+
+[iterm2] iTerm2
+cat = app
+about = macOS terminal emulator.
+
+  @ Caches
+  kind = cache
+  safe = yes
+  note = Network cache and downloaded parsers; recreated on demand.
+  mac = ~/Library/Caches/com.googlecode.iterm2
+  src = verified on macOS 15.6, 2026-12-22 (split from Application Support)
+
+  @ Scripts, dynamic profiles, saved sessions and AI chat database
+  kind = data
+  safe = no
+  note = Scripts, dynamic profiles, restorable session contents and chatdb.sqlite; deleting loses them.
+  mac = ~/Library/Application Support/iTerm2
+  src = verified on macOS 15.6, 2026-12-22 (was listed as a cache)
+
+[ghostty] Ghostty
+cat = app
+about = Native terminal emulator.
+
+  @ Cache and crash reports
+  kind = cache
+  safe = yes
+  note = Small caches and crash dumps.
+  mac = ~/Library/Caches/com.mitchellh.ghostty
+  linux = {cache}/ghostty
+  linux = {state}/ghostty/crash
+  src = verified on macOS 15.6, 2026-12-22
+
+[chrome] Google Chrome (also Beta, Dev, Canary, Chromium)
+cat = browser
+about = Chromium-based browser; the layout below is shared by every Chromium browser with a different root folder.
+
+  @ HTTP cache and code cache (per profile)
+  kind = cache
+  safe = yes
+  note = Web resources and compiled JS/Wasm are fetched again; on Windows these sit inside the profile folder.
+  clean = chrome://settings/clearBrowserData (Cached images and files)
+  mac = ~/Library/Caches/Google/Chrome/*/Cache
+  mac = ~/Library/Caches/Google/Chrome/*/Code Cache
+  mac = ~/Library/Caches/Google/Chrome Beta/*/Cache
+  mac = ~/Library/Caches/Google/Chrome Canary/*/Cache
+  mac = ~/Library/Caches/Chromium/*/Cache
+  linux = {cache}/google-chrome/*/Cache
+  linux = {cache}/google-chrome/*/Code Cache
+  linux = {cache}/google-chrome-beta/*/Cache
+  linux = {cache}/chromium/*/Cache
+  linux = {cache}/chromium/*/Code Cache
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\Cache
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\Code Cache
+  win = %LOCALAPPDATA%\Google\Chrome SxS\User Data\*\Cache
+  win = %LOCALAPPDATA%\Chromium\User Data\*\Cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Service Worker caches (per profile)
+  kind = cache
+  safe = caution
+  note = CacheStorage and ScriptCache of web apps (often the largest profile folder); sites re-download on next visit but offline-capable PWAs lose their offline copy.
+  mac = ~/Library/Application Support/Google/Chrome/*/Service Worker/CacheStorage
+  mac = ~/Library/Application Support/Google/Chrome/*/Service Worker/ScriptCache
+  linux = {config}/google-chrome/*/Service Worker/CacheStorage
+  linux = {config}/google-chrome/*/Service Worker/ScriptCache
+  linux = {config}/chromium/*/Service Worker/CacheStorage
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\Service Worker\CacheStorage
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\Service Worker\ScriptCache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ GPU and shader caches
+  kind = cache
+  safe = yes
+  note = Compiled shaders; rebuilt on next start.
+  mac = ~/Library/Application Support/Google/Chrome/GrShaderCache
+  mac = ~/Library/Application Support/Google/Chrome/ShaderCache
+  mac = ~/Library/Application Support/Google/Chrome/GraphiteDawnCache
+  mac = ~/Library/Application Support/Google/Chrome/GPUPersistentCache
+  mac = ~/Library/Application Support/Google/Chrome/*/GPUCache
+  mac = ~/Library/Application Support/Google/Chrome/*/DawnCache
+  mac = ~/Library/Application Support/Google/Chrome/*/DawnGraphiteCache
+  mac = ~/Library/Application Support/Google/Chrome/*/DawnWebGPUCache
+  linux = {config}/google-chrome/GrShaderCache
+  linux = {config}/google-chrome/ShaderCache
+  linux = {config}/google-chrome/*/GPUCache
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\GrShaderCache
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\ShaderCache
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\GPUCache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ On-device AI model (Gemini Nano weights)
+  kind = models
+  safe = caution
+  note = Roughly 2-4 GB of Gemini Nano weights used by built-in AI features; Chrome downloads it again when a site or feature asks for it.
+  clean = chrome://on-device-internals (Model Status) or chrome://components
+  mac = ~/Library/Application Support/Google/Chrome/OptGuideOnDeviceModel
+  linux = {config}/google-chrome/OptGuideOnDeviceModel
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\OptGuideOnDeviceModel
+  each = true
+  src = https://github.com/chromium/chromium/blob/main/chrome/browser/component_updater/optimization_guide_on_device_model_installer.cc
+
+  @ Other downloaded components and models
+  kind = models
+  safe = yes
+  note = Speech recognition (SODA), translation, screen-AI OCR, TTS, classifier and optimization-guide models plus the CRX download caches; the component updater restores whatever is in use.
+  mac = ~/Library/Application Support/Google/Chrome/component_crx_cache
+  mac = ~/Library/Application Support/Google/Chrome/extensions_crx_cache
+  mac = ~/Library/Application Support/Google/Chrome/optimization_guide_model_store
+  mac = ~/Library/Application Support/Google/Chrome/OptGuideOnDeviceClassifierModel
+  mac = ~/Library/Application Support/Google/Chrome/SODA
+  mac = ~/Library/Application Support/Google/Chrome/SODALanguagePacks
+  mac = ~/Library/Application Support/Google/Chrome/screen_ai
+  mac = ~/Library/Application Support/Google/Chrome/TranslateKit
+  mac = ~/Library/Application Support/Google/Chrome/WasmTtsEngine
+  linux = {config}/google-chrome/component_crx_cache
+  linux = {config}/google-chrome/optimization_guide_model_store
+  linux = {config}/google-chrome/SODA
+  linux = {config}/google-chrome/SODALanguagePacks
+  linux = {config}/google-chrome/screen_ai
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\component_crx_cache
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\optimization_guide_model_store
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\SODA
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\SODALanguagePacks
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\screen_ai
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Crash reports and metrics
+  kind = logs
+  safe = yes
+  note = Only pending crash dumps and usage metrics are lost.
+  mac = ~/Library/Application Support/Google/Chrome/Crashpad
+  mac = ~/Library/Application Support/Google/Chrome/BrowserMetrics
+  linux = {config}/google-chrome/Crash Reports
+  linux = {config}/google-chrome/BrowserMetrics
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\Crashpad
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\BrowserMetrics
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Site storage: IndexedDB, File System, WebStorage, Storage (per profile)
+  kind = data
+  safe = no
+  note = Data that websites stored locally (offline mail, documents, app state, extension databases); deleting logs sites out of local state and can lose unsynced data.
+  clean = chrome://settings/content/all
+  mac = ~/Library/Application Support/Google/Chrome/*/IndexedDB
+  mac = ~/Library/Application Support/Google/Chrome/*/File System
+  mac = ~/Library/Application Support/Google/Chrome/*/WebStorage
+  mac = ~/Library/Application Support/Google/Chrome/*/Storage
+  mac = ~/Library/Application Support/Google/Chrome/*/Local Storage
+  linux = {config}/google-chrome/*/IndexedDB
+  linux = {config}/google-chrome/*/File System
+  linux = {config}/google-chrome/*/WebStorage
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\IndexedDB
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\File System
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\WebStorage
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed extensions (per profile)
+  kind = versions
+  safe = no
+  note = Extension code; Chrome treats missing folders as corruption, so remove extensions from chrome://extensions instead.
+  mac = ~/Library/Application Support/Google/Chrome/*/Extensions
+  linux = {config}/google-chrome/*/Extensions
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\*\Extensions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Whole user data dir (all profiles)
+  kind = state
+  safe = no
+  note = Bookmarks, history, passwords, cookies and sessions of every profile; show size per profile only.
+  mac = ~/Library/Application Support/Google/Chrome
+  mac = ~/Library/Application Support/Google/Chrome Beta
+  mac = ~/Library/Application Support/Google/Chrome Dev
+  mac = ~/Library/Application Support/Google/Chrome Canary
+  mac = ~/Library/Application Support/Google/Chrome for Testing
+  mac = ~/Library/Application Support/Chromium
+  linux = {config}/google-chrome
+  linux = {config}/google-chrome-beta
+  linux = {config}/google-chrome-unstable
+  linux = {config}/chromium
+  linux = $CHROME_USER_DATA_DIR
+  linux = ~/snap/chromium/common/chromium
+  linux = ~/.var/app/com.google.Chrome/config/google-chrome
+  win = %LOCALAPPDATA%\Google\Chrome\User Data
+  win = %LOCALAPPDATA%\Google\Chrome Beta\User Data
+  win = %LOCALAPPDATA%\Google\Chrome SxS\User Data
+  win = %LOCALAPPDATA%\Chromium\User Data
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (added Chrome for Testing)
+
+  @ Framework versions inside the app (current and previous)
+  kind = versions
+  safe = caution
+  note = Includes the version in use (the Current symlink); the previous one (about 750 MB) stays after an update until Chrome is restarted, so restart Chrome rather than deleting inside the signed app bundle.
+  mac = /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions
+  win = %PROGRAMFILES%\Google\Chrome\Application
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (the folder also holds the running version)
+
+[brave] Brave
+cat = browser
+about = Chromium-based privacy browser.
+
+  @ HTTP cache and code cache
+  kind = cache
+  safe = yes
+  note = Fetched again on demand.
+  mac = ~/Library/Caches/BraveSoftware/Brave-Browser/*/Cache
+  mac = ~/Library/Caches/BraveSoftware/Brave-Browser/*/Code Cache
+  linux = {cache}/BraveSoftware/Brave-Browser/*/Cache
+  linux = {cache}/BraveSoftware/Brave-Browser/*/Code Cache
+  win = %LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Cache
+  win = %LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Code Cache
+  src = from memory
+
+  @ Service Worker caches
+  kind = cache
+  safe = caution
+  note = Web apps re-download; offline copies are lost.
+  mac = ~/Library/Application Support/BraveSoftware/Brave-Browser/*/Service Worker/CacheStorage
+  linux = {config}/BraveSoftware/Brave-Browser/*/Service Worker/CacheStorage
+  win = %LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Service Worker\CacheStorage
+  src = from memory
+
+  @ User data dir (all profiles, includes Brave wallet and local AI models)
+  kind = state
+  safe = no
+  note = Profiles with bookmarks, passwords, wallet data and cookies.
+  mac = ~/Library/Application Support/BraveSoftware/Brave-Browser
+  linux = {config}/BraveSoftware/Brave-Browser
+  win = %LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data
+  each = true
+  src = verified locally
+
+[edge] Microsoft Edge
+cat = browser
+about = Microsoft's Chromium-based browser (Stable, Beta, Dev, Canary).
+
+  @ HTTP cache and code cache
+  kind = cache
+  safe = yes
+  note = Fetched again on demand.
+  mac = ~/Library/Caches/Microsoft Edge/*/Cache
+  mac = ~/Library/Caches/Microsoft Edge/*/Code Cache
+  linux = {cache}/microsoft-edge/*/Cache
+  linux = {cache}/microsoft-edge/*/Code Cache
+  win = %LOCALAPPDATA%\Microsoft\Edge\User Data\*\Cache
+  win = %LOCALAPPDATA%\Microsoft\Edge\User Data\*\Code Cache
+  src = from memory
+
+  @ Service Worker caches
+  kind = cache
+  safe = caution
+  note = Web apps re-download; offline copies are lost.
+  mac = ~/Library/Application Support/Microsoft Edge/*/Service Worker/CacheStorage
+  linux = {config}/microsoft-edge/*/Service Worker/CacheStorage
+  win = %LOCALAPPDATA%\Microsoft\Edge\User Data\*\Service Worker\CacheStorage
+  src = from memory
+
+  @ User data dir (all profiles and channels)
+  kind = state
+  safe = no
+  note = Profiles with favourites, passwords and cookies.
+  mac = ~/Library/Application Support/Microsoft Edge
+  mac = ~/Library/Application Support/Microsoft Edge Beta
+  mac = ~/Library/Application Support/Microsoft Edge Dev
+  mac = ~/Library/Application Support/Microsoft Edge Canary
+  linux = {config}/microsoft-edge
+  win = %LOCALAPPDATA%\Microsoft\Edge\User Data
+  each = true
+  src = verified locally
+
+  @ WebView2 runtime user data of other apps
+  kind = cache
+  safe = caution
+  note = Every Windows app embedding WebView2 creates an "EBWebView" Chromium profile inside its own data folder; the cache subfolders in NOTES apply.
+  win = %LOCALAPPDATA%\Microsoft\EdgeWebView
+  src = from memory
+[arc] Arc
+cat = browser
+about = Chromium-based browser from The Browser Company.
+
+  @ HTTP cache and code cache
+  kind = cache
+  safe = yes
+  note = Fetched again on demand.
+  mac = ~/Library/Caches/Arc/User Data/*/Cache
+  mac = ~/Library/Caches/Arc/User Data/*/Code Cache
+  win = %LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data\*\Cache
+  src = from memory
+
+  @ User data dir (profiles, spaces, sidebar state)
+  kind = state
+  safe = no
+  note = Profiles plus the sidebar/spaces state that is specific to Arc.
+  mac = ~/Library/Application Support/Arc
+  win = %LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc
+  src = verified locally
+
+[dia] Dia
+cat = browser
+about = The Browser Company's AI browser, successor to Arc.
+
+  @ Cache and user data
+  kind = state
+  safe = caution
+  note = The Caches folder is safe; Application Support holds the profiles.
+  mac = ~/Library/Caches/Dia
+  mac = ~/Library/Application Support/Dia
+  src = from memory
+
+[vivaldi] Vivaldi
+cat = browser
+about = Chromium-based browser with built-in mail and notes.
+
+  @ HTTP cache and code cache
+  kind = cache
+  safe = yes
+  note = Fetched again on demand.
+  mac = ~/Library/Caches/Vivaldi/*/Cache
+  mac = ~/Library/Caches/Vivaldi/*/Code Cache
+  linux = {cache}/vivaldi/*/Cache
+  linux = {cache}/vivaldi/*/Code Cache
+  win = %LOCALAPPDATA%\Vivaldi\User Data\*\Cache
+  win = %LOCALAPPDATA%\Vivaldi\User Data\*\Code Cache
+  src = from memory
+
+  @ User data dir (profiles, mail database)
+  kind = state
+  safe = no
+  note = Profiles including the built-in mail client's local store.
+  mac = ~/Library/Application Support/Vivaldi
+  linux = {config}/vivaldi
+  win = %LOCALAPPDATA%\Vivaldi\User Data
+  each = true
+  src = verified locally
+
+[opera] Opera / Opera GX
+cat = browser
+about = Chromium-based browser that keeps its profile in the roaming profile on Windows.
+
+  @ HTTP cache
+  kind = cache
+  safe = yes
+  note = Fetched again on demand.
+  mac = ~/Library/Caches/com.operasoftware.Opera
+  mac = ~/Library/Caches/com.operasoftware.OperaGX
+  linux = {cache}/opera
+  win = %LOCALAPPDATA%\Opera Software\Opera Stable
+  win = %LOCALAPPDATA%\Opera Software\Opera GX Stable
+  src = from memory
+
+  @ Profile
+  kind = state
+  safe = no
+  note = Bookmarks, passwords, cookies and site storage.
+  mac = ~/Library/Application Support/com.operasoftware.Opera
+  mac = ~/Library/Application Support/com.operasoftware.OperaGX
+  linux = {config}/opera
+  win = %APPDATA%\Opera Software\Opera Stable
+  win = %APPDATA%\Opera Software\Opera GX Stable
+  src = verified locally
+
+[firefox] Firefox (also Developer Edition, Nightly)
+cat = browser
+about = Mozilla's browser; each profile has a roaming data folder and a separate local cache folder.
+
+  @ HTTP cache and startup cache (per profile)
+  kind = cache
+  safe = yes
+  note = cache2, startupCache, thumbnails and safebrowsing lists are rebuilt automatically.
+  clean = about:preferences#privacy (Clear Data: Temporary cached files and pages)
+  mac = ~/Library/Caches/Firefox/Profiles/*/cache2
+  mac = ~/Library/Caches/Firefox/Profiles/*/startupCache
+  mac = ~/Library/Caches/Firefox/Profiles/*/thumbnails
+  mac = ~/Library/Caches/Firefox/Profiles/*/safebrowsing
+  linux = {cache}/mozilla/firefox/*/cache2
+  linux = {cache}/mozilla/firefox/*/startupCache
+  linux = ~/snap/firefox/common/.cache/mozilla/firefox/*/cache2
+  linux = ~/.var/app/org.mozilla.firefox/cache/mozilla/firefox/*/cache2
+  win = %LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2
+  win = %LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\startupCache
+  win = %LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\thumbnails
+  src = https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data
+
+  @ Site storage (IndexedDB, Cache API, localStorage) per profile
+  kind = data
+  safe = no
+  note = storage/default holds what websites and extensions stored locally, including service-worker caches; deleting can lose unsynced site data.
+  clean = about:preferences#privacy (Manage Data)
+  mac = ~/Library/Application Support/Firefox/Profiles/*/storage
+  linux = ~/.mozilla/firefox/*/storage
+  linux = {config}/mozilla/firefox/*/storage
+  win = %APPDATA%\Mozilla\Firefox\Profiles\*\storage
+  src = https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data
+
+  @ Profiles (bookmarks, history, passwords, extensions)
+  kind = state
+  safe = no
+  note = All user data of each profile; old unused profiles (visible in about:profiles) are the only safe candidates.
+  mac = ~/Library/Application Support/Firefox/Profiles
+  linux = ~/.mozilla/firefox
+  linux = {config}/mozilla/firefox
+  linux = ~/snap/firefox/common/.mozilla/firefox
+  linux = ~/.var/app/org.mozilla.firefox/.mozilla/firefox
+  win = %APPDATA%\Mozilla\Firefox\Profiles
+  each = true
+  src = https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data
+
+  @ Crash reports and pending updates
+  kind = logs
+  safe = yes
+  note = Submitted/pending crash dumps and downloaded update files.
+  mac = ~/Library/Application Support/Firefox/Crash Reports
+  mac = ~/Library/Caches/Mozilla/updates
+  linux = ~/.mozilla/firefox/Crash Reports
+  win = %APPDATA%\Mozilla\Firefox\Crash Reports
+  win = %LOCALAPPDATA%\Mozilla\updates
+  src = verified locally
+
+[zen-browser] Zen Browser
+cat = browser
+about = Firefox fork with a sidebar-centric UI; same profile layout as Firefox under a "zen" folder.
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Rebuilt automatically.
+  mac = ~/Library/Caches/zen/Profiles/*/cache2
+  linux = {cache}/zen/*/cache2
+  win = %LOCALAPPDATA%\zen\Profiles\*\cache2
+  src = from memory
+
+  @ Profiles
+  kind = state
+  safe = no
+  note = All user data of each profile.
+  mac = ~/Library/Application Support/zen/Profiles
+  linux = ~/.zen
+  win = %APPDATA%\zen\Profiles
+  each = true
+  src = from memory
+
+[librewolf] LibreWolf
+cat = browser
+about = Privacy-hardened Firefox fork with the Firefox profile layout under a "librewolf" folder.
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Rebuilt automatically.
+  mac = ~/Library/Caches/librewolf/Profiles/*/cache2
+  linux = {cache}/librewolf/*/cache2
+  win = %LOCALAPPDATA%\librewolf\Profiles\*\cache2
+  src = from memory
+
+  @ Profiles
+  kind = state
+  safe = no
+  note = All user data of each profile.
+  mac = ~/Library/Application Support/librewolf/Profiles
+  linux = ~/.librewolf
+  linux = ~/.var/app/io.gitlab.librewolf-community/.librewolf
+  win = %APPDATA%\librewolf\Profiles
+  each = true
+  src = from memory
+
+[tor-browser] Tor Browser
+cat = browser
+about = Firefox-based anonymity browser that is self-contained in its install folder on Linux and Windows.
+
+  @ Profile and Tor data
+  kind = state
+  safe = no
+  note = Bookmarks, Tor state and the cached network consensus; on Linux/Windows it lives inside the extracted tor-browser folder wherever the user put it.
+  mac = ~/Library/Application Support/TorBrowser-Data
+  src = from memory
+
+[orion] Orion
+cat = browser
+about = Kagi's WebKit-based browser for macOS.
+
+  @ WebKit cache
+  kind = cache
+  safe = yes
+  note = Fetched again on demand.
+  mac = ~/Library/Caches/com.kagi.kagimacOS
+  src = from memory
+
+  @ Profile data
+  kind = state
+  safe = no
+  note = Bookmarks, history, extensions and site data.
+  mac = ~/Library/Application Support/Orion
+  src = from memory
+
+[slack] Slack
+cat = app
+about = Electron team chat client; the macOS build is sandboxed so its data sits in a container.
+
+  @ Chromium caches
+  kind = cache
+  safe = yes
+  note = Message and file previews are re-fetched; the Service Worker cache alone is often several hundred MB.
+  clean = Slack menu: Help | Troubleshooting | Clear Cache and Restart
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Cache
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Code Cache
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Service Worker
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/GPUCache
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/GraphiteDawnCache
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/DawnGraphiteCache
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/DawnWebGPUCache
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/GPUPersistentCache
+  mac = ~/Library/Application Support/Slack/Cache
+  mac = ~/Library/Application Support/Slack/Code Cache
+  mac = ~/Library/Application Support/Slack/Service Worker
+  linux = {config}/Slack/Cache
+  linux = {config}/Slack/Code Cache
+  linux = {config}/Slack/Service Worker
+  linux = ~/.var/app/com.slack.Slack/config/Slack/Cache
+  linux = ~/snap/slack/current/.config/Slack/Cache
+  win = %APPDATA%\Slack\Cache
+  win = %APPDATA%\Slack\Code Cache
+  win = %APPDATA%\Slack\Service Worker
+  src = verified on macOS 15.6, 2026-12-22 (added the other GPU shader caches)
+
+  @ Logs and crash dumps
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/logs
+  mac = ~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Crashpad
+  mac = ~/Library/Application Support/Slack/logs
+  linux = {config}/Slack/logs
+  win = %APPDATA%\Slack\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Old app versions (Windows Squirrel install)
+  kind = versions
+  safe = caution
+  note = app-<version> folders of previous releases; only the newest is used.
+  win = %LOCALAPPDATA%\slack
+  each = true
+  src = from memory
+
+[discord] Discord (also PTB, Canary)
+cat = app
+about = Electron voice and chat client that also downloads native modules per app version.
+
+  @ Chromium caches
+  kind = cache
+  safe = yes
+  note = Images, video and avatars are re-fetched.
+  mac = ~/Library/Application Support/discord/Cache
+  mac = ~/Library/Application Support/discord/Code Cache
+  mac = ~/Library/Application Support/discord/GPUCache
+  mac = ~/Library/Application Support/discordptb/Cache
+  mac = ~/Library/Application Support/discordcanary/Cache
+  linux = {config}/discord/Cache
+  linux = {config}/discord/Code Cache
+  linux = {config}/discord/GPUCache
+  linux = ~/.var/app/com.discordapp.Discord/config/discord/Cache
+  win = %APPDATA%\discord\Cache
+  win = %APPDATA%\discord\Code Cache
+  win = %APPDATA%\discord\GPUCache
+  src = from memory
+
+  @ Old app versions and modules
+  kind = versions
+  safe = caution
+  note = Versioned folders (0.0.x on macOS/Linux, app-1.0.x on Windows) with native modules; superseded ones are unused.
+  mac = ~/Library/Application Support/discord
+  linux = {config}/discord
+  win = %LOCALAPPDATA%\Discord
+  each = true
+  src = from memory
+
+[teams] Microsoft Teams (new and classic)
+cat = app
+about = Microsoft's meeting and chat client; the new client is WebView2-based, classic Teams was Electron and leaves its data behind.
+
+  @ New Teams data and cache
+  kind = cache
+  safe = caution
+  note = Microsoft's documented cache reset; chats are re-synced but personal app settings, custom backgrounds and diagnostic logs are lost.
+  mac = ~/Library/Group Containers/UBF8T346G9.com.microsoft.teams
+  mac = ~/Library/Containers/com.microsoft.teams2
+  win = %LOCALAPPDATA%\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams
+  src = https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache
+
+  @ Classic Teams leftovers
+  kind = cache
+  safe = yes
+  note = Classic Teams reached end of life in 2025; its whole data folder (and the Windows install under LocalAppData) is a leftover.
+  mac = ~/Library/Application Support/Microsoft/Teams
+  linux = {config}/Microsoft/Microsoft Teams
+  win = %APPDATA%\Microsoft\Teams
+  win = %LOCALAPPDATA%\Microsoft\Teams
+  src = https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache
+
+[zoom] Zoom
+cat = app
+about = Video meeting client that saves local recordings as folders of MP4/M4A files.
+
+  @ Local meeting recordings
+  kind = data
+  safe = no
+  note = One folder per recorded meeting; user content.
+  mac = ~/Documents/Zoom
+  linux = ~/Documents/Zoom
+  win = %USERPROFILE%\Documents\Zoom
+  each = true
+  src = from memory
+
+  @ App data, virtual backgrounds and logs
+  kind = state
+  safe = caution
+  note = Chat database, downloaded virtual backgrounds, avatars and logs; signing in again restores most of it.
+  mac = ~/Library/Application Support/zoom.us
+  mac = ~/Library/Logs/zoom.us
+  mac = ~/Library/Caches/us.zoom.xos
+  linux = ~/.zoom
+  win = %APPDATA%\Zoom
+  src = from memory
+
+[telegram] Telegram (Desktop and native macOS app)
+cat = app
+about = Messenger that caches every viewed photo, video and file locally, by default without a size limit that users notice.
+
+  @ Telegram Desktop media cache
+  kind = cache
+  safe = yes
+  note = Cached media is re-downloaded from the cloud when a chat is opened again.
+  clean = Telegram: Settings | Advanced | Manage local storage | Clear all
+  mac = ~/Library/Application Support/Telegram Desktop/tdata/user_data
+  linux = {data}/TelegramDesktop/tdata/user_data
+  linux = ~/.var/app/org.telegram.desktop/data/TelegramDesktop/tdata/user_data
+  win = %APPDATA%\Telegram Desktop\tdata\user_data
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Telegram Desktop session data
+  kind = state
+  safe = no
+  note = Login keys and local settings; deleting logs the device out.
+  mac = ~/Library/Application Support/Telegram Desktop/tdata
+  linux = {data}/TelegramDesktop/tdata
+  win = %APPDATA%\Telegram Desktop\tdata
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Native macOS app (Telegram for macOS) account data and media
+  kind = cache
+  safe = caution
+  note = Per-account postbox with the media cache and the message database mixed together; use the in-app storage settings rather than deleting files.
+  clean = Telegram: Settings | Data and Storage | Storage Usage | Clear
+  mac = ~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram
+  src = from memory
+
+  @ Saved files
+  kind = downloads
+  safe = no
+  note = Files the user explicitly saved from chats.
+  mac = ~/Downloads/Telegram Desktop
+  linux = ~/Downloads/Telegram Desktop
+  win = %USERPROFILE%\Downloads\Telegram Desktop
+  src = from memory
+
+[whatsapp] WhatsApp
+cat = app
+about = Native WhatsApp desktop client that keeps a full copy of chat media.
+
+  @ Chat database and media
+  kind = data
+  safe = no
+  note = Local message store and received media (Message/Media); deleting forces a re-link and history that is no longer on the phone is lost.
+  mac = ~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared
+  win = %LOCALAPPDATA%\Packages\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\LocalState
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Caches
+  kind = cache
+  safe = yes
+  note = Rebuilt on next start.
+  mac = ~/Library/Containers/net.whatsapp.WhatsApp/Data/Library/Caches
+  mac = ~/Library/Caches/net.whatsapp.WhatsApp
+  win = %LOCALAPPDATA%\Packages\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\LocalCache
+  src = verified on macOS 15.6, 2026-12-22
+
+[signal] Signal Desktop
+cat = app
+about = Encrypted messenger whose desktop history exists only on this device.
+
+  @ Attachments and message database
+  kind = data
+  safe = no
+  note = attachments.noindex and the encrypted SQLite database are the only copy of this device's history.
+  mac = ~/Library/Application Support/Signal/attachments.noindex
+  mac = ~/Library/Application Support/Signal/sql
+  linux = {config}/Signal/attachments.noindex
+  linux = {config}/Signal/sql
+  linux = ~/.var/app/org.signal.Signal/config/Signal/attachments.noindex
+  win = %APPDATA%\Signal\attachments.noindex
+  win = %APPDATA%\Signal\sql
+  src = from memory
+
+  @ Caches, logs, update downloads
+  kind = cache
+  safe = yes
+  note = Chromium caches, logs and downloaded update packages.
+  mac = ~/Library/Application Support/Signal/Cache
+  mac = ~/Library/Application Support/Signal/Code Cache
+  mac = ~/Library/Application Support/Signal/GPUCache
+  mac = ~/Library/Application Support/Signal/logs
+  mac = ~/Library/Application Support/Signal/update-cache
+  linux = {config}/Signal/Cache
+  linux = {config}/Signal/logs
+  win = %APPDATA%\Signal\Cache
+  win = %APPDATA%\Signal\logs
+  win = %APPDATA%\Signal\update-cache
+  src = from memory
+
+[skype] Skype (retired)
+cat = app
+about = Microsoft retired Skype in May 2025; its Electron data folder remains on disk.
+
+  @ Leftover user data
+  kind = data
+  safe = caution
+  note = Cached media and the local message database of a discontinued service; chats were migrated to Teams or exported.
+  mac = ~/Library/Application Support/Microsoft/Skype for Desktop
+  linux = {config}/skypeforlinux
+  win = %APPDATA%\Microsoft\Skype for Desktop
+  src = from memory
+
+[element] Element
+cat = app
+about = Electron Matrix chat client with a local search index.
+
+  @ User data dir (caches, search index, session keys)
+  kind = state
+  safe = caution
+  note = Caches and the EventStore search index are rebuilt, but IndexedDB holds end-to-end encryption keys that must be backed up before deleting.
+  mac = ~/Library/Application Support/Element
+  linux = {config}/Element
+  linux = ~/.var/app/im.riot.Riot/config/Element
+  win = %APPDATA%\Element
+  src = from memory
+
+[mattermost] Mattermost Desktop
+cat = app
+about = Electron wrapper for Mattermost team chat.
+
+  @ User data dir
+  kind = cache
+  safe = caution
+  note = Mostly Chromium caches plus the server list and login cookies.
+  mac = ~/Library/Application Support/Mattermost
+  mac = ~/Library/Containers/Mattermost.Desktop/Data/Library/Application Support/Mattermost
+  linux = {config}/Mattermost
+  win = %APPDATA%\Mattermost
+  src = from memory
+
+[notion] Notion
+cat = app
+about = Electron notes/wiki client with a local offline cache database.
+
+  @ User data dir
+  kind = cache
+  safe = caution
+  note = notion.db and the Chromium caches are an offline copy of cloud content and are re-synced, but pages edited offline and not yet synced are lost.
+  clean = Notion menu: Help | Troubleshooting | Reset & erase all local data
+  mac = ~/Library/Application Support/Notion
+  win = %APPDATA%\Notion
+  src = from memory
+
+[linear] Linear
+cat = app
+about = Electron issue tracker client with an offline IndexedDB copy of the workspace.
+
+  @ User data dir
+  kind = cache
+  safe = caution
+  note = The workspace is re-synced from the server after signing in again.
+  mac = ~/Library/Application Support/Linear
+  win = %APPDATA%\Linear
+  src = from memory
+
+[obsidian] Obsidian
+cat = app
+about = Markdown note app whose vaults are plain folders; the app keeps a global Electron profile and per-vault caches in IndexedDB.
+
+  @ Global app data (caches, vault index caches, downloaded app updates)
+  kind = cache
+  safe = caution
+  note = Cache folders and obsidian-<version>.asar updates are restored automatically; obsidian.json (the vault list) and IndexedDB (metadata cache, window state) are state.
+  mac = ~/Library/Application Support/obsidian
+  linux = {config}/obsidian
+  linux = ~/.var/app/md.obsidian.Obsidian/config/obsidian
+  win = %APPDATA%\obsidian
+  src = verified on macOS 15.6, 2026-12-22
+
+[evernote] Evernote
+cat = app
+about = Electron notes client (v10+) with a local copy of synced notes.
+
+  @ User data dir
+  kind = cache
+  safe = caution
+  note = The local note database (conduit-storage) is re-downloaded after signing in; unsynced notes are lost.
+  mac = ~/Library/Application Support/Evernote
+  win = %APPDATA%\Evernote
+  src = from memory
+
+[spotify] Spotify
+cat = media
+about = Music streaming client with a streaming cache and an offline-download store.
+
+  @ Streaming cache and embedded browser cache
+  kind = cache
+  safe = yes
+  note = Recently played audio chunks and UI web cache; refilled while listening.
+  clean = Spotify: Settings | Storage | Clear cache
+  mac = ~/Library/Caches/com.spotify.client
+  linux = {cache}/spotify
+  linux = ~/snap/spotify/common/.cache/spotify
+  linux = ~/.var/app/com.spotify.Client/cache/spotify
+  win = %LOCALAPPDATA%\Spotify\Data
+  win = %LOCALAPPDATA%\Spotify\Browser
+  win = %LOCALAPPDATA%\Packages\SpotifyAB.SpotifyMusic_zpdnekdrzrea0\LocalCache\Spotify\Data
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Persistent cache and offline downloads
+  kind = downloads
+  safe = caution
+  note = Downloaded-for-offline songs and podcasts plus per-user settings; downloads must be fetched again, and the location can be changed in Settings | Storage.
+  clean = Spotify: Settings | Storage | Remove all downloads
+  mac = ~/Library/Application Support/Spotify/PersistentCache
+  linux = {cache}/spotify/Storage
+  win = %LOCALAPPDATA%\Spotify\Storage
+  src = verified on macOS 15.6, 2026-12-22
+
+[tidal] TIDAL
+cat = media
+about = Music streaming desktop client (Electron).
+
+  @ Cache and app data
+  kind = cache
+  safe = caution
+  note = Streaming cache is refilled; offline content and the login are lost.
+  mac = ~/Library/Caches/com.tidal.desktop
+  mac = ~/Library/Application Support/TIDAL
+  win = %APPDATA%\TIDAL
+  src = from memory
+
+[plex] Plex Media Server
+cat = media
+about = Personal media server that stores artwork, metadata, thumbnails and transcodes next to its database.
+
+  @ Cache and transcoder temp
+  kind = cache
+  safe = yes
+  note = Photo transcoder cache and sync/transcode temp files; regenerated on demand.
+  mac = ~/Library/Caches/PlexMediaServer
+  mac = ~/Library/Application Support/Plex Media Server/Cache
+  linux = /var/lib/plexmediaserver/Library/Application Support/Plex Media Server/Cache
+  win = %LOCALAPPDATA%\Plex Media Server\Cache
+  src = https://support.plex.tv/articles/202915258-where-is-the-plex-media-server-data-directory-located/
+
+  @ Metadata, media bundles (video preview thumbnails) and database
+  kind = data
+  safe = caution
+  note = Metadata and Media bundles (preview thumbnails can be 10s of GB) are regenerated by a long library re-scan; the Plug-in Support/Databases folder holds watch state and must be kept.
+  clean = Plex Web: Settings | Troubleshooting | Clean Bundles / Optimize Database
+  mac = ~/Library/Application Support/Plex Media Server
+  linux = /var/lib/plexmediaserver/Library/Application Support/Plex Media Server
+  linux = $PLEX_MEDIA_SERVER_APPLICATION_SUPPORT_DIR
+  win = %LOCALAPPDATA%\Plex Media Server
+  each = true
+  src = https://support.plex.tv/articles/202915258-where-is-the-plex-media-server-data-directory-located/
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Logs/Plex Media Server
+  linux = /var/lib/plexmediaserver/Library/Application Support/Plex Media Server/Logs
+  win = %LOCALAPPDATA%\Plex Media Server\Logs
+  src = https://support.plex.tv/articles/200250417-plex-media-server-log-files/
+
+[jellyfin] Jellyfin Server
+cat = media
+about = Open-source media server with separate data, cache and log directories.
+
+  @ Cache and transcodes
+  kind = cache
+  safe = yes
+  note = Image cache and transcode temp; regenerated on demand.
+  mac = ~/Library/Caches/jellyfin
+  linux = /var/cache/jellyfin
+  linux = {cache}/jellyfin
+  linux = $JELLYFIN_CACHE_DIR
+  win = %LOCALAPPDATA%\jellyfin\cache
+  win = %PROGRAMDATA%\Jellyfin\Server\cache
+  src = https://jellyfin.org/docs/general/administration/configuration/
+
+  @ Data (metadata, database, logs)
+  kind = data
+  safe = no
+  note = Library database with users and watch state plus downloaded metadata/artwork.
+  mac = ~/Library/Application Support/jellyfin
+  linux = /var/lib/jellyfin
+  linux = {data}/jellyfin
+  linux = $JELLYFIN_DATA_DIR
+  win = %LOCALAPPDATA%\jellyfin
+  win = %PROGRAMDATA%\Jellyfin\Server
+  src = https://jellyfin.org/docs/general/administration/configuration/
+
+[kodi] Kodi
+cat = media
+about = Media centre whose library thumbnails and add-on packages accumulate in its userdata folder.
+
+  @ Thumbnails, add-on packages and temp
+  kind = cache
+  safe = caution
+  note = Thumbnails are re-fetched slowly on browsing, addons/packages are installer zips (safe), temp holds logs and caches.
+  mac = ~/Library/Application Support/Kodi/userdata/Thumbnails
+  mac = ~/Library/Application Support/Kodi/addons/packages
+  mac = ~/Library/Application Support/Kodi/temp
+  linux = ~/.kodi/userdata/Thumbnails
+  linux = ~/.kodi/addons/packages
+  linux = ~/.kodi/temp
+  linux = ~/.var/app/tv.kodi.Kodi/data/userdata/Thumbnails
+  win = %APPDATA%\Kodi\userdata\Thumbnails
+  win = %APPDATA%\Kodi\addons\packages
+  win = %APPDATA%\Kodi\cache
+  src = https://kodi.wiki/view/Kodi_data_folder
+
+  @ Userdata (library databases, settings, add-on data)
+  kind = data
+  safe = no
+  note = Library databases, watched state and add-on settings.
+  mac = ~/Library/Application Support/Kodi
+  linux = ~/.kodi
+  win = %APPDATA%\Kodi
+  src = https://kodi.wiki/view/Kodi_data_folder
+
+[vlc] VLC
+cat = media
+about = Media player with a small album-art and media-library cache.
+
+  @ Art cache
+  kind = cache
+  safe = yes
+  note = Downloaded album art and its HTTP cache; fetched again.
+  mac = ~/Library/Caches/org.videolan.vlc
+  linux = {cache}/vlc
+  win = %APPDATA%\vlc\art
+  src = verified on macOS 15.6, 2026-12-22 (moved Application Support out: it is not cache)
+
+  @ Media library and Lua extensions
+  kind = state
+  safe = no
+  note = ml.xspf is the Media Library list the user built and lua/ holds added extensions; neither is rebuilt.
+  mac = ~/Library/Application Support/org.videolan.vlc
+  linux = {data}/vlc
+  src = verified on macOS 15.6, 2026-12-22 (split from the art cache: holds ml.xspf and lua/extensions)
+
+[obs] OBS Studio
+cat = media
+about = Screen recording and streaming tool; recordings default to the user's Movies/Videos folder with timestamped names.
+
+  @ Logs, crash reports and browser-source cache
+  kind = logs
+  safe = yes
+  note = Session logs, crash dumps and the embedded Chromium cache of browser sources.
+  mac = ~/Library/Application Support/obs-studio/logs
+  mac = ~/Library/Application Support/obs-studio/crashes
+  mac = ~/Library/Application Support/obs-studio/plugin_config/obs-browser
+  linux = {config}/obs-studio/logs
+  linux = {config}/obs-studio/crashes
+  linux = {config}/obs-studio/plugin_config/obs-browser
+  linux = ~/.var/app/com.obsproject.Studio/config/obs-studio/logs
+  win = %APPDATA%\obs-studio\logs
+  win = %APPDATA%\obs-studio\crashes
+  win = %APPDATA%\obs-studio\plugin_config\obs-browser
+  src = from memory
+
+  @ Recordings (default output folder)
+  kind = data
+  safe = no
+  note = OBS writes recordings (default names like "2026-01-31 12-00-00.mkv") straight into the user's video folder unless Settings | Output | Recording Path was changed; match by file pattern, the folder itself is shared with other apps.
+  win = %USERPROFILE%\Videos
+  src = from memory
+
+[loom] Loom
+cat = media
+about = Electron screen recorder that uploads to the cloud and keeps local copies of pending recordings.
+
+  @ User data dir
+  kind = cache
+  safe = caution
+  note = Chromium caches plus recordings that have not finished uploading.
+  mac = ~/Library/Application Support/Loom
+  win = %APPDATA%\Loom
+  src = from memory
+
+[cleanshot] CleanShot X
+cat = media
+about = macOS screenshot and screen-recording tool that keeps a capture history.
+
+  @ Capture history media
+  kind = data
+  safe = caution
+  note = Every screenshot and recording kept for the history overlay (can reach several GB); captures the user saved elsewhere are unaffected.
+  clean = CleanShot X: Settings | Advanced | History (retention) / Clear
+  mac = ~/Library/Application Support/CleanShot/media
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Rebuilt on next start.
+  mac = ~/Library/Caches/pl.maketheweb.cleanshotx
+  src = verified on macOS 15.6, 2026-12-22
+
+[screen-studio] Screen Studio
+cat = media
+about = macOS screen recorder whose projects contain the raw recordings.
+
+  @ Projects
+  kind = data
+  safe = no
+  note = Each project bundle contains the original screen, camera and audio recordings.
+  mac = ~/Screen Studio Projects
+  each = true
+  src = verified locally
+
+  @ App data and caches
+  kind = cache
+  safe = yes
+  note = Electron caches and thumbnails; rebuilt.
+  mac = ~/Library/Application Support/Screen Studio/Cache
+  mac = ~/Library/Application Support/Screen Studio/Code Cache
+  mac = ~/Library/Application Support/Screen Studio/GPUCache
+  mac = ~/Library/Application Support/Screen Studio/Thumbnails
+  src = verified on macOS 15.6, 2026-12-22
+
+[handbrake] HandBrake
+cat = media
+about = Video transcoder that writes an activity log per encode.
+
+  @ Encode logs
+  kind = logs
+  safe = yes
+  note = Only per-encode activity logs are lost.
+  mac = ~/Library/Application Support/HandBrake/EncodeLogs
+  mac = ~/Library/Containers/fr.handbrake.HandBrake/Data/Library/Application Support/HandBrake/EncodeLogs
+  linux = {config}/ghb/EncodeLogs
+  win = %APPDATA%\HandBrake\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+[steam] Steam
+cat = game
+about = Valve's game store and launcher; games live in library folders that can be on any drive.
+
+  @ Installed games
+  kind = data
+  safe = caution
+  note = One folder per installed game; removing means re-downloading, and saves not covered by Steam Cloud inside the game folder are lost. Extra library folders are listed in steamapps/libraryfolders.vdf.
+  clean = Steam: Library | right-click game | Manage | Uninstall
+  mac = ~/Library/Application Support/Steam/steamapps/common
+  linux = {data}/Steam/steamapps/common
+  linux = ~/.steam/steam/steamapps/common
+  linux = ~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common
+  linux = ~/snap/steam/common/.local/share/Steam/steamapps/common
+  win = %PROGRAMFILES(X86)%\Steam\steamapps\common
+  each = true
+  src = https://help.steampowered.com/en/faqs/view/4BD4-4528-6B2E-8327
+
+  @ Shader cache
+  kind = cache
+  safe = yes
+  note = Pre-compiled shaders per game; re-downloaded or rebuilt, causing stutter on first launch.
+  mac = ~/Library/Application Support/Steam/steamapps/shadercache
+  linux = {data}/Steam/steamapps/shadercache
+  linux = ~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/shadercache
+  win = %PROGRAMFILES(X86)%\Steam\steamapps\shadercache
+  each = true
+  src = from memory
+
+  @ In-progress downloads and temp
+  kind = downloads
+  safe = yes
+  note = Partially downloaded updates; pending downloads restart from zero.
+  clean = Steam: Settings | Downloads | Clear Download Cache
+  mac = ~/Library/Application Support/Steam/steamapps/downloading
+  mac = ~/Library/Application Support/Steam/steamapps/temp
+  linux = {data}/Steam/steamapps/downloading
+  linux = {data}/Steam/steamapps/temp
+  win = %PROGRAMFILES(X86)%\Steam\steamapps\downloading
+  win = %PROGRAMFILES(X86)%\Steam\steamapps\temp
+  src = from memory
+
+  @ Workshop content
+  kind = downloads
+  safe = caution
+  note = Subscribed Workshop mods per game; re-downloaded while still subscribed and still published.
+  mac = ~/Library/Application Support/Steam/steamapps/workshop/content
+  linux = {data}/Steam/steamapps/workshop/content
+  win = %PROGRAMFILES(X86)%\Steam\steamapps\workshop\content
+  each = true
+  src = from memory
+
+  @ Proton prefixes and Proton/compat tool versions
+  kind = data
+  safe = caution
+  note = compatdata holds one Wine prefix per game including saves that are not in Steam Cloud; compatibilitytools.d and "Proton x.y" folders under common are re-installable runtimes.
+  linux = {data}/Steam/steamapps/compatdata
+  linux = {data}/Steam/compatibilitytools.d
+  linux = ~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata
+  each = true
+  src = from memory
+
+  @ App cache, HTML cache, logs, crash dumps
+  kind = cache
+  safe = yes
+  note = Store/library web cache, metadata caches and logs; rebuilt on next start.
+  mac = ~/Library/Application Support/Steam/appcache
+  mac = ~/Library/Application Support/Steam/logs
+  mac = ~/Library/Application Support/Steam/config/htmlcache
+  linux = {data}/Steam/appcache
+  linux = {data}/Steam/logs
+  linux = {data}/Steam/config/htmlcache
+  win = %PROGRAMFILES(X86)%\Steam\appcache
+  win = %PROGRAMFILES(X86)%\Steam\logs
+  win = %PROGRAMFILES(X86)%\Steam\dumps
+  win = %LOCALAPPDATA%\Steam\htmlcache
+  src = from memory
+
+  @ Userdata (local saves, screenshots, configs)
+  kind = data
+  safe = no
+  note = Per-account local save files, screenshots and settings.
+  mac = ~/Library/Application Support/Steam/userdata
+  linux = {data}/Steam/userdata
+  win = %PROGRAMFILES(X86)%\Steam\userdata
+  src = from memory
+
+[epic-games] Epic Games Launcher
+cat = game
+about = Epic's game store launcher (also the installer for Unreal Engine).
+
+  @ Installed games
+  kind = data
+  safe = caution
+  note = One folder per game or engine version; re-download needed after removal.
+  mac = /Users/Shared/Epic Games
+  win = %PROGRAMFILES%\Epic Games
+  each = true
+  src = from memory
+
+  @ Launcher web cache and logs
+  kind = cache
+  safe = yes
+  note = Store web cache and logs; rebuilt on next start.
+  mac = ~/Library/Caches/com.epicgames.EpicGamesLauncher
+  mac = ~/Library/Application Support/Epic/EpicGamesLauncher/Saved/webcache
+  mac = ~/Library/Logs/Unreal Engine/EpicGamesLauncher
+  win = %LOCALAPPDATA%\EpicGamesLauncher\Saved\webcache
+  win = %LOCALAPPDATA%\EpicGamesLauncher\Saved\Logs
+  src = from memory
+
+[gog-galaxy] GOG Galaxy
+cat = game
+about = GOG's game launcher; games are DRM-free installs plus optional offline installers.
+
+  @ Installed games
+  kind = data
+  safe = caution
+  note = One folder per game; re-download needed after removal.
+  win = %PROGRAMFILES(X86)%\GOG Galaxy\Games
+  each = true
+  src = from memory
+
+  @ Client data: web cache, redistributables, logs
+  kind = cache
+  safe = caution
+  note = Web cache and logs are safe; the storage database holds the local library state.
+  mac = /Users/Shared/GOG.com/Galaxy
+  win = %PROGRAMDATA%\GOG.com\Galaxy
+  win = %LOCALAPPDATA%\GOG.com\Galaxy
+  each = true
+  src = from memory
+
+[battle-net] Battle.net
+cat = game
+about = Blizzard's launcher; games install to their own folders.
+
+  @ Launcher and agent caches
+  kind = cache
+  safe = yes
+  note = Blizzard's own troubleshooting step is to delete these cache folders; the launcher rebuilds them.
+  mac = /Users/Shared/Battle.net
+  mac = /Users/Shared/Blizzard
+  win = %PROGRAMDATA%\Battle.net
+  win = %PROGRAMDATA%\Blizzard Entertainment
+  src = from memory
+
+[minecraft] Minecraft: Java Edition
+cat = game
+about = Minecraft's launcher directory with game versions, assets, bundled Java runtimes and worlds.
+
+  @ Worlds, screenshots, resource packs, mods
+  kind = data
+  safe = no
+  note = Player worlds and user-installed content.
+  mac = ~/Library/Application Support/minecraft/saves
+  mac = ~/Library/Application Support/minecraft/screenshots
+  mac = ~/Library/Application Support/minecraft/resourcepacks
+  mac = ~/Library/Application Support/minecraft/mods
+  linux = ~/.minecraft/saves
+  linux = ~/.minecraft/screenshots
+  linux = ~/.minecraft/resourcepacks
+  linux = ~/.minecraft/mods
+  linux = ~/.var/app/com.mojang.Minecraft/.minecraft/saves
+  win = %APPDATA%\.minecraft\saves
+  win = %APPDATA%\.minecraft\screenshots
+  win = %APPDATA%\.minecraft\resourcepacks
+  win = %APPDATA%\.minecraft\mods
+  each = true
+  src = https://minecraft.wiki/w/.minecraft
+
+  @ Game versions, libraries, assets and Java runtimes
+  kind = versions
+  safe = yes
+  note = The launcher re-downloads whatever the selected profile needs on next play.
+  mac = ~/Library/Application Support/minecraft/versions
+  mac = ~/Library/Application Support/minecraft/libraries
+  mac = ~/Library/Application Support/minecraft/assets
+  mac = ~/Library/Application Support/minecraft/runtime
+  linux = ~/.minecraft/versions
+  linux = ~/.minecraft/libraries
+  linux = ~/.minecraft/assets
+  linux = ~/.minecraft/runtime
+  win = %APPDATA%\.minecraft\versions
+  win = %APPDATA%\.minecraft\libraries
+  win = %APPDATA%\.minecraft\assets
+  each = true
+  src = https://minecraft.wiki/w/.minecraft
+
+  @ Logs and crash reports
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Application Support/minecraft/logs
+  mac = ~/Library/Application Support/minecraft/crash-reports
+  linux = ~/.minecraft/logs
+  linux = ~/.minecraft/crash-reports
+  win = %APPDATA%\.minecraft\logs
+  win = %APPDATA%\.minecraft\crash-reports
+  src = https://minecraft.wiki/w/.minecraft
+
+[roblox] Roblox
+cat = game
+about = Roblox player and Studio, which keep versioned installs and an asset cache.
+
+  @ Versions, logs and asset cache
+  kind = cache
+  safe = yes
+  note = Old client versions, logs and downloaded assets; the bootstrapper re-installs the current version.
+  mac = ~/Library/Roblox
+  mac = ~/Library/Logs/Roblox
+  mac = ~/Library/Caches/com.roblox.RobloxPlayer
+  mac = ~/Library/Caches/com.Roblox.Roblox
+  win = %LOCALAPPDATA%\Roblox\Versions
+  win = %LOCALAPPDATA%\Roblox\logs
+  win = %LOCALAPPDATA%\Roblox\Downloads
+  win = %LOCALAPPDATA%\Temp\Roblox
+  src = from memory
+
+[heroic] Heroic Games Launcher
+cat = game
+about = Open-source Electron launcher for Epic, GOG and Amazon games with its own Wine/Proton downloads.
+
+  @ Installed games and Wine prefixes
+  kind = data
+  safe = caution
+  note = Default install folder for games and their prefixes (which contain saves).
+  mac = ~/Games/Heroic
+  linux = ~/Games/Heroic
+  win = %USERPROFILE%\Games\Heroic
+  each = true
+  src = from memory
+
+  @ Downloaded Wine/Proton/GPTK builds and runtimes
+  kind = versions
+  safe = caution
+  note = Compatibility tool builds downloaded by the Wine Manager; re-downloadable.
+  mac = ~/Library/Application Support/heroic/tools
+  linux = {config}/heroic/tools
+  linux = ~/.var/app/com.heroicgameslauncher.hgl/config/heroic/tools
+  each = true
+  src = from memory
+
+[lutris] Lutris
+cat = game
+about = Linux game manager that downloads Wine runners and runtimes.
+
+  @ Runners and runtime
+  kind = versions
+  safe = caution
+  note = Downloaded Wine/Proton builds, emulators and the Lutris runtime; re-downloaded when a game needs them.
+  linux = {data}/lutris/runners
+  linux = {data}/lutris/runtime
+  linux = ~/.var/app/net.lutris.Lutris/data/lutris/runners
+  each = true
+  src = from memory
+
+  @ Installer and banner cache
+  kind = cache
+  safe = yes
+  note = Cached installers, banners and cover art.
+  linux = {cache}/lutris
+  src = from memory
+
+[retroarch] RetroArch
+cat = game
+about = Emulator frontend with downloadable cores, thumbnail packs and assets.
+
+  @ Cores, thumbnails, assets, downloads
+  kind = downloads
+  safe = caution
+  note = All re-downloadable through the Online Updater; saves and states sit in sibling folders and must be kept.
+  mac = ~/Library/Application Support/RetroArch/cores
+  mac = ~/Library/Application Support/RetroArch/thumbnails
+  mac = ~/Library/Application Support/RetroArch/assets
+  mac = ~/Library/Application Support/RetroArch/downloads
+  linux = {config}/retroarch/cores
+  linux = {config}/retroarch/thumbnails
+  linux = {config}/retroarch/assets
+  linux = {config}/retroarch/downloads
+  linux = ~/.var/app/org.libretro.RetroArch/config/retroarch/thumbnails
+  win = %APPDATA%\RetroArch\cores
+  win = %APPDATA%\RetroArch\thumbnails
+  win = %APPDATA%\RetroArch\assets
+  src = from memory
+
+[adobe-media-cache] Adobe Premiere Pro / After Effects / Media Encoder / Audition shared media cache
+cat = media
+about = Shared cache of conformed audio, peak files and media accelerators used by all Adobe video and audio apps.
+
+  @ Media Cache Files, Media Cache database, Peak Files
+  kind = cache
+  safe = yes
+  note = Regenerated when projects are opened again (waveforms and conforming take time on large projects).
+  clean = Premiere Pro: Settings | Media Cache | Remove Media Cache Files | Delete
+  mac = ~/Library/Application Support/Adobe/Common/Media Cache Files
+  mac = ~/Library/Application Support/Adobe/Common/Media Cache
+  mac = ~/Library/Application Support/Adobe/Common/Peak Files
+  win = %APPDATA%\Adobe\Common\Media Cache Files
+  win = %APPDATA%\Adobe\Common\Media Cache
+  win = %APPDATA%\Adobe\Common\Peak Files
+  src = https://helpx.adobe.com/premiere-pro/kb/clear-media-cache-files.html
+
+  @ After Effects disk cache
+  kind = cache
+  safe = yes
+  note = Cached rendered frames, one folder per AE version; re-rendered on preview.
+  clean = After Effects: Edit | Purge | All Memory & Disk Cache
+  mac = ~/Library/Caches/Adobe/After Effects
+  each = true
+  src = from memory
+
+[adobe-camera-raw] Adobe Camera Raw cache (Photoshop, Lightroom Classic, Bridge)
+cat = media
+about = Cache of decoded raw image data shared by Adobe's photo apps.
+
+  @ Camera Raw cache
+  kind = cache
+  safe = yes
+  note = Rebuilt as photos are opened in Develop; size limit is configurable.
+  clean = Lightroom Classic: Settings | Performance | Camera Raw Cache Settings | Purge Cache
+  mac = ~/Library/Caches/Adobe Camera Raw 2
+  mac = ~/Library/Caches/Adobe Camera Raw
+  win = %LOCALAPPDATA%\Adobe\CameraRaw\Cache2
+  win = %LOCALAPPDATA%\Adobe\CameraRaw\Cache
+  src = https://www.lightroomqueen.com/community/threads/camera-raw-cache2.43395/
+
+[lightroom-classic] Adobe Lightroom Classic
+cat = media
+about = Photo catalogue app whose catalog folder holds previews and automatic catalog backups next to the catalog itself.
+
+  @ Catalog backups
+  kind = backups
+  safe = caution
+  note = A zipped copy of the catalog is added on every backup and never pruned; keeping only the newest few is the usual practice.
+  mac = ~/Pictures/Lightroom/Backups
+  win = %USERPROFILE%\Pictures\Lightroom\Backups
+  each = true
+  src = https://helpx.adobe.com/lightroom-classic/help/back-catalog.html
+
+  @ Catalog folder (catalog, previews, smart previews)
+  kind = data
+  safe = no
+  note = The .lrcat catalog is irreplaceable; the sibling "<catalog> Previews.lrdata" bundle is a regenerable preview cache and "<catalog> Smart Previews.lrdata" is regenerable only while the originals are online.
+  mac = ~/Pictures/Lightroom
+  win = %USERPROFILE%\Pictures\Lightroom
+  each = true
+  src = https://helpx.adobe.com/lightroom-classic/kb/preference-file-and-other-file-locations.html
+
+  @ Lightroom (cloud) local library
+  kind = data
+  safe = caution
+  note = Local cache of cloud originals and smart previews; synced photos are re-downloaded, photos not yet uploaded are lost.
+  mac = ~/Pictures/Lightroom Library.lrlibrary
+  win = %LOCALAPPDATA%\Adobe\Lightroom CC\Data
+  src = from memory
+
+[adobe-cc] Adobe Creative Cloud (desktop app, logs, fonts, synced files)
+cat = app
+about = Adobe's installer/updater and sync service that every Creative Cloud app depends on.
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Logs/CreativeCloud
+  mac = ~/Library/Logs/Adobe
+  mac = /Library/Logs/Adobe
+  win = %LOCALAPPDATA%\Temp\CreativeCloud
+  win = %PROGRAMFILES(X86)%\Common Files\Adobe\Installers
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Adobe Fonts (activated fonts)
+  kind = downloads
+  safe = caution
+  note = Hidden copies of activated Adobe Fonts; the Creative Cloud app re-syncs them.
+  mac = ~/Library/Application Support/Adobe/CoreSync/plugins/livetype
+  win = %APPDATA%\Adobe\CoreSync\plugins\livetype
+  src = from memory
+
+  @ Creative Cloud Files (synced folder)
+  kind = data
+  safe = no
+  note = User files synced with Creative Cloud storage.
+  mac = ~/Creative Cloud Files
+  mac = ~/Library/CloudStorage/CreativeCloudFiles
+  win = %USERPROFILE%\Creative Cloud Files
+  src = from memory
+
+  @ Shared Adobe support files and per-app data
+  kind = data
+  safe = no
+  note = Shared libraries, licensing and helper apps used by installed Adobe products (also left behind by Acrobat alone).
+  mac = /Library/Application Support/Adobe
+  mac = ~/Library/Application Support/Adobe
+  win = %PROGRAMFILES(X86)%\Common Files\Adobe
+  win = %APPDATA%\Adobe
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[davinci-resolve] DaVinci Resolve
+cat = media
+about = Video editor/colour grading tool with render caches, optimized media and gallery stills in per-project working folders.
+
+  @ Render cache and optimized media (CacheClip), proxies, gallery stills
+  kind = cache
+  safe = caution
+  note = CacheClip (render cache and optimized media) is regenerated; ProxyMedia takes long to regenerate; .gallery stills are user-grabbed references and are not regenerated. Location follows the first Media Storage entry and per-project Working Folders, so check Project Settings.
+  clean = Resolve: Playback | Delete Render Cache | All
+  mac = ~/Movies/CacheClip
+  mac = ~/Movies/ProxyMedia
+  mac = ~/Movies/.gallery
+  linux = ~/Videos/CacheClip
+  win = %USERPROFILE%\Videos\CacheClip
+  win = %USERPROFILE%\Videos\ProxyMedia
+  win = %USERPROFILE%\Videos\.gallery
+  src = https://forum.blackmagicdesign.com/viewtopic.php?f=21&t=229300
+
+  @ Project library (disk database), logs
+  kind = data
+  safe = no
+  note = The local project library with all projects and timelines; the logs subfolder alone is safe.
+  mac = ~/Library/Application Support/Blackmagic Design/DaVinci Resolve
+  linux = {data}/DaVinciResolve
+  win = %APPDATA%\Blackmagic Design\DaVinci Resolve
+  src = from memory
+
+  @ Project backups
+  kind = backups
+  safe = caution
+  note = Automatic timeline/project backups; old ones can be pruned.
+  mac = ~/Movies/Resolve Project Backups
+  win = %USERPROFILE%\Videos\Resolve Project Backups
+  each = true
+  src = from memory
+
+[topaz] Topaz Video AI / Photo AI
+cat = ai
+about = AI upscaling tools that download model files on first use of each model.
+
+  @ Downloaded AI models
+  kind = models
+  safe = caution
+  note = Models are re-downloaded when a model is selected again.
+  mac = /Library/Application Support/Topaz Labs LLC/Topaz Video AI/models
+  mac = $TVAI_MODEL_DIR
+  win = %PROGRAMDATA%\Topaz Labs LLC\Topaz Video AI\models
+  win = %TVAI_MODEL_DIR%
+  src = from memory
+
+[ableton-live] Ableton Live
+cat = media
+about = Digital audio workstation with per-version preference folders, a file database, downloadable packs and a user library.
+
+  @ Cache (decoded audio) and pack downloads
+  kind = cache
+  safe = yes
+  note = Decoded MP3/FLAC cache and in-progress pack downloads; rebuilt when sets are opened.
+  mac = ~/Library/Caches/Ableton
+  win = %LOCALAPPDATA%\Ableton\Cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Browser database
+  kind = index
+  safe = yes
+  note = Index of the browser's files and plug-ins; Live rescans all places on next start.
+  mac = ~/Library/Application Support/Ableton/Live Database
+  win = %LOCALAPPDATA%\Ableton\Live Database
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Crash reports
+  kind = logs
+  safe = yes
+  note = Zipped crash reports meant for Ableton support.
+  mac = ~/Library/Application Support/Ableton/Live Reports
+  win = %APPDATA%\Ableton\Live Reports
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-version preferences and auto-update downloads
+  kind = versions
+  safe = caution
+  note = One folder per Live point release (12.3.2, 12.3.5, ...); folders of older releases are leftovers, the current one holds preferences, the log and crash-recovery data.
+  mac = ~/Library/Preferences/Ableton
+  mac = ~/Library/Application Support/Ableton
+  win = %APPDATA%\Ableton
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Factory Packs
+  kind = downloads
+  safe = caution
+  note = Installed Live Packs; re-downloadable from the browser or ableton.com but sets using them show missing files until then.
+  mac = ~/Music/Ableton/Factory Packs
+  win = %USERPROFILE%\Documents\Ableton\Factory Packs
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ User Library
+  kind = data
+  safe = no
+  note = The user's own presets, clips, samples and defaults.
+  mac = ~/Music/Ableton/User Library
+  win = %USERPROFILE%\Documents\Ableton\User Library
+  src = verified on macOS 15.6, 2026-12-22
+
+[fl-studio] FL Studio
+cat = media
+about = Digital audio workstation that installs each yearly version as a separate application.
+
+  @ Application versions
+  kind = versions
+  safe = caution
+  note = Each yearly release (FL Studio 2025, 2026, ...) is a separate 2+ GB install and the previous one is not removed on upgrade; on macOS they are /Applications/FL Studio <year>.app.
+  mac = /Applications/FL Studio *.app
+  win = %PROGRAMFILES%\Image-Line
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; added the mac app bundles
+
+  @ User data (projects, presets, downloaded content)
+  kind = data
+  safe = no
+  note = Projects, presets, recordings and backups; the Downloads subfolder holds content fetched from FL Cloud and the content library and is re-downloadable.
+  mac = ~/Documents/Image-Line
+  win = %USERPROFILE%\Documents\Image-Line
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Rebuilt on next start.
+  mac = ~/Library/Caches/com.image-line.flstudio
+  src = verified on macOS 15.6, 2026-12-22
+
+[bitwig] Bitwig Studio
+cat = media
+about = Digital audio workstation with downloadable sound packages.
+
+  @ Installed sound packages
+  kind = downloads
+  safe = caution
+  note = Factory content packages; re-downloadable from the Package Manager.
+  mac = ~/Library/Application Support/Bitwig/Bitwig Studio/installed-packages
+  linux = ~/.BitwigStudio/installed-packages
+  win = %LOCALAPPDATA%\Bitwig Studio\installed-packages
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache (previews, plug-in metadata, downloads)
+  kind = cache
+  safe = yes
+  note = Audio previews, plug-in scan metadata and download temp; rebuilt.
+  mac = ~/Library/Caches/Bitwig
+  linux = ~/.BitwigStudio/cache
+  win = %LOCALAPPDATA%\Bitwig Studio\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Logs/Bitwig
+  linux = ~/.BitwigStudio/log
+  win = %LOCALAPPDATA%\Bitwig Studio\log
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ User library and projects
+  kind = data
+  safe = no
+  note = Projects, user presets and controller scripts.
+  mac = ~/Documents/Bitwig Studio
+  linux = ~/Bitwig Studio
+  win = %USERPROFILE%\Documents\Bitwig Studio
+  src = verified on macOS 15.6, 2026-12-22
+
+[reaper] REAPER
+cat = media
+about = Digital audio workstation with a single resource folder; waveform peak files (.reapeaks) are written next to media or into a peak cache folder.
+
+  @ Resource folder (settings, peak cache, plug-in caches)
+  kind = state
+  safe = caution
+  note = The Peaks subfolder (if an alternate peak path is used) and *.reapeaks files next to audio are regenerable; the rest is configuration, presets and scripts.
+  clean = REAPER: Options | Preferences | Media | Clean up peak cache (or the "Clean current project directory" action)
+  mac = ~/Library/Application Support/REAPER
+  linux = {config}/REAPER
+  win = %APPDATA%\REAPER
+  src = from memory
+
+[audio-plugins] Audio plug-in folders (VST, VST3, AU, CLAP, AAX, LV2)
+cat = media
+about = System-wide and per-user folders where every audio plug-in installer puts its binaries, often with duplicate formats of the same plug-in.
+
+  @ System plug-in folders
+  kind = data
+  safe = caution
+  note = Installed plug-ins, usually the same product in three or four formats; removing unused formats is safe for hosts that do not load them but projects using a removed plug-in will not load it.
+  mac = /Library/Audio/Plug-Ins/Components
+  mac = /Library/Audio/Plug-Ins/VST
+  mac = /Library/Audio/Plug-Ins/VST3
+  mac = /Library/Audio/Plug-Ins/CLAP
+  mac = /Library/Audio/Plug-Ins/LV2
+  mac = /Library/Audio/Plug-Ins/WPAPI
+  mac = /Library/Application Support/Avid/Audio/Plug-Ins
+  linux = /usr/lib/vst
+  linux = /usr/lib/vst3
+  linux = /usr/lib/clap
+  linux = /usr/lib/lv2
+  win = %COMMONPROGRAMFILES%\VST3
+  win = %COMMONPROGRAMFILES%\CLAP
+  win = %COMMONPROGRAMFILES%\Avid\Audio\Plug-Ins
+  win = %PROGRAMFILES%\VSTPlugins
+  win = %PROGRAMFILES%\Steinberg\VSTPlugins
+  win = %PROGRAMFILES%\Common Files\VST2
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; added LV2 and WPAPI
+
+  @ Per-user plug-in folders
+  kind = data
+  safe = caution
+  note = Plug-ins installed for the current user only.
+  mac = ~/Library/Audio/Plug-Ins/Components
+  mac = ~/Library/Audio/Plug-Ins/VST
+  mac = ~/Library/Audio/Plug-Ins/VST3
+  mac = ~/Library/Audio/Plug-Ins/CLAP
+  mac = ~/Library/Audio/Plug-Ins/LV2
+  linux = ~/.vst
+  linux = ~/.vst3
+  linux = ~/.clap
+  linux = ~/.lv2
+  win = %LOCALAPPDATA%\Programs\Common\VST3
+  win = %LOCALAPPDATA%\Programs\Common\CLAP
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; added LV2
+
+  @ Plug-in presets and sounds
+  kind = data
+  safe = no
+  note = Factory and user presets installed by plug-ins.
+  mac = /Library/Audio/Presets
+  mac = ~/Library/Audio/Presets
+  mac = ~/Library/Audio/Sounds
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[shared-content] Shared sample/content folders (/Users/Shared, Public Documents)
+cat = media
+about = Default location where audio and game vendors (Native Instruments, Waves, Epic, Blizzard, Logitech and others) install large shared content.
+
+  @ Shared content root
+  kind = data
+  safe = no
+  note = Sample libraries and vendor content, often many GB and re-installed by each vendor, but some apps also keep data that cannot be recreated here (such as Herd service databases).
+  mac = /Users/Shared
+  win = %PUBLIC%\Documents
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; Herd service databases live here
+
+[native-instruments] Native Instruments (Native Access, Kontakt, Komplete)
+cat = media
+about = Maker of Kontakt and Komplete; Native Access downloads installers and puts sample libraries in a shared content folder.
+
+  @ Sample libraries (content location)
+  kind = data
+  safe = caution
+  note = Kontakt libraries and Komplete content named "<Product> Library"; re-downloadable through Native Access (tens to hundreds of GB), location configurable in Native Access preferences.
+  clean = Native Access: Library | product menu | Uninstall
+  win = %PUBLIC%\Documents
+  each = true
+  src = https://www.sweetwater.com/sweetcare/articles/how-to-locate-and-repair-native-instruments-library-content/
+
+  @ Preview content
+  kind = downloads
+  safe = yes
+  note = Audio previews for the Komplete Kontrol/Kontakt browser; re-installed with the products.
+  mac = /Users/Shared/NI Resources
+  win = %PUBLIC%\Documents\NI Resources
+  src = from memory
+
+  @ Shared support files and databases
+  kind = state
+  safe = caution
+  note = Product registrations (Service Center), browser databases and settings; the Kontakt database is rebuilt, registration files are needed for libraries to show up.
+  mac = /Library/Application Support/Native Instruments
+  mac = ~/Library/Application Support/Native Instruments
+  win = %COMMONPROGRAMFILES%\Native Instruments
+  win = %LOCALAPPDATA%\Native Instruments
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[arturia] Arturia (V Collection, Analog Lab, Pigments)
+cat = media
+about = Software synths whose presets and sample content are stored in a shared system folder.
+
+  @ Shared resources, presets and samples
+  kind = data
+  safe = caution
+  note = Per-instrument resources plus the shared Presets and Samples folders (several GB); re-installed through Arturia Software Center, user presets inside Presets are not.
+  mac = /Library/Arturia
+  win = %PROGRAMDATA%\Arturia
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[waves] Waves (Waves Central)
+cat = media
+about = Plug-in suite installed and licensed through the Waves Central app.
+
+  @ Plug-ins, data and installer caches
+  kind = data
+  safe = caution
+  note = Plug-in binaries with IR/sample data, and Waves Central's own Electron data and logs; re-installed through Waves Central.
+  mac = /Applications/Waves
+  mac = /Library/Application Support/Waves
+  mac = ~/Library/Application Support/Waves Audio
+  mac = ~/Library/Application Support/Waves Central
+  mac = ~/Library/Caches/Waves
+  mac = ~/Library/Logs/Waves Audio
+  win = %PROGRAMFILES(X86)%\Waves
+  win = %PROGRAMDATA%\Waves Audio
+  win = %APPDATA%\Waves Audio
+  src = verified on macOS 15.6, 2026-12-22; children are internal folders
+
+[izotope] iZotope (RX, Ozone, Neutron)
+cat = media
+about = Audio repair and mastering tools.
+
+  @ Shared support files
+  kind = data
+  safe = caution
+  note = Shared libraries, presets and authorization data; re-installed through Product Portal.
+  mac = /Library/Application Support/iZotope
+  mac = ~/Library/Application Support/iZotope
+  mac = ~/Documents/iZotope
+  win = %PROGRAMDATA%\iZotope
+  win = %USERPROFILE%\Documents\iZotope
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[spectrasonics] Spectrasonics STEAM folder (Omnisphere, Keyscape, Trilian)
+cat = media
+about = Single shared sample folder holding 60-150 GB of Spectrasonics instrument content.
+
+  @ STEAM folder
+  kind = data
+  safe = caution
+  note = All sample content and user patches for Spectrasonics instruments (the folder may be a symlink to another drive); re-download takes hours and user patches inside are not regenerated.
+  mac = ~/Library/Application Support/Spectrasonics/STEAM
+  win = %PROGRAMDATA%\Spectrasonics\STEAM
+  each = true
+  src = from memory
+
+[toontrack] Toontrack (EZdrummer, Superior Drummer, EZkeys)
+cat = media
+about = Drum and keys instruments with large sound libraries.
+
+  @ Sound libraries and shared data
+  kind = data
+  safe = caution
+  note = EZX/SDX sound libraries; re-downloadable through Toontrack Product Manager (Superior Drummer libraries may be on a user-chosen path instead).
+  mac = /Library/Application Support/Toontrack
+  win = %PROGRAMDATA%\Toontrack
+  each = true
+  src = from memory
+
+[steinberg] Steinberg (Cubase, Nuendo, HALion content)
+cat = media
+about = Cubase and related products install shared VST Sound content archives.
+
+  @ VST Sound content
+  kind = data
+  safe = caution
+  note = Factory sound content archives; re-installed through Steinberg Download Assistant / Library Manager.
+  clean = Steinberg Library Manager: Remove
+  mac = /Library/Application Support/Steinberg/Content
+  mac = ~/Library/Application Support/Steinberg/Content
+  win = %PROGRAMDATA%\Steinberg\Content
+  win = %APPDATA%\Steinberg\Content
+  each = true
+  src = from memory
+
+[splice] Splice
+cat = media
+about = Sample subscription service whose desktop app downloads purchased sounds to a local folder.
+
+  @ Downloaded sounds
+  kind = downloads
+  safe = caution
+  note = Purchased samples; re-downloadable while the account keeps its licences, but DAW projects referencing these paths break until then.
+  mac = ~/Splice
+  win = %USERPROFILE%\Documents\Splice
+  each = true
+  src = from memory
+
+  @ App data and caches
+  kind = cache
+  safe = caution
+  note = Local library database, preview cache and logs.
+  mac = ~/Library/Application Support/com.splice.Splice
+  mac = ~/Library/Caches/com.splice.Splice
+  win = %LOCALAPPDATA%\Splice
+  src = from memory
+
+[serum] Xfer Serum
+cat = media
+about = Wavetable synthesizer with a large preset and wavetable folder.
+
+  @ Presets and wavetables
+  kind = data
+  safe = no
+  note = Factory, purchased and user presets, tables and noises.
+  mac = /Library/Audio/Presets/Xfer Records
+  win = %USERPROFILE%\Documents\Xfer
+  each = true
+  src = from memory
+
+[vital] Vital
+cat = media
+about = Free wavetable synthesizer.
+
+  @ Presets and wavetables
+  kind = data
+  safe = no
+  note = Factory packs and user presets.
+  mac = ~/Music/Vital
+  linux = ~/.local/share/vital
+  win = %USERPROFILE%\Documents\Vital
+  src = from memory
+
+[roland-cloud] Roland Cloud Manager
+cat = media
+about = Installer for Roland software instruments.
+
+  @ Downloads and app data
+  kind = downloads
+  safe = caution
+  note = Roland Cloud Manager's database, cache and licence state plus downloaded instrument content; fetched again after signing in.
+  mac = ~/Library/Application Support/Roland Cloud
+  mac = /Library/Application Support/Roland Cloud
+  win = %LOCALAPPDATA%\Roland Cloud
+  src = verified on macOS 15.6, 2026-12-22; added instrument content in /Library
+
+[dropbox] Dropbox
+cat = cloud
+about = File sync client with a hidden cache of deleted and in-transfer files inside the Dropbox folder.
+
+  @ .dropbox.cache
+  kind = cache
+  safe = yes
+  note = Staging area for transfers and recently deleted files, auto-purged after three days; quit or pause Dropbox before clearing.
+  mac = ~/Dropbox/.dropbox.cache
+  mac = ~/Library/CloudStorage/Dropbox/.dropbox.cache
+  linux = ~/Dropbox/.dropbox.cache
+  win = %USERPROFILE%\Dropbox\.dropbox.cache
+  src = https://help.dropbox.com/delete-restore/cache-folder
+
+  @ Synced files
+  kind = data
+  safe = no
+  note = The user's files; with online-only files enabled local size is smaller than the account size.
+  mac = ~/Dropbox
+  mac = ~/Library/CloudStorage/Dropbox
+  linux = ~/Dropbox
+  win = %USERPROFILE%\Dropbox
+  src = from memory
+
+  @ Client state and logs
+  kind = state
+  safe = caution
+  note = Sync databases and account link; deleting forces a full re-index and sign-in.
+  mac = ~/.dropbox
+  mac = ~/Library/Dropbox
+  linux = ~/.dropbox
+  linux = ~/.dropbox-dist
+  win = %LOCALAPPDATA%\Dropbox
+  src = from memory
+
+[google-drive] Google Drive for desktop
+cat = cloud
+about = Drive sync client that either streams files through a local content cache or mirrors them fully.
+
+  @ Streamed-file content cache (per account)
+  kind = cache
+  safe = caution
+  note = Local cache of streamed files including ones marked "available offline" and uploads not yet finished; only clear when everything is synced, files are re-downloaded on open.
+  clean = Google Drive: Settings | Disconnect account (clears its cache)
+  mac = ~/Library/Application Support/Google/DriveFS/*/content_cache
+  win = %LOCALAPPDATA%\Google\DriveFS\*\content_cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs, embedded browser cache, crash dumps
+  kind = logs
+  safe = yes
+  note = Only diagnostics and the sign-in web cache are lost.
+  mac = ~/Library/Application Support/Google/DriveFS/Logs
+  mac = ~/Library/Application Support/Google/DriveFS/cef_cache
+  mac = ~/Library/Application Support/Google/DriveFS/Crashpad
+  win = %LOCALAPPDATA%\Google\DriveFS\Logs
+  win = %LOCALAPPDATA%\Google\DriveFS\cef_cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Account metadata and lost_and_found
+  kind = state
+  safe = no
+  note = Sync metadata databases per account, and lost_and_found which holds files that failed to upload and exist nowhere else.
+  mac = ~/Library/Application Support/Google/DriveFS
+  win = %LOCALAPPDATA%\Google\DriveFS
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[onedrive] Microsoft OneDrive
+cat = cloud
+about = Microsoft's file sync client with Files On-Demand.
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Logs/OneDrive
+  win = %LOCALAPPDATA%\Microsoft\OneDrive\logs
+  src = from memory
+
+  @ Sync client state and cache
+  kind = state
+  safe = caution
+  note = Sync databases and the Files On-Demand cache; removing forces a full re-sync.
+  clean = OneDrive reset (Windows: onedrive.exe /reset)
+  mac = ~/Library/Group Containers/UBF8T346G9.OneDriveStandaloneSuite
+  mac = ~/Library/Group Containers/UBF8T346G9.OneDriveSyncClientSuite
+  mac = ~/Library/Containers/com.microsoft.OneDrive-mac
+  win = %LOCALAPPDATA%\Microsoft\OneDrive
+  src = from memory
+
+  @ Synced files
+  kind = data
+  safe = no
+  note = The user's files; cloud-only placeholders take no real space.
+  win = %USERPROFILE%\OneDrive
+  each = true
+  src = from memory
+
+[box-drive] Box Drive
+cat = cloud
+about = Box's streaming sync client.
+
+  @ Cache and logs
+  kind = cache
+  safe = caution
+  note = Local cache of opened files and logs; files with pending uploads are lost if cleared before syncing.
+  mac = ~/Library/Application Support/Box/Box/cache
+  mac = ~/Library/Logs/Box
+  win = %LOCALAPPDATA%\Box\Box\cache
+  win = %LOCALAPPDATA%\Box\Box\logs
+  src = from memory
+
+[pcloud] pCloud Drive
+cat = cloud
+about = Virtual-drive cloud storage client with a local read/write cache.
+
+  @ Cache
+  kind = cache
+  safe = caution
+  note = Cached file blocks and not-yet-uploaded data; safe only when sync is idle.
+  mac = ~/.pcloud/Cache
+  linux = ~/.pcloud/Cache
+  win = %LOCALAPPDATA%\pCloud\Cache
+  src = from memory
+
+[synology-drive] Synology Drive Client
+cat = cloud
+about = Sync client for Synology NAS.
+
+  @ Client data, logs and sync databases
+  kind = state
+  safe = caution
+  note = Sync databases and logs; removing forces a full re-index of sync tasks.
+  mac = ~/Library/Application Support/SynologyDrive
+  linux = ~/.SynologyDrive
+  win = %LOCALAPPDATA%\SynologyDrive
+  src = from memory
+
+[backblaze] Backblaze Computer Backup
+cat = cloud
+about = Continuous cloud backup client that keeps its file index and upload state in a bzdata folder.
+
+  @ bzdata
+  kind = state
+  safe = no
+  note = Backup state and file lists (often several GB); deleting it breaks the backup and forces Backblaze to re-upload or "inherit" the whole backup.
+  mac = /Library/Backblaze.bzpkg/bzdata
+  win = %PROGRAMDATA%\Backblaze\bzdata
+  src = from memory
+
+[arq] Arq Backup
+cat = cloud
+about = Backup tool that caches backup-set metadata locally.
+
+  @ Agent cache and logs
+  kind = cache
+  safe = caution
+  note = Local cache of backup metadata and activity logs; Arq rebuilds the cache from the destination, which is slow.
+  mac = /Library/Application Support/ArqAgent
+  win = %PROGRAMDATA%\ArqAgent
+  src = from memory
+
+[ccc] Carbon Copy Cloner
+cat = cloud
+about = macOS disk cloning/backup tool.
+
+  @ Task history and logs
+  kind = logs
+  safe = caution
+  note = Task history database and logs.
+  mac = ~/Library/Application Support/com.bombich.ccc
+  mac = /Library/Application Support/com.bombich.ccc
+  src = from memory
+
+[alfred] Alfred
+cat = app
+about = macOS launcher with clipboard history and workflows.
+
+  @ Databases (clipboard history, usage) and preferences
+  kind = state
+  safe = no
+  note = Clipboard history including images, snippets and workflows.
+  mac = ~/Library/Application Support/Alfred
+  src = from memory
+
+  @ Caches (workflow caches)
+  kind = cache
+  safe = yes
+  note = Workflow and app caches; rebuilt.
+  mac = ~/Library/Caches/com.runningwithcrayons.Alfred
+  src = from memory
+
+[1password] 1Password
+cat = app
+about = Password manager with an encrypted local copy of all vaults.
+
+  @ Local vault data
+  kind = data
+  safe = no
+  note = Encrypted local vault database; re-synced after signing in again with the Secret Key.
+  mac = ~/Library/Group Containers/2BUA8C4S2C.com.1password
+  linux = {config}/1Password
+  win = %LOCALAPPDATA%\1Password
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs and Electron caches
+  kind = logs
+  safe = yes
+  note = Only diagnostics and caches are lost.
+  mac = ~/Library/Logs/1Password
+  mac = ~/Library/Application Support/1Password/Cache
+  mac = ~/Library/Application Support/1Password/Code Cache
+  mac = ~/Library/Application Support/1Password/crashes
+  linux = {config}/1Password/logs
+  win = %LOCALAPPDATA%\1Password\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+[setapp] Setapp
+cat = app
+about = Subscription that installs many macOS apps into its own Applications subfolder.
+
+  @ Installed Setapp apps
+  kind = versions
+  safe = caution
+  note = Apps installed through Setapp; re-installable while subscribed.
+  mac = /Applications/Setapp
+  mac = ~/Applications/Setapp
+  each = true
+  src = from memory
+
+[ms-office] Microsoft Office (Word, Excel, PowerPoint, OneNote, AutoUpdate)
+cat = app
+about = Microsoft 365 apps; on macOS they share one group container, on Windows they keep caches under LocalAppData.
+
+  @ Shared group container (Outlook profiles, OneNote cache, file cache)
+  kind = data
+  safe = no
+  note = Holds the Outlook profile (mail database), OneNote notebook cache, templates and licensing; show size only.
+  mac = ~/Library/Group Containers/UBF8T346G9.Office
+  each = true
+  src = from memory
+
+  @ App containers and caches
+  kind = cache
+  safe = caution
+  note = Per-app sandbox containers with caches and autosave/recovery files.
+  mac = ~/Library/Containers/com.microsoft.Word
+  mac = ~/Library/Containers/com.microsoft.Excel
+  mac = ~/Library/Containers/com.microsoft.Powerpoint
+  mac = ~/Library/Containers/com.microsoft.Outlook
+  mac = ~/Library/Containers/com.microsoft.onenote.mac
+  win = %LOCALAPPDATA%\Microsoft\Office\16.0\OfficeFileCache
+  win = %LOCALAPPDATA%\Microsoft\OneNote\16.0\cache
+  src = from memory
+
+  @ Microsoft AutoUpdate downloads and caches
+  kind = downloads
+  safe = yes
+  note = Downloaded Office update packages and updater caches; fetched again on the next update.
+  mac = ~/Library/Caches/com.microsoft.autoupdate2
+  mac = ~/Library/Caches/com.microsoft.autoupdate.fba
+  mac = /Library/Caches/com.microsoft.autoupdate.helper
+  src = verified on macOS 15.6, 2026-12-22; dropped the group container, it holds preferences
+
+[outlook] Microsoft Outlook mail stores (OST / PST / OLM)
+cat = app
+about = Outlook's local mailbox files, which commonly reach tens of GB.
+
+  @ Offline mailbox cache (OST) on Windows
+  kind = cache
+  safe = caution
+  note = .ost files are a cache of an Exchange/Microsoft 365/IMAP mailbox and are rebuilt by a full re-sync; never treat .pst files in the same folder as cache.
+  win = %LOCALAPPDATA%\Microsoft\Outlook
+  each = true
+  src = from memory
+
+  @ Personal folders (PST) and archives
+  kind = data
+  safe = no
+  note = .pst files are the only copy of POP mail, archives and exports.
+  win = %USERPROFILE%\Documents\Outlook Files
+  each = true
+  src = from memory
+
+  @ Outlook for Mac profile
+  kind = data
+  safe = no
+  note = The Main Profile database with all cached and local-only ("On My Computer") mail.
+  mac = ~/Library/Group Containers/UBF8T346G9.Office/Outlook/Outlook 15 Profiles
+  each = true
+  src = from memory
+
+[thunderbird] Thunderbird
+cat = app
+about = Mozilla's mail client; mail is stored in the profile and can reach many GB.
+
+  @ HTTP cache
+  kind = cache
+  safe = yes
+  note = Rebuilt automatically.
+  mac = ~/Library/Caches/Thunderbird/Profiles/*/cache2
+  linux = {cache}/thunderbird/*/cache2
+  win = %LOCALAPPDATA%\Thunderbird\Profiles\*\cache2
+  src = https://support.mozilla.org/en-US/kb/profiles-where-thunderbird-stores-user-data
+
+  @ IMAP mail copies and global search index
+  kind = cache
+  safe = caution
+  note = ImapMail is an offline copy of server mail and global-messages-db.sqlite the search index; both are rebuilt by re-syncing, which is slow for large mailboxes.
+  clean = Thunderbird: File | Compact Folders
+  mac = ~/Library/Thunderbird/Profiles/*/ImapMail
+  linux = ~/.thunderbird/*/ImapMail
+  linux = ~/snap/thunderbird/common/.thunderbird/*/ImapMail
+  linux = ~/.var/app/org.mozilla.Thunderbird/.thunderbird/*/ImapMail
+  win = %APPDATA%\Thunderbird\Profiles\*\ImapMail
+  each = true
+  src = https://support.mozilla.org/en-US/kb/profiles-where-thunderbird-stores-user-data
+
+  @ Local folders and POP mail
+  kind = data
+  safe = no
+  note = Mail that exists only on this machine.
+  mac = ~/Library/Thunderbird/Profiles/*/Mail
+  linux = ~/.thunderbird/*/Mail
+  win = %APPDATA%\Thunderbird\Profiles\*\Mail
+  src = https://support.mozilla.org/en-US/kb/profiles-where-thunderbird-stores-user-data
+
+[kindle] Kindle for Mac / PC
+cat = app
+about = Amazon's e-book reader which downloads purchased books locally.
+
+  @ Downloaded books
+  kind = downloads
+  safe = caution
+  note = Downloaded copies of purchased books; re-downloadable from the Amazon library.
+  mac = ~/Library/Containers/com.amazon.Lassen/Data/Library/eBooks
+  mac = ~/Library/Application Support/Kindle/My Kindle Content
+  win = %USERPROFILE%\Documents\My Kindle Content
+  each = true
+  src = from memory
+
+[calibre] calibre
+cat = app
+about = E-book library manager.
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Cover and viewer caches; rebuilt.
+  mac = ~/Library/Caches/calibre
+  mac = $CALIBRE_CACHE_DIRECTORY
+  linux = {cache}/calibre
+  linux = $CALIBRE_CACHE_DIRECTORY
+  win = %LOCALAPPDATA%\calibre-cache
+  src = https://manual.calibre-ebook.com/customize.html
+
+  @ Library
+  kind = data
+  safe = no
+  note = The user's e-books and metadata database (location is user-chosen, this is the default).
+  mac = ~/Calibre Library
+  linux = ~/Calibre Library
+  win = %USERPROFILE%\Calibre Library
+  src = https://manual.calibre-ebook.com/faq.html
+
+[zotero] Zotero
+cat = app
+about = Reference manager that stores attached PDFs and web snapshots in its data directory.
+
+  @ Data directory (database and attachment storage)
+  kind = data
+  safe = no
+  note = zotero.sqlite and the storage folder with all attached PDFs and snapshots.
+  mac = ~/Zotero
+  linux = ~/Zotero
+  win = %USERPROFILE%\Zotero
+  src = https://www.zotero.org/support/zotero_data
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Rebuilt automatically.
+  mac = ~/Library/Caches/Zotero
+  linux = {cache}/zotero
+  win = %LOCALAPPDATA%\Zotero\Zotero\Profiles
+  src = https://www.zotero.org/support/kb/profile_directory
+
+[anki] Anki
+cat = app
+about = Flashcard app that keeps collections, media and automatic backups per profile.
+
+  @ Automatic backups (per profile)
+  kind = backups
+  safe = caution
+  note = Periodic .colpkg backups of each collection; older ones can be pruned.
+  mac = ~/Library/Application Support/Anki2/*/backups
+  linux = {data}/Anki2/*/backups
+  linux = ~/.var/app/net.ankiweb.Anki/data/Anki2/*/backups
+  win = %APPDATA%\Anki2\*\backups
+  each = true
+  src = https://docs.ankiweb.net/files.html
+
+  @ Collections and media
+  kind = data
+  safe = no
+  note = Cards, review history and the collection.media folder.
+  mac = ~/Library/Application Support/Anki2
+  linux = {data}/Anki2
+  win = %APPDATA%\Anki2
+  each = true
+  src = https://docs.ankiweb.net/files.html
+
+[logitech-ghub] Logitech G HUB / Logi Options+
+cat = app
+about = Logitech device software that downloads per-device resource "depots".
+
+  @ Depots and cache
+  kind = downloads
+  safe = caution
+  note = Downloaded device resources and update packages; re-downloaded when the app starts.
+  mac = /Users/Shared/LGHUB
+  mac = ~/Library/Application Support/lghub
+  mac = /Users/Shared/logi
+  mac = ~/Library/Application Support/LogiOptionsPlus
+  win = %PROGRAMDATA%\LGHUB
+  win = %LOCALAPPDATA%\LGHUB
+  win = %PROGRAMDATA%\LogiOptionsPlus
+  each = true
+  src = from memory
+
+[garmin-express] Garmin Express
+cat = app
+about = Garmin device updater that downloads map and firmware updates before copying them to the device.
+
+  @ Downloaded maps and updates
+  kind = downloads
+  safe = caution
+  note = Multi-GB map downloads kept after installation; re-downloadable.
+  mac = ~/Library/Application Support/Garmin
+  mac = /Library/Application Support/Garmin
+  win = %PROGRAMDATA%\Garmin
+  each = true
+  src = from memory
+
+[teamviewer] TeamViewer
+cat = app
+about = Remote desktop tool.
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only connection logs are lost.
+  mac = ~/Library/Logs/TeamViewer
+  linux = /opt/teamviewer/logfiles
+  linux = {data}/teamviewer15/logfiles
+  win = %APPDATA%\TeamViewer
+  src = from memory
+
+[anydesk] AnyDesk
+cat = app
+about = Remote desktop tool.
+
+  @ Traces, thumbnails and session recordings
+  kind = logs
+  safe = caution
+  note = Trace logs and thumbnails are safe; session recordings (.anydesk files in the recordings folder) are user content.
+  mac = ~/.anydesk
+  linux = ~/.anydesk
+  win = %APPDATA%\AnyDesk
+  src = from memory
+
+[rustdesk] RustDesk
+cat = app
+about = Open-source remote desktop tool.
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Only diagnostics are lost.
+  mac = ~/Library/Logs/RustDesk
+  linux = {data}/logs/RustDesk
+  win = %APPDATA%\RustDesk\log
+  src = verified on macOS 15.6, 2026-12-22
+
+[tailscale] Tailscale
+cat = app
+about = Mesh VPN client.
+
+  @ Logs and caches
+  kind = logs
+  safe = yes
+  note = HTTP caches and updater downloads are fetched again and diagnostics are lost; node state is stored elsewhere.
+  mac = ~/Library/Caches/io.tailscale.ipn.macsys
+  mac = ~/Library/Containers/io.tailscale.ipn.macos/Data/Library/Caches
+  win = %PROGRAMDATA%\Tailscale\Logs
+  win = %LOCALAPPDATA%\Tailscale\Logs
+  src = verified on macOS 15.6, 2026-12-22 (note: the folders hold HTTP and updater caches)
+
+  @ Taildrop inbox
+  kind = downloads
+  safe = no
+  note = Files received over Taildrop that the user has not moved yet.
+  linux = /var/lib/tailscale/files
+  src = from memory
+
+[little-snitch] Little Snitch
+cat = system
+about = macOS application firewall that records network traffic statistics.
+
+  @ Traffic database and configuration
+  kind = state
+  safe = no
+  note = Rule set and recorded traffic history.
+  mac = /Library/Application Support/Objective Development/Little Snitch
+  src = from memory
+

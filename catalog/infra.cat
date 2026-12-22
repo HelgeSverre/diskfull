@@ -1,0 +1,3318 @@
+[docker-desktop] Docker Desktop
+cat = container
+about = Docker's desktop app, which runs the Docker engine inside a Linux VM and keeps all images, containers, volumes and build cache in one VM disk file.
+
+  @ VM disk image (all images, containers, volumes, build cache)
+  kind = images
+  safe = caution
+  note = Sparse file: logical size is the configured maximum (e.g. 64 GB), allocated size is real usage; deleting it removes every image, container and volume. Location can be moved in Settings, so this is the default only.
+  clean = docker system prune -a --volumes
+  mac = ~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw
+  linux = ~/.docker/desktop/vms/0/data/Docker.raw
+  win = %LOCALAPPDATA%\Docker\wsl\disk\docker_data.vhdx
+  win = %LOCALAPPDATA%\Docker\wsl\data\ext4.vhdx
+  win = %LOCALAPPDATA%\Docker\wsl\main\ext4.vhdx
+  src = https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs/ (mac path and sparse-size note verified; linux/win paths from knowledge: docker_data.vhdx on 4.30+, data\ext4.vhdx before)
+
+  @ Logs and diagnostics
+  kind = logs
+  safe = yes
+  note = Host and VM logs; recreated on next start.
+  mac = ~/Library/Containers/com.docker.docker/Data/log
+  win = %LOCALAPPDATA%\Docker\log
+  src = https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/
+
+  @ Group container (settings, sockets, extension data)
+  kind = state
+  safe = caution
+  note = Holds settings-store.json and installed extensions; deleting resets Docker Desktop settings.
+  mac = ~/Library/Group Containers/group.com.docker
+  src = knowledge
+
+[docker-engine] Docker Engine (Linux native)
+cat = container
+about = The Docker daemon running directly on Linux, storing image layers, containers and volumes on the host filesystem.
+
+  @ Data root (overlay2 layers, containers, volumes, buildkit)
+  kind = images
+  safe = caution
+  note = Root-owned; never delete by hand, use prune commands. "data-root" in /etc/docker/daemon.json moves it.
+  clean = docker system prune -a --volumes
+  linux = /var/lib/docker
+  linux = ~/.local/share/docker
+  src = https://docs.docker.com/engine/daemon/ (rootless mode uses ~/.local/share/docker)
+
+  @ Container JSON logs
+  kind = logs
+  safe = caution
+  note = Per-container *-json.log files grow without limit unless log rotation (max-size) is configured.
+  linux = /var/lib/docker/containers/*/*-json.log
+  src = https://docs.docker.com/engine/logging/drivers/json-file/
+
+[docker-cli] Docker CLI home (~/.docker)
+cat = container
+about = Per-user Docker client directory with config, CLI plugins, buildx state and side features such as Scout and Model Runner.
+
+  @ buildx state and local build history refs
+  kind = state
+  safe = caution
+  note = Builder instance definitions plus per-build history records (refs/, activity/); the build cache itself lives inside the engine, not here.
+  mac = ~/.docker/buildx
+  mac = $BUILDX_CONFIG
+  mac = $DOCKER_CONFIG/buildx
+  linux = ~/.docker/buildx
+  win = %USERPROFILE%\.docker\buildx
+  src = verified on macOS 15.6, 2026-12-22 (removed clean: buildx prune empties the engine's build cache, not this folder)
+
+  @ Docker Scout SBOM cache
+  kind = cache
+  safe = yes
+  note = Cached SBOMs of analysed images; regenerated on next scan.
+  clean = docker scout cache prune --sboms
+  mac = ~/.docker/scout
+  linux = ~/.docker/scout
+  win = %USERPROFILE%\.docker\scout
+  src = verified on macOS 15.6, 2026-12-22 (without --sboms only temporary files are removed)
+
+  @ Docker Model Runner models
+  kind = models
+  safe = caution
+  note = LLM weights pulled with `docker model pull`; must be downloaded again.
+  mac = ~/.docker/models
+  linux = ~/.docker/models
+  win = %USERPROFILE%\.docker\models
+  src = verified on macOS 15.6, 2026-12-22 (store is empty here: layout.json and models.json only)
+
+  @ CLI plugins
+  kind = versions
+  safe = caution
+  note = Manually installed CLI plugin binaries (compose, buildx); Docker Desktop/OrbStack place symlinks here.
+  mac = ~/.docker/cli-plugins
+  linux = ~/.docker/cli-plugins
+  win = %USERPROFILE%\.docker\cli-plugins
+  src = verified on macOS 15.6, 2026-12-22 (symlinks only here)
+
+  @ Binaries downloaded by Docker Desktop (plugin updates, inference engine)
+  kind = versions
+  safe = caution
+  note = Compose and Scout plugins and the Model Runner llama.cpp engine kept outside the app bundle; ~/.docker/cli-plugins may link to them.
+  mac = ~/.docker/modules
+  mac = ~/.docker/bin
+  src = verified on macOS 15.6, 2026-12-22 (added: about 240 MB with no location)
+
+  @ Mutagen file-sync state
+  kind = state
+  safe = caution
+  note = Synchronized file share sessions and staging data for Docker Desktop.
+  mac = ~/.docker/mutagen
+  src = verified on macOS 15.6, 2026-12-22 (only a daemon lock and an empty sessions folder)
+
+[orbstack] OrbStack
+cat = container
+about = Fast Docker Desktop and Linux-VM replacement for macOS that stores every container, image, volume and Linux machine in one sparse disk image.
+
+  @ VM data image (all Docker data and Linux machines)
+  kind = images
+  safe = caution
+  note = Sparse file: logical size shows as roughly the whole disk (994 GB seen), allocated size is real usage (10.7 GB seen); deleting it wipes all containers, images, volumes and machines.
+  clean = docker system prune -a --volumes
+  mac = ~/Library/Group Containers/HUAQ24HBR6.dev.orbstack/data/data.img.raw
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ VM swap image
+  kind = temp
+  safe = caution
+  note = Swap file for the VM (1 GB logical); recreated by OrbStack, delete only when OrbStack is stopped.
+  mac = ~/Library/Group Containers/HUAQ24HBR6.dev.orbstack/data/swap.img
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = GUI and VM manager logs (vmgr.log, gui.log); recreated.
+  mac = ~/.orbstack/log
+  src = verified on macOS 15.6, 2026-12-22
+
+[colima] Colima
+cat = container
+about = Command-line container runtime for macOS/Linux that runs Docker, containerd or Kubernetes inside a Lima VM.
+
+  @ VM instances and disks
+  kind = images
+  safe = caution
+  note = Each profile's VM disk (diffdisk/basedisk) and, on newer versions, a separate container data disk; deleting removes all images and volumes of that profile.
+  clean = colima delete --data
+  mac = ~/.colima/_lima
+  mac = $COLIMA_HOME/_lima
+  mac = {config}/colima/_lima
+  linux = ~/.colima/_lima
+  each = true
+  src = https://github.com/abiosoft/colima/blob/main/docs/FAQ.md (COLIMA_HOME, XDG_CONFIG_HOME; not installed locally)
+
+  @ Container data disks
+  kind = images
+  safe = caution
+  note = Persistent datadisk per profile holding the Docker/containerd data root (survives `colima delete` without --data).
+  mac = ~/.colima/_lima/_disks
+  linux = ~/.colima/_lima/_disks
+  each = true
+  src = https://github.com/abiosoft/colima/blob/main/docs/FAQ.md
+
+  @ Downloaded VM base images
+  kind = downloads
+  safe = yes
+  note = Lima download cache of base OS images; fetched again when a VM is created.
+  clean = colima prune
+  mac = ~/Library/Caches/colima
+  linux = {cache}/colima
+  linux = {cache}/lima
+  src = https://github.com/abiosoft/colima (colima prune --all clears cached assets)
+
+[lima] Lima
+cat = vm
+about = Tool that launches Linux VMs on macOS and Linux with automatic file sharing; the base of Colima, Rancher Desktop and Finch.
+
+  @ VM instances
+  kind = images
+  safe = caution
+  note = One directory per instance with basedisk, diffdisk and logs; deleting destroys that VM.
+  mac = ~/.lima
+  mac = $LIMA_HOME
+  linux = ~/.lima
+  each = true
+  src = https://lima-vm.io/docs/dev/internals/
+
+  @ Additional disks
+  kind = images
+  safe = caution
+  note = Named data disks created with `limactl disk create`.
+  mac = ~/.lima/_disks
+  linux = ~/.lima/_disks
+  each = true
+  src = https://lima-vm.io/docs/dev/internals/
+
+  @ Image download cache
+  kind = downloads
+  safe = yes
+  note = Downloaded cloud images and nerdctl archives; re-downloaded when needed.
+  clean = limactl prune
+  mac = ~/Library/Caches/lima
+  linux = {cache}/lima
+  win = %LOCALAPPDATA%\lima
+  src = https://lima-vm.io/docs/dev/internals/
+
+[rancher-desktop] Rancher Desktop
+cat = container
+about = Desktop app providing Kubernetes (k3s) and a container runtime (dockerd or containerd) in a local VM.
+
+  @ VM, disks and snapshots
+  kind = images
+  safe = caution
+  note = Lima VM with all images and volumes (mac/linux) or app data plus image cache (windows); snapshots/ can hold several full copies.
+  clean = rdctl factory-reset
+  mac = ~/Library/Application Support/rancher-desktop
+  linux = {data}/rancher-desktop
+  win = %LOCALAPPDATA%\rancher-desktop
+  src = https://docs.rancherdesktop.io/getting-started/installation/
+
+  @ Snapshots
+  kind = backups
+  safe = caution
+  note = User-created snapshots of the whole VM; each can be many GB.
+  mac = ~/Library/Application Support/rancher-desktop/snapshots
+  linux = {data}/rancher-desktop/snapshots
+  win = %LOCALAPPDATA%\rancher-desktop\snapshots
+  each = true
+  src = https://docs.rancherdesktop.io/getting-started/installation/
+
+  @ Cache (k3s releases and Kubernetes images)
+  kind = cache
+  safe = yes
+  note = Downloaded k3s versions and image tarballs; re-downloaded when that Kubernetes version is used.
+  mac = ~/Library/Caches/rancher-desktop
+  linux = {cache}/rancher-desktop
+  win = %LOCALAPPDATA%\rancher-desktop\cache
+  src = https://docs.rancherdesktop.io/getting-started/installation/ (win subfolder from knowledge)
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Application and VM logs.
+  mac = ~/Library/Logs/rancher-desktop
+  linux = {data}/rancher-desktop/logs
+  win = %LOCALAPPDATA%\rancher-desktop\logs
+  src = https://docs.rancherdesktop.io/getting-started/installation/ (mac verified in docs; linux/win from knowledge)
+
+[podman] Podman
+cat = container
+about = Daemonless container engine; on macOS and Windows it runs inside a "podman machine" VM, on Linux it stores images directly.
+
+  @ Machine VM disks
+  kind = images
+  safe = caution
+  note = VM disk per machine and provider (applehv, libkrun, qemu, wsl, hyperv); contains all images and volumes of that machine.
+  mac = ~/.local/share/containers/podman/machine
+  linux = {data}/containers/podman/machine
+  win = %USERPROFILE%\.local\share\containers\podman\machine
+  src = knowledge (containers/podman pkg/machine dirs; not installed locally)
+
+  @ Image and container storage (Linux rootless)
+  kind = images
+  safe = caution
+  note = Layer store of the rootless engine; never delete by hand because of user-namespace ownership, use prune/reset.
+  clean = podman system prune -a --volumes
+  linux = {data}/containers/storage
+  src = https://docs.podman.io/en/latest/markdown/podman-system-reset.1.html ; containers-storage.conf(5)
+
+  @ Image and container storage (Linux rootful)
+  kind = images
+  safe = caution
+  note = System-wide layer store used by root Podman, Buildah and CRI-O.
+  clean = sudo podman system prune -a --volumes
+  linux = /var/lib/containers/storage
+  src = containers-storage.conf(5)
+
+  @ Machine image download cache
+  kind = downloads
+  safe = yes
+  note = Compressed machine OS images pulled before first boot.
+  mac = ~/.local/share/containers/podman/machine/*/cache
+  linux = {data}/containers/podman/machine/*/cache
+  src = knowledge
+
+[podman-desktop] Podman Desktop
+cat = container
+about = GUI for Podman, Docker and Kubernetes; stores extensions and its own copies of CLI tools.
+
+  @ App data and extensions
+  kind = data
+  safe = caution
+  note = Settings, installed extensions and downloaded tool binaries (kind, compose, kubectl).
+  mac = ~/.local/share/containers/podman-desktop
+  linux = {data}/containers/podman-desktop
+  win = %USERPROFILE%\.local\share\containers\podman-desktop
+  src = https://podman-desktop.io/docs/troubleshooting
+
+[finch] Finch
+cat = container
+about = AWS's open-source container CLI for macOS/Windows built on Lima, nerdctl and containerd.
+
+  @ Lima VM and data disk
+  kind = images
+  safe = caution
+  note = Finch VM instance and its persistent user-data disk with all images.
+  clean = finch vm remove
+  mac = /Applications/Finch/lima/data
+  mac = ~/.finch
+  win = %LOCALAPPDATA%\.finch
+  src = knowledge (github.com/runfinch/finch; Lima home lives under the app install dir on macOS, persistent disk under ~/.finch/.disks)
+
+[apple-container] Apple container
+cat = container
+about = Apple's open-source tool that runs each Linux container in its own lightweight VM on Apple silicon Macs.
+
+  @ Image store, container filesystems and volumes
+  kind = images
+  safe = caution
+  note = OCI image content, per-container writable sparse disk images, named volumes and the builder VM cache; sparse files, measure allocated size.
+  clean = container image prune --all
+  mac = ~/Library/Application Support/com.apple.container
+  src = https://github.com/apple/container/blob/main/docs/resource-usage.md (prune/df commands verified; the application-support path is from knowledge, not stated on that page). Also: `container system df`, `container prune`, `container volume prune`, `container builder delete`.
+
+[containerd] containerd / nerdctl (Linux native)
+cat = container
+about = Low-level container runtime used directly, by nerdctl, or underneath Kubernetes distributions like k3s.
+
+  @ Content store and snapshots
+  kind = images
+  safe = caution
+  note = Image blobs and overlay snapshots; root-owned, clean with the CLI.
+  clean = nerdctl system prune -a --volumes
+  linux = /var/lib/containerd
+  linux = {data}/containerd
+  src = https://github.com/containerd/containerd/blob/main/docs/ops.md ; rootless path from nerdctl docs/rootless.md
+
+  @ nerdctl volumes and metadata
+  kind = data
+  safe = caution
+  note = nerdctl named volumes and container metadata.
+  linux = /var/lib/nerdctl
+  linux = {data}/nerdctl
+  src = https://github.com/containerd/nerdctl/blob/main/docs/dir.md
+
+  @ BuildKit cache
+  kind = cache
+  safe = yes
+  note = Standalone buildkitd layer cache; rebuilt on next build.
+  clean = buildctl prune --all
+  linux = /var/lib/buildkit
+  linux = {data}/buildkit
+  src = https://github.com/moby/buildkit/blob/master/docs/rootless.md
+
+[k3s] k3s / RKE2
+cat = container
+about = Lightweight Kubernetes distribution that bundles its own containerd and stores cluster state locally.
+
+  @ k3s data dir (containerd images, cluster DB, local-path volumes)
+  kind = data
+  safe = no
+  note = Contains the cluster datastore and persistent volumes (storage/) as well as cached images.
+  clean = k3s crictl rmi --prune
+  linux = /var/lib/rancher/k3s
+  linux = /var/lib/rancher/rke2
+  src = https://docs.k3s.io/cli/server (--data-dir default)
+
+[minikube] minikube
+cat = container
+about = Tool that runs a local single-node Kubernetes cluster in a VM or container.
+
+  @ Download cache (ISOs, kicbase, preloaded image tarballs, kubectl binaries)
+  kind = cache
+  safe = yes
+  note = Re-downloaded on next `minikube start`; preloaded tarballs are several hundred MB per Kubernetes version.
+  clean = minikube delete --all --purge
+  mac = ~/.minikube/cache
+  mac = $MINIKUBE_HOME/.minikube/cache
+  linux = ~/.minikube/cache
+  win = %USERPROFILE%\.minikube\cache
+  src = https://minikube.sigs.k8s.io/docs/handbook/config/ (MINIKUBE_HOME)
+
+  @ Machines (VM disks) and profiles
+  kind = images
+  safe = caution
+  note = VM driver disks per cluster; with the docker driver the data is in Docker volumes instead.
+  clean = minikube delete --all
+  mac = ~/.minikube/machines
+  linux = ~/.minikube/machines
+  win = %USERPROFILE%\.minikube\machines
+  each = true
+  src = https://minikube.sigs.k8s.io/docs/commands/delete/
+
+[kind-k3d] kind / k3d (note only)
+cat = container
+about = Kubernetes-in-Docker cluster tools; they keep no data on the host, every node is a Docker container.
+
+  @ Host config only
+  kind = state
+  safe = caution
+  note = Cluster disk usage shows up inside the Docker/OrbStack VM image as node containers (kindest/node, rancher/k3s) and their volumes; remove with `kind delete cluster` / `k3d cluster delete`.
+  clean = kind delete clusters --all
+  mac = ~/.config/k3d
+  linux = {config}/k3d
+  src = https://kind.sigs.k8s.io/ ; https://k3d.io/
+
+[kubectl] kubectl
+cat = devops
+about = Kubernetes command-line client, which caches API discovery documents and HTTP responses per cluster.
+
+  @ Discovery and HTTP cache
+  kind = cache
+  safe = yes
+  note = Rebuilt on the next kubectl call to each cluster.
+  mac = ~/.kube/cache
+  mac = $KUBECACHEDIR
+  linux = ~/.kube/cache
+  win = %USERPROFILE%\.kube\cache
+  src = verified on macOS 15.6, 2026-12-22 (discovery/, http/)
+
+  @ krew plugins
+  kind = versions
+  safe = caution
+  note = Installed kubectl plugins and the plugin index clone.
+  mac = ~/.krew
+  mac = $KREW_ROOT
+  linux = ~/.krew
+  win = %USERPROFILE%\.krew
+  src = https://krew.sigs.k8s.io/docs/user-guide/advanced-configuration/
+
+[helm] Helm
+cat = devops
+about = Kubernetes package manager, caching repository indexes and downloaded chart archives.
+
+  @ Repository index and chart cache
+  kind = cache
+  safe = yes
+  note = Repo index files and pulled chart tarballs; refreshed with `helm repo update`.
+  mac = ~/Library/Caches/helm
+  mac = $HELM_CACHE_HOME
+  linux = {cache}/helm
+  win = %TEMP%\helm
+  src = verified on macOS 15.6, 2026-12-22 (content/, repository/)
+
+  @ Plugins and data
+  kind = versions
+  safe = caution
+  note = Installed Helm plugins.
+  mac = ~/Library/helm
+  mac = $HELM_DATA_HOME
+  linux = {data}/helm
+  win = %APPDATA%\helm
+  src = https://helm.sh/docs/helm/helm/
+
+[k9s] k9s
+cat = devops
+about = Terminal UI for Kubernetes clusters.
+
+  @ Logs and screen dumps
+  kind = logs
+  safe = yes
+  note = k9s.log and saved screen dumps; small.
+  mac = ~/Library/Application Support/k9s
+  mac = $K9S_CONFIG_DIR
+  linux = {state}/k9s
+  win = %LOCALAPPDATA%\k9s
+  src = https://k9scli.io/topics/config/ (run `k9s info` for exact dirs; mac dir also holds config, do not delete wholesale)
+
+[tilt] Tilt
+cat = devops
+about = Dev tool that rebuilds and redeploys multi-service Kubernetes apps on file change.
+
+  @ Tilt user dir
+  kind = state
+  safe = caution
+  note = Analytics settings, tokens and downloaded extension repos; small.
+  mac = ~/.tilt-dev
+  linux = ~/.tilt-dev
+  win = %USERPROFILE%\.tilt-dev
+  src = knowledge (github.com/tilt-dev/wmclient dirs)
+
+[skaffold] Skaffold
+cat = devops
+about = Google's build-and-deploy loop tool for Kubernetes.
+
+  @ Artifact cache index
+  kind = cache
+  safe = yes
+  note = Hash-to-image-digest cache; images are rebuilt or re-tagged when missing.
+  mac = ~/.skaffold/cache
+  linux = ~/.skaffold/cache
+  win = %USERPROFILE%\.skaffold\cache
+  src = https://skaffold.dev/docs/pipeline-stages/builders/#artifact-caching
+
+[devcontainers] Dev Containers / VS Code Remote
+cat = container
+about = VS Code feature and CLI that build a project's development environment as a container; also the VS Code server installed on remote hosts.
+
+  @ Dev Containers extension storage
+  kind = cache
+  safe = yes
+  note = Bundled devcontainer CLI binaries (cli-bin) and generated config; re-extracted. The big data is Docker images named vsc-* and volumes named vscode / dind-var-lib-docker-* inside the Docker VM.
+  mac = ~/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-containers
+  linux = {config}/Code/User/globalStorage/ms-vscode-remote.remote-containers
+  win = %APPDATA%\Code\User\globalStorage\ms-vscode-remote.remote-containers
+  src = verified on macOS 15.6, 2026-12-22 (cli-bin only)
+
+  @ VS Code Server (on Linux/WSL/SSH targets)
+  kind = versions
+  safe = caution
+  note = One server build per VS Code commit plus remote extensions; old builds pile up and are re-downloaded on connect.
+  linux = ~/.vscode-server
+  linux = ~/.vscode-server-insiders
+  linux = ~/.cursor-server
+  linux = ~/.windsurf-server
+  src = https://code.visualstudio.com/docs/remote/troubleshooting#_cleaning-up-the-vs-code-server-on-the-remote
+
+  @ devcontainer CLI feature cache
+  kind = temp
+  safe = yes
+  note = Downloaded Features and build contexts.
+  mac = $TMPDIR/devcontainercli
+  linux = /tmp/devcontainercli-*
+  src = knowledge (devcontainers/cli)
+
+[devbox] Devbox
+cat = build
+about = Jetify tool that creates per-project dev environments on top of Nix.
+
+  @ Global profile and cache
+  kind = cache
+  safe = caution
+  note = Global package profile and cached search/lock data; packages themselves are in /nix/store. Per-project state is in <project>/.devbox.
+  mac = ~/.local/share/devbox
+  mac = ~/.cache/devbox
+  linux = {data}/devbox
+  linux = {cache}/devbox
+  src = knowledge (jetify-com/devbox xdg usage)
+
+[earthly] Earthly
+cat = build
+about = Containerized build tool with Dockerfile-like Earthfiles, running its own BuildKit daemon.
+
+  @ Config and state dir
+  kind = state
+  safe = caution
+  note = Config and certs only; the build cache is the Docker volume `earthly-cache` inside the Docker VM.
+  clean = earthly prune --reset
+  mac = ~/.earthly
+  linux = ~/.earthly
+  win = %USERPROFILE%\.earthly
+  src = https://docs.earthly.dev/docs/caching/managing-cache
+
+[act] act
+cat = devops
+about = Runs GitHub Actions workflows locally in Docker containers.
+
+  @ Cloned actions cache
+  kind = cache
+  safe = yes
+  note = Git checkouts of every action used; cloned again on next run.
+  mac = ~/.cache/act
+  linux = {cache}/act
+  win = %USERPROFILE%\.cache\act
+  src = https://nektosact.com/ (uses XDG_CACHE_HOME or ~/.cache on all platforms)
+
+  @ Local cache/artifact server storage
+  kind = cache
+  safe = yes
+  note = Data stored by actions/cache when run under act.
+  mac = ~/.cache/actcache
+  linux = {cache}/actcache
+  win = %USERPROFILE%\.cache\actcache
+  src = https://nektosact.com/usage/index.html (--cache-server-path default)
+
+[multipass] Multipass
+cat = vm
+about = Canonical's tool for launching Ubuntu VMs from the command line.
+
+  @ Instances and image vault
+  kind = images
+  safe = caution
+  note = Root-owned VM disks and cached Ubuntu images; needs admin rights to measure.
+  clean = multipass delete --all --purge
+  mac = /var/root/Library/Application Support/multipassd
+  linux = /var/snap/multipass/common/data/multipassd
+  linux = /var/snap/multipass/common/cache/multipassd
+  win = C:\ProgramData\Multipass
+  src = https://documentation.ubuntu.com/multipass/ (how-to: configure where Multipass stores external data)
+
+[vagrant] Vagrant
+cat = vm
+about = HashiCorp tool that provisions reproducible VMs from downloadable base "boxes".
+
+  @ Boxes
+  kind = images
+  safe = caution
+  note = Downloaded base boxes, one folder per box and version; re-downloaded on `vagrant up`.
+  clean = vagrant box prune
+  mac = ~/.vagrant.d/boxes
+  mac = $VAGRANT_HOME/boxes
+  linux = ~/.vagrant.d/boxes
+  win = %USERPROFILE%\.vagrant.d\boxes
+  each = true
+  src = https://developer.hashicorp.com/vagrant/docs/other/environmental-variables#vagrant_home
+
+  @ Temp downloads and plugin gems
+  kind = temp
+  safe = yes
+  note = Partial box downloads in tmp/; gems/ holds installed plugins (caution).
+  mac = ~/.vagrant.d/tmp
+  linux = ~/.vagrant.d/tmp
+  win = %USERPROFILE%\.vagrant.d\tmp
+  src = https://developer.hashicorp.com/vagrant/docs/other/environmental-variables
+
+[virtualbox] VirtualBox
+cat = vm
+about = Oracle's free desktop hypervisor.
+
+  @ Virtual machines (disks, snapshots, per-VM logs)
+  kind = images
+  safe = no
+  note = User VMs with .vdi disks and Snapshots/ differencing disks; default machine folder can be changed in preferences.
+  mac = ~/VirtualBox VMs
+  linux = ~/VirtualBox VMs
+  win = %USERPROFILE%\VirtualBox VMs
+  each = true
+  src = https://www.virtualbox.org/manual/ch10.html#vboxconfigdata
+
+  @ Global config and logs
+  kind = logs
+  safe = caution
+  note = VirtualBox.xml (VM registry) plus VBoxSVC logs; delete only the *.log files.
+  mac = ~/Library/VirtualBox
+  linux = {config}/VirtualBox
+  win = %USERPROFILE%\.VirtualBox
+  src = https://www.virtualbox.org/manual/ch10.html#vboxconfigdata (VBOX_USER_HOME overrides)
+
+[vmware] VMware Fusion / Workstation
+cat = vm
+about = VMware's desktop hypervisors for macOS (Fusion) and Windows/Linux (Workstation).
+
+  @ Virtual machines
+  kind = images
+  safe = no
+  note = .vmwarevm bundles / VM folders with .vmdk disks and snapshots; user data.
+  mac = ~/Virtual Machines.localized
+  linux = ~/vmware
+  win = %USERPROFILE%\Documents\Virtual Machines
+  each = true
+  src = https://knowledge.broadcom.com/ (Fusion default VM folder)
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Application logs.
+  mac = ~/Library/Logs/VMware
+  mac = ~/Library/Logs/VMware Fusion
+  src = knowledge
+
+[parallels] Parallels Desktop
+cat = vm
+about = Commercial macOS hypervisor for running Windows, Linux and macOS guests.
+
+  @ Virtual machines (.pvm bundles incl. snapshots)
+  kind = images
+  safe = no
+  note = Each .pvm holds an expanding .hdd disk and a Snapshots folder; snapshots and unreclaimed free space are the usual space hogs (Parallels: "Free Up Disk Space").
+  mac = ~/Parallels
+  mac = /Users/Shared/Parallels
+  mac = ~/Documents/Parallels
+  each = true
+  src = https://kb.parallels.com/en/117333
+
+  @ Downloaded installation images
+  kind = downloads
+  safe = yes
+  note = OS installer images (Windows ISO, macOS restore image) kept after VM creation.
+  mac = ~/Parallels/Downloads
+  src = knowledge
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = parallels.log and per-VM logs.
+  mac = ~/Library/Logs/parallels.log
+  mac = /Library/Logs/parallels.log
+  src = https://kb.parallels.com/
+
+[utm] UTM
+cat = vm
+about = Free macOS VM app built on QEMU and Apple's Virtualization framework.
+
+  @ Virtual machines (.utm bundles)
+  kind = images
+  safe = no
+  note = Each .utm bundle holds the VM's qcow2/raw disks (sparse for Apple-virtualization VMs); user data.
+  mac = ~/Library/Containers/com.utmapp.UTM/Data/Documents
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (default folder, no VMs in it at present)
+
+  @ App group container (bookmarks, shared data)
+  kind = state
+  safe = caution
+  note = Shared preferences between UTM and its helpers; small.
+  mac = ~/Library/Group Containers/WDNLXAD4W8.com.utmapp.UTM
+  src = verified on macOS 15.6, 2026-12-22 (sockets and Library preferences)
+
+  @ Downloaded IPSW / ISO cache
+  kind = downloads
+  safe = yes
+  note = macOS restore images downloaded when creating a macOS guest.
+  mac = ~/Library/Containers/com.utmapp.UTM/Data/Library/Caches
+  src = knowledge
+
+[tart] Tart
+cat = vm
+about = Cirrus Labs CLI for macOS and Linux VMs on Apple silicon, distributing VM images through OCI registries.
+
+  @ Local VMs
+  kind = images
+  safe = no
+  note = Runnable local VMs (disk.img is sparse); user data.
+  mac = ~/.tart/vms
+  mac = $TART_HOME/vms
+  each = true
+  src = https://tart.run/faq/
+
+  @ OCI image cache
+  kind = cache
+  safe = caution
+  note = Pulled remote images (tens of GB each); auto-pruned by least-recently-used when space is short, re-pulled on demand.
+  clean = tart prune --older-than 7
+  mac = ~/.tart/cache/OCIs
+  mac = $TART_HOME/cache/OCIs
+  src = https://tart.run/faq/ (path and auto-prune verified; `tart prune` flags from knowledge)
+
+  @ IPSW cache
+  kind = downloads
+  safe = yes
+  note = macOS restore images used by `tart create --from-ipsw`.
+  mac = ~/.tart/cache/IPSWs
+  mac = $TART_HOME/cache/IPSWs
+  src = https://tart.run/faq/ (IPSW cache mentioned without path)
+
+[virtualbuddy] VirtualBuddy
+cat = vm
+about = macOS app for running macOS and Linux guests with Apple's Virtualization framework.
+
+  @ VM library
+  kind = images
+  safe = no
+  note = .vbvm bundles with disk images; the library location is user-selectable.
+  mac = ~/Library/Application Support/VirtualBuddy
+  each = true
+  src = knowledge (github.com/insidegui/VirtualBuddy default library)
+
+  @ Downloaded restore images
+  kind = downloads
+  safe = yes
+  note = IPSW/ISO files kept in the library's _Downloads folder after installation.
+  mac = ~/Library/Application Support/VirtualBuddy/_Downloads
+  src = knowledge
+
+[apple-virtualization-ipsw] macOS restore images (IPSW)
+cat = vm
+about = Multi-GB macOS firmware files downloaded by VM tools, Apple Configurator or Finder restores.
+
+  @ Finder / Configurator software updates
+  kind = downloads
+  safe = yes
+  note = IPSW files left after device restores; re-downloadable from Apple.
+  mac = ~/Library/iTunes/iPhone Software Updates
+  mac = ~/Library/iTunes/iPad Software Updates
+  mac = ~/Library/Group Containers/K36BKF7T3D.group.com.apple.configurator/Library/Caches/Firmware
+  src = https://support.apple.com/ (Finder restore location); Configurator path from knowledge
+
+[wsl] Windows Subsystem for Linux
+cat = vm
+about = Windows feature running Linux distributions in a lightweight VM, each stored as one ext4.vhdx virtual disk.
+
+  @ Distro virtual disks
+  kind = images
+  safe = no
+  note = Dynamically expanding VHDX (max 1 TB by default) that grows but does not shrink when files are deleted inside Linux; compact with sparse mode or Optimize-VHD.
+  win = %LOCALAPPDATA%\Packages\*\LocalState\ext4.vhdx
+  win = %LOCALAPPDATA%\wsl\*\ext4.vhdx
+  each = true
+  src = https://learn.microsoft.com/en-us/windows/wsl/disk-space (Packages path verified; %LOCALAPPDATA%\wsl\{GUID} used by newer `wsl --install` from knowledge; authoritative: BasePath in HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss)
+
+  @ Swap file
+  kind = temp
+  safe = yes
+  note = WSL2 VM swap; recreated at start (configurable in .wslconfig).
+  win = %TEMP%\swap.vhdx
+  win = %USERPROFILE%\AppData\Local\Temp\*\swap.vhdx
+  src = https://learn.microsoft.com/en-us/windows/wsl/wsl-config (swapFile default)
+
+[windows-sandbox] Windows Sandbox / Windows containers
+cat = vm
+about = Disposable Windows desktop VM and the base layers shared with Windows containers.
+
+  @ Base images and layers
+  kind = images
+  safe = caution
+  note = System-managed base image for Sandbox and Windows containers; remove by turning the Windows feature off, never by hand.
+  win = C:\ProgramData\Microsoft\Windows\Containers
+  src = https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/ (architecture: dynamic base image)
+
+[hyper-v] Hyper-V
+cat = vm
+about = Windows built-in hypervisor.
+
+  @ Virtual hard disks and VM config
+  kind = images
+  safe = no
+  note = User VMs' .vhdx disks and checkpoints (.avhdx).
+  win = C:\Users\Public\Documents\Hyper-V\Virtual Hard Disks
+  win = C:\ProgramData\Microsoft\Windows\Hyper-V
+  win = C:\ProgramData\Microsoft\Windows\Virtual Hard Disks
+  each = true
+  src = https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/ (default paths)
+
+[gnome-boxes-libvirt] libvirt / GNOME Boxes / virt-manager
+cat = vm
+about = Linux KVM virtual machine management stack.
+
+  @ Disk images
+  kind = images
+  safe = no
+  note = qcow2 VM disks (sparse; measure allocated size).
+  linux = /var/lib/libvirt/images
+  linux = {data}/libvirt/images
+  linux = {data}/gnome-boxes/images
+  linux = ~/.var/app/org.gnome.Boxes/data/gnome-boxes/images
+  each = true
+  src = https://libvirt.org/storage.html
+
+[crossover] CrossOver
+cat = game
+about = Commercial Wine distribution for running Windows apps and games on macOS and Linux.
+
+  @ Bottles
+  kind = data
+  safe = no
+  note = Each bottle is a full Windows prefix with installed apps, games and saves.
+  mac = ~/Library/Application Support/CrossOver/Bottles
+  linux = ~/.cxoffice
+  each = true
+  src = https://support.codeweavers.com/ (bottle locations)
+
+  @ Installer cache
+  kind = downloads
+  safe = yes
+  note = Downloaded installers for CrossTie installs.
+  mac = ~/Library/Caches/com.codeweavers.CrossOver
+  src = knowledge
+
+[wine] Wine
+cat = game
+about = Compatibility layer for running Windows programs on macOS and Linux.
+
+  @ Default prefix
+  kind = data
+  safe = no
+  note = Windows C: drive with installed programs and registry; WINEPREFIX selects other prefixes.
+  mac = ~/.wine
+  mac = $WINEPREFIX
+  linux = ~/.wine
+  linux = $WINEPREFIX
+  src = https://gitlab.winehq.org/wine/wine/-/wikis/FAQ
+
+  @ Gecko/Mono installer cache
+  kind = cache
+  safe = yes
+  note = Downloaded wine-gecko and wine-mono MSI files.
+  mac = ~/.cache/wine
+  linux = {cache}/wine
+  src = https://gitlab.winehq.org/wine/wine/-/wikis/Gecko
+
+  @ winetricks download cache
+  kind = cache
+  safe = yes
+  note = Cached redistributable installers.
+  mac = ~/Library/Caches/winetricks
+  linux = {cache}/winetricks
+  src = https://github.com/Winetricks/winetricks (W_CACHE)
+
+[whisky] Whisky / Game Porting Toolkit
+cat = game
+about = macOS Wine front end built on Apple's Game Porting Toolkit (project archived in 2025, still widely installed).
+
+  @ Bottles
+  kind = data
+  safe = no
+  note = Windows prefixes with installed games.
+  mac = ~/Library/Containers/com.isaacmarovitz.Whisky/Bottles
+  each = true
+  src = https://docs.getwhisky.app/ (knowledge; not installed locally)
+
+  @ Wine + GPTK runtime (WhiskyWine)
+  kind = versions
+  safe = caution
+  note = Downloaded Wine/D3DMetal libraries (~1 GB); re-downloaded on launch.
+  mac = ~/Library/Application Support/com.isaacmarovitz.Whisky/Libraries
+  src = knowledge
+
+  @ Game Porting Toolkit default prefix
+  kind = data
+  safe = no
+  note = Prefix path is chosen by the user; Apple's README example uses ~/my-game-prefix.
+  mac = ~/my-game-prefix
+  src = Apple Game Porting Toolkit README (example path only)
+
+[bottles-linux] Bottles (Linux)
+cat = game
+about = Linux GUI for managing Wine prefixes.
+
+  @ Bottles, runners and temp
+  kind = data
+  safe = no
+  note = bottles/ holds prefixes (user data); runners/, dxvk/, temp/ are re-downloadable.
+  linux = ~/.var/app/com.usebottles.bottles/data/bottles
+  linux = {data}/bottles
+  src = https://docs.usebottles.com/
+
+[android-sdk] Android SDK
+cat = mobile
+about = Android build tools, platforms, emulator system images and NDKs installed by Android Studio or sdkmanager.
+
+  @ System images (emulator OS images)
+  kind = images
+  safe = caution
+  note = Usually the largest part of the SDK (1-4 GB per API level/ABI); AVDs that reference a removed image stop booting.
+  clean = sdkmanager --uninstall "system-images;android-XX;google_apis;arm64-v8a"
+  mac = ~/Library/Android/sdk/system-images
+  mac = $ANDROID_HOME/system-images
+  mac = $ANDROID_SDK_ROOT/system-images
+  linux = ~/Android/Sdk/system-images
+  win = %LOCALAPPDATA%\Android\Sdk\system-images
+  each = true
+  src = verified locally; https://developer.android.com/tools/variables
+
+  @ NDK versions
+  kind = versions
+  safe = caution
+  note = Side-by-side NDKs, 1-2 GB each; old ones are kept after Gradle requests a newer version.
+  mac = ~/Library/Android/sdk/ndk
+  mac = $ANDROID_HOME/ndk
+  linux = ~/Android/Sdk/ndk
+  win = %LOCALAPPDATA%\Android\Sdk\ndk
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Platforms
+  kind = versions
+  safe = caution
+  note = android.jar and resources per API level; needed for compileSdk.
+  mac = ~/Library/Android/sdk/platforms
+  linux = ~/Android/Sdk/platforms
+  win = %LOCALAPPDATA%\Android\Sdk\platforms
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Build-tools
+  kind = versions
+  safe = caution
+  note = aapt2/d8 etc. per version; AGP downloads the version it needs again.
+  mac = ~/Library/Android/sdk/build-tools
+  linux = ~/Android/Sdk/build-tools
+  win = %LOCALAPPDATA%\Android\Sdk\build-tools
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ CMake versions
+  kind = versions
+  safe = caution
+  note = SDK-bundled CMake/Ninja builds.
+  mac = ~/Library/Android/sdk/cmake
+  linux = ~/Android/Sdk/cmake
+  win = %LOCALAPPDATA%\Android\Sdk\cmake
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Emulator, SDK tools, sources, extras
+  kind = versions
+  safe = caution
+  note = emulator/ (~1 GB), cmdline-tools/, platform-tools/ (adb), legacy tools/, sources/ (optional) and extras/; reinstall with the SDK Manager.
+  mac = ~/Library/Android/sdk/emulator
+  mac = ~/Library/Android/sdk/sources
+  mac = ~/Library/Android/sdk/extras
+  mac = ~/Library/Android/sdk/cmdline-tools
+  mac = ~/Library/Android/sdk/platform-tools
+  mac = ~/Library/Android/sdk/tools
+  linux = ~/Android/Sdk/emulator
+  linux = ~/Android/Sdk/sources
+  win = %LOCALAPPDATA%\Android\Sdk\emulator
+  win = %LOCALAPPDATA%\Android\Sdk\sources
+  src = verified on macOS 15.6, 2026-12-22 (added cmdline-tools, platform-tools, tools)
+
+  @ Interrupted downloads and temp
+  kind = temp
+  safe = yes
+  note = Partial package downloads (*.asdownload) and unzip scratch left by failed SDK Manager runs.
+  mac = ~/Library/Android/sdk/.downloadIntermediates
+  mac = ~/Library/Android/sdk/.temp
+  linux = ~/Android/Sdk/.downloadIntermediates
+  linux = ~/Android/Sdk/.temp
+  win = %LOCALAPPDATA%\Android\Sdk\.downloadIntermediates
+  win = %LOCALAPPDATA%\Android\Sdk\.temp
+  src = verified on macOS 15.6, 2026-12-22
+
+[android-avd] Android Emulator AVDs
+cat = mobile
+about = Android virtual devices: each has its own userdata, sdcard and snapshot images.
+
+  @ Virtual devices
+  kind = images
+  safe = caution
+  note = Deleting an AVD loses apps and data installed in that emulator; snapshots/ inside each *.avd can be several GB and is safe to drop (cold boot instead).
+  mac = ~/.android/avd
+  mac = $ANDROID_AVD_HOME
+  mac = $ANDROID_USER_HOME/avd
+  linux = ~/.android/avd
+  win = %USERPROFILE%\.android\avd
+  each = true
+  src = verified locally (6.1 GB); https://developer.android.com/tools/variables (ANDROID_AVD_HOME, ANDROID_USER_HOME; legacy ANDROID_SDK_HOME/ANDROID_EMULATOR_HOME)
+
+  @ AVD quick-boot snapshots
+  kind = cache
+  safe = yes
+  note = Saved RAM/state snapshots; the emulator cold-boots after removal.
+  mac = ~/.android/avd/*/snapshots
+  linux = ~/.android/avd/*/snapshots
+  win = %USERPROFILE%\.android\avd\*\snapshots
+  src = https://developer.android.com/studio/run/emulator-snapshots
+
+  @ SDK manager metadata cache
+  kind = cache
+  safe = yes
+  note = Cached repository XML manifests; refetched.
+  mac = ~/.android/cache
+  linux = ~/.android/cache
+  win = %USERPROFILE%\.android\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Legacy Android build cache
+  kind = cache
+  safe = yes
+  note = Build cache of old Android Gradle Plugin versions (pre-3.x era).
+  mac = ~/.android/build-cache
+  linux = ~/.android/build-cache
+  win = %USERPROFILE%\.android\build-cache
+  src = https://developer.android.com/build/build-cache (historical)
+
+[android-studio] Android Studio
+cat = ide
+about = Google's Android IDE (IntelliJ based); every major version keeps its own cache, config and log directories and old ones are never removed.
+
+  @ Caches and indexes (per version)
+  kind = cache
+  safe = caution
+  note = Indexes and compiled caches; rebuilt on next project open, but LocalHistory/ (the IDE's Local History of file edits) is lost for good. Directories of versions no longer installed are pure waste.
+  mac = ~/Library/Caches/Google/AndroidStudio*
+  linux = {cache}/Google/AndroidStudio*
+  win = %LOCALAPPDATA%\Google\AndroidStudio*
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (LocalHistory/ present inside, so not yes)
+
+  @ Config and plugins (per version)
+  kind = data
+  safe = caution
+  note = Settings, keymaps and installed plugins; safe only for versions no longer used.
+  mac = ~/Library/Application Support/Google/AndroidStudio*
+  linux = {config}/Google/AndroidStudio*
+  linux = {data}/Google/AndroidStudio*
+  win = %APPDATA%\Google\AndroidStudio*
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = idea.log, crash dumps, heap dumps.
+  mac = ~/Library/Logs/Google/AndroidStudio*
+  linux = {cache}/Google/AndroidStudio*/log
+  win = %LOCALAPPDATA%\Google\AndroidStudio*\log
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[genymotion] Genymotion
+cat = mobile
+about = Commercial Android emulator based on VirtualBox/QEMU.
+
+  @ Deployed virtual devices and downloaded OVA images
+  kind = images
+  safe = caution
+  note = deployed/ holds device disks (user data in emulators), ova/ holds downloaded templates (re-downloadable).
+  mac = ~/.Genymobile/Genymotion/deployed
+  mac = ~/.Genymobile/Genymotion/ova
+  linux = ~/.Genymobile/Genymotion/deployed
+  linux = ~/.Genymobile/Genymotion/ova
+  win = %LOCALAPPDATA%\Genymobile\Genymotion\deployed
+  win = %LOCALAPPDATA%\Genymobile\Genymotion\ova
+  src = https://support.genymotion.com/ (knowledge; not installed locally)
+
+[huggingface] Hugging Face Hub cache
+cat = ai
+about = Shared download cache for models and datasets used by transformers, diffusers, MLX (mlx-community), faster-whisper, sentence-transformers and most other ML libraries.
+
+  @ Hub cache (models, datasets, spaces)
+  kind = models
+  safe = caution
+  note = Model weights as blobs with snapshot symlinks, one models--org--name folder each; anything deleted is downloaded again on next use (can be tens of GB). Follow no symlinks when sizing; blobs are shared.
+  clean = hf cache prune
+  mac = ~/.cache/huggingface/hub
+  mac = $HF_HUB_CACHE
+  mac = $HF_HOME/hub
+  mac = $HUGGINGFACE_HUB_CACHE
+  mac = $XDG_CACHE_HOME/huggingface/hub
+  linux = {cache}/huggingface/hub
+  win = %USERPROFILE%\.cache\huggingface\hub
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Datasets cache
+  kind = cache
+  safe = caution
+  note = Arrow-converted datasets built by the `datasets` library; regenerated from the hub download, which can be slow.
+  mac = ~/.cache/huggingface/datasets
+  mac = $HF_DATASETS_CACHE
+  mac = $HF_HOME/datasets
+  linux = {cache}/huggingface/datasets
+  win = %USERPROFILE%\.cache\huggingface\datasets
+  each = true
+  src = https://huggingface.co/docs/datasets/cache
+
+  @ Xet cache
+  kind = cache
+  safe = yes
+  note = Xet shard cache and upload staging (soft limit 16 GB) plus logs; rebuilt automatically.
+  mac = ~/.cache/huggingface/xet
+  mac = $HF_XET_CACHE
+  mac = $HF_HOME/xet
+  linux = {cache}/huggingface/xet
+  win = %USERPROFILE%\.cache\huggingface\xet
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Assets and dynamic modules
+  kind = cache
+  safe = yes
+  note = Assets cached by downstream libraries and downloaded dataset/metric scripts.
+  mac = ~/.cache/huggingface/assets
+  mac = $HF_ASSETS_CACHE
+  mac = ~/.cache/huggingface/modules
+  linux = {cache}/huggingface/assets
+  linux = {cache}/huggingface/modules
+  win = %USERPROFILE%\.cache\huggingface\assets
+  src = https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables
+
+[ollama] Ollama
+cat = ai
+about = Local LLM runner that downloads models as content-addressed blobs.
+
+  @ Models
+  kind = models
+  safe = caution
+  note = Model blobs and manifests (several GB each); removed models must be pulled again. Blobs are shared between tags, so use `ollama rm`.
+  mac = ~/.ollama/models
+  mac = $OLLAMA_MODELS
+  linux = /usr/share/ollama/.ollama/models
+  linux = ~/.ollama/models
+  win = %USERPROFILE%\.ollama\models
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Server and app logs.
+  mac = ~/.ollama/logs
+  win = %LOCALAPPDATA%\Ollama
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Desktop app data (chat history)
+  kind = data
+  safe = no
+  note = The Ollama app's chat database (db.sqlite) plus Electron/WebView caches.
+  mac = ~/Library/Application Support/Ollama
+  src = verified on macOS 15.6, 2026-12-22
+
+[lm-studio] LM Studio
+cat = ai
+about = Desktop app for downloading and running local LLMs (GGUF and MLX).
+
+  @ Models
+  kind = models
+  safe = caution
+  note = Downloaded model files in publisher/repo folders; the directory is user-configurable in My Models.
+  mac = ~/.lmstudio/models
+  mac = ~/.cache/lm-studio/models
+  linux = ~/.lmstudio/models
+  linux = ~/.cache/lm-studio/models
+  win = %USERPROFILE%\.lmstudio\models
+  win = %USERPROFILE%\.cache\lm-studio\models
+  each = true
+  src = knowledge (new ~/.lmstudio since 0.3.x, old ~/.cache/lm-studio; official page only says the folder is changeable: https://lmstudio.ai/docs/app/basics/download-model)
+
+  @ Runtimes / engine backends
+  kind = versions
+  safe = caution
+  note = Downloaded llama.cpp and MLX runtime versions; old versions accumulate.
+  mac = ~/.lmstudio/extensions/backends
+  linux = ~/.lmstudio/extensions/backends
+  win = %USERPROFILE%\.lmstudio\extensions\backends
+  each = true
+  src = knowledge
+
+  @ Conversations
+  kind = data
+  safe = no
+  note = Saved chats.
+  mac = ~/.lmstudio/conversations
+  linux = ~/.lmstudio/conversations
+  win = %USERPROFILE%\.lmstudio\conversations
+  src = knowledge
+
+  @ Electron app data and logs
+  kind = cache
+  safe = caution
+  note = Chromium caches and server logs.
+  mac = ~/Library/Application Support/LM Studio
+  linux = {config}/LM Studio
+  win = %APPDATA%\LM Studio
+  src = knowledge
+
+[llama-cpp] llama.cpp
+cat = ai
+about = C++ LLM inference engine; its tools download models given with -hf/--model-url.
+
+  @ Download cache
+  kind = models
+  safe = caution
+  note = GGUF files fetched by llama-cli/llama-server; re-downloaded when referenced again. Recent builds store -hf downloads in the Hugging Face hub cache instead.
+  mac = ~/Library/Caches/llama.cpp
+  mac = ~/.cache/llama.cpp
+  mac = $LLAMA_CACHE
+  linux = {cache}/llama.cpp
+  win = %LOCALAPPDATA%\llama.cpp
+  src = https://github.com/ggml-org/llama.cpp/blob/master/common/common.cpp (fs_get_cache_directory); ~/.cache/llama.cpp exists locally (empty)
+
+[gpt4all] GPT4All
+cat = ai
+about = Nomic's desktop app and Python library for local LLMs.
+
+  @ Models, chats and LocalDocs index
+  kind = models
+  safe = caution
+  note = *.gguf model files are re-downloadable; *.chat files and localdocs_v*.db in the same folder are user data.
+  mac = ~/Library/Application Support/nomic.ai/GPT4All
+  linux = {data}/nomic.ai/GPT4All
+  win = %LOCALAPPDATA%\nomic.ai\GPT4All
+  src = https://docs.gpt4all.io/gpt4all_desktop/settings.html
+
+  @ Python bindings model cache
+  kind = models
+  safe = caution
+  note = Models downloaded by the gpt4all Python package.
+  mac = ~/.cache/gpt4all
+  linux = ~/.cache/gpt4all
+  win = %USERPROFILE%\.cache\gpt4all
+  src = https://docs.gpt4all.io/gpt4all_python/home.html
+
+[jan] Jan
+cat = ai
+about = Open-source desktop ChatGPT alternative running local models.
+
+  @ Models and inference backends
+  kind = models
+  safe = caution
+  note = llamacpp/models and mlx/models hold weights, llamacpp/backends holds engine builds; all re-downloadable. The data folder is movable in Settings.
+  mac = ~/Library/Application Support/Jan/data/llamacpp
+  mac = ~/Library/Application Support/Jan/data/mlx
+  linux = {data}/Jan/data/llamacpp
+  linux = {data}/Jan/data/mlx
+  win = %APPDATA%\Jan\data\llamacpp
+  win = %APPDATA%\Jan\data\mlx
+  src = https://docs.jan.ai/desktop/data-folder
+
+  @ Threads and uploaded files
+  kind = data
+  safe = no
+  note = Chat history (threads/*/messages.jsonl), uploaded files and agent workspaces.
+  mac = ~/Library/Application Support/Jan/data/threads
+  linux = {data}/Jan/data/threads
+  win = %APPDATA%\Jan\data\threads
+  src = https://docs.jan.ai/desktop/data-folder
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = app.log.
+  mac = ~/Library/Application Support/Jan/data/logs
+  linux = {data}/Jan/data/logs
+  win = %APPDATA%\Jan\data\logs
+  src = https://docs.jan.ai/desktop/data-folder
+
+  @ Legacy data folder (Jan before 0.5.x)
+  kind = models
+  safe = caution
+  note = Old default location with models/ and threads/.
+  mac = ~/jan
+  linux = ~/jan
+  win = %USERPROFILE%\jan
+  src = knowledge
+
+[msty] Msty
+cat = ai
+about = Desktop multi-model chat app with a bundled Ollama-based local engine.
+
+  @ App data and local models
+  kind = models
+  safe = caution
+  note = Chats (user data) plus locally downloaded models; exact models subfolder not verified, size the whole directory.
+  mac = ~/Library/Application Support/Msty
+  win = %APPDATA%\Msty
+  linux = {config}/Msty
+  src = knowledge (unverified)
+
+[pytorch] PyTorch
+cat = ai
+about = Deep-learning framework; torch.hub and torchvision cache downloaded pretrained weights.
+
+  @ Hub cache (repos and checkpoints)
+  kind = models
+  safe = yes
+  note = torch.hub repositories and checkpoints/*.pth weights (also where demucs, torchvision, torchaudio put weights); re-downloaded on demand.
+  mac = ~/.cache/torch/hub
+  mac = $TORCH_HOME/hub
+  mac = $XDG_CACHE_HOME/torch/hub
+  linux = {cache}/torch/hub
+  win = %USERPROFILE%\.cache\torch\hub
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Compiled C++/CUDA extensions
+  kind = cache
+  safe = yes
+  note = JIT-compiled extension modules from torch.utils.cpp_extension.load; recompiled on next use.
+  mac = ~/Library/Caches/torch_extensions
+  mac = $TORCH_EXTENSIONS_DIR
+  linux = {cache}/torch_extensions
+  win = %LOCALAPPDATA%\torch_extensions\torch_extensions\Cache
+  src = https://docs.pytorch.org/docs/stable/cpp_extension.html (TORCH_EXTENSIONS_DIR; default "<cache>/torch_extensions" via appdirs-style lookup)
+
+  @ Legacy sentence-transformers cache
+  kind = models
+  safe = yes
+  note = Used by sentence-transformers before v2.3; newer versions use the Hugging Face hub cache.
+  mac = ~/.cache/torch/sentence_transformers
+  mac = $SENTENCE_TRANSFORMERS_HOME
+  linux = {cache}/torch/sentence_transformers
+  win = %USERPROFILE%\.cache\torch\sentence_transformers
+  src = https://sbert.net/docs/installation.html
+
+[keras-tf] Keras / TensorFlow
+cat = ai
+about = Keras and TensorFlow download example datasets and pretrained application weights on first use.
+
+  @ Keras datasets and models
+  kind = models
+  safe = yes
+  note = keras.utils.get_file downloads (datasets/, models/); re-downloaded. keras.json in the same folder is config.
+  mac = ~/.keras/datasets
+  mac = ~/.keras/models
+  mac = $KERAS_HOME/models
+  linux = ~/.keras/datasets
+  linux = ~/.keras/models
+  win = %USERPROFILE%\.keras\datasets
+  win = %USERPROFILE%\.keras\models
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ TensorFlow Datasets
+  kind = cache
+  safe = caution
+  note = Prepared TFDS datasets and raw downloads (can be very large; regeneration is slow).
+  mac = ~/tensorflow_datasets
+  mac = $TFDS_DATA_DIR
+  linux = ~/tensorflow_datasets
+  win = %USERPROFILE%\tensorflow_datasets
+  each = true
+  src = https://www.tensorflow.org/datasets/api_docs/python/tfds/load
+
+  @ TF Hub module cache
+  kind = models
+  safe = yes
+  note = Downloaded TF Hub modules; lives in the temp dir unless TFHUB_CACHE_DIR is set.
+  mac = $TMPDIR/tfhub_modules
+  mac = $TFHUB_CACHE_DIR
+  linux = /tmp/tfhub_modules
+  win = %TEMP%\tfhub_modules
+  src = https://www.tensorflow.org/hub/caching
+
+[kagglehub] Kaggle
+cat = ai
+about = Kaggle's download library for datasets, models and competition files.
+
+  @ kagglehub cache
+  kind = cache
+  safe = caution
+  note = Downloaded datasets/models/competitions; re-download needs network and credentials.
+  mac = ~/.cache/kagglehub
+  mac = $KAGGLEHUB_CACHE
+  linux = ~/.cache/kagglehub
+  win = %USERPROFILE%\.cache\kagglehub
+  each = true
+  src = https://github.com/Kaggle/kagglehub#change-the-default-cache-folder
+
+[whisper] OpenAI Whisper (Python)
+cat = ai
+about = OpenAI's speech-to-text reference implementation, which downloads .pt model checkpoints.
+
+  @ Model checkpoints
+  kind = models
+  safe = yes
+  note = tiny…large-v3 .pt files (75 MB to 3 GB each); re-downloaded when that model is requested.
+  mac = ~/.cache/whisper
+  mac = $XDG_CACHE_HOME/whisper
+  linux = {cache}/whisper
+  win = %USERPROFILE%\.cache\whisper
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[whisper-apps] Whisper desktop apps (MacWhisper, superwhisper, whisper.cpp)
+cat = ai
+about = Dictation/transcription apps built on Whisper that download ggml or CoreML models.
+
+  @ MacWhisper models
+  kind = models
+  safe = caution
+  note = Downloaded Whisper/Parakeet models; re-downloadable from the app.
+  mac = ~/Library/Application Support/MacWhisper/models
+  src = knowledge (unverified; app not installed locally)
+
+  @ superwhisper models and recordings
+  kind = models
+  safe = caution
+  note = App Support holds models (re-downloadable); the recordings folder holds the user's audio and transcripts (user data, default ~/Documents/superwhisper).
+  mac = ~/Library/Application Support/superwhisper
+  mac = ~/Documents/superwhisper
+  src = knowledge (unverified)
+
+  @ whisper.cpp models (note)
+  kind = models
+  safe = caution
+  note = whisper.cpp has no global cache: ggml-*.bin files sit in the `models/` folder of each checkout or wherever the embedding app puts them. faster-whisper and mlx-whisper use the Hugging Face hub cache.
+  mac = ~/whisper.cpp/models
+  src = https://github.com/ggml-org/whisper.cpp (models/download-ggml-model.sh); path is only a common checkout location
+
+[comfyui] ComfyUI
+cat = ai
+about = Node-based Stable Diffusion/Flux image and video generation UI.
+
+  @ Desktop app base directory (models, outputs, custom nodes, venv)
+  kind = models
+  safe = caution
+  note = models/ holds checkpoints (2-25 GB each, re-downloadable), output/ and user/ are user data, .venv is re-creatable; the base path is chosen at install.
+  mac = ~/Documents/ComfyUI
+  win = %USERPROFILE%\Documents\ComfyUI
+  src = https://docs.comfy.org/installation/desktop/macos
+
+  @ Desktop app data and logs
+  kind = state
+  safe = caution
+  note = Config (config.json with basePath), Electron caches, logs.
+  mac = ~/Library/Application Support/ComfyUI
+  mac = ~/Library/Logs/ComfyUI
+  win = %APPDATA%\ComfyUI
+  src = https://docs.comfy.org/installation/desktop/macos
+
+[stable-diffusion-webui] Stable Diffusion WebUI (AUTOMATIC1111 / Forge)
+cat = ai
+about = Popular Gradio web UIs for Stable Diffusion, installed as a git checkout anywhere on disk.
+
+  @ Install folder (models, venv, outputs)
+  kind = models
+  safe = caution
+  note = No fixed location: find folders containing `webui.sh` + `models/Stable-diffusion`; models/ and venv/ are re-creatable, outputs/ is user data.
+  mac = ~/stable-diffusion-webui
+  mac = ~/stable-diffusion-webui-forge
+  linux = ~/stable-diffusion-webui
+  src = https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki (home-dir checkout is only the documented default clone target)
+
+[invokeai] InvokeAI
+cat = ai
+about = Creative image-generation app for Stable Diffusion and Flux models.
+
+  @ Root directory (models, outputs, databases)
+  kind = models
+  safe = caution
+  note = models/ is re-downloadable; outputs/ and databases/ are user data.
+  mac = ~/invokeai
+  mac = $INVOKEAI_ROOT
+  linux = ~/invokeai
+  win = %USERPROFILE%\invokeai
+  src = https://invoke-ai.github.io/InvokeAI/configuration/
+
+[draw-things] Draw Things
+cat = ai
+about = Native macOS/iOS app for on-device image generation.
+
+  @ Models
+  kind = models
+  safe = caution
+  note = Downloaded checkpoints, LoRAs and converted models; re-downloadable in the app (imported custom models are not).
+  mac = ~/Library/Containers/com.liuliu.draw-things/Data/Documents/Models
+  src = knowledge (commonly documented sandbox path; not installed locally)
+
+[diffusionbee] DiffusionBee
+cat = ai
+about = One-click Stable Diffusion app for macOS.
+
+  @ Models and generated images
+  kind = models
+  safe = caution
+  note = Downloaded models plus image history (images/ is user data).
+  mac = ~/.diffusionbee
+  src = https://github.com/divamgupta/diffusionbee-stable-diffusion-ui (README uninstall notes)
+
+[pinokio] Pinokio
+cat = ai
+about = "AI browser" that installs AI apps with their own Python/conda environments under one home folder.
+
+  @ Pinokio home (api/ apps, bin/ toolchains, cache/, drive/ shared models)
+  kind = data
+  safe = caution
+  note = bin/ (miniconda, node, git) and cache/ are re-creatable; api/ holds installed apps and their outputs; drive/ holds deduplicated models. Location is user-chosen at first run.
+  mac = ~/pinokio
+  linux = ~/pinokio
+  win = %USERPROFILE%\pinokio
+  src = https://docs.pinokio.computer/ (fs layout)
+
+[stability-matrix] Stability Matrix
+cat = ai
+about = Package manager and launcher for Stable Diffusion UIs with a shared model folder.
+
+  @ Data directory (Packages, Models, Images)
+  kind = models
+  safe = caution
+  note = Models/ is shared weights, Packages/ holds installed UIs with venvs; portable installs keep a Data folder next to the executable instead.
+  mac = ~/Library/Application Support/StabilityMatrix
+  linux = {config}/StabilityMatrix
+  win = %APPDATA%\StabilityMatrix
+  src = https://github.com/LykosAI/StabilityMatrix (knowledge)
+
+[wandb] Weights & Biases
+cat = ai
+about = Experiment tracking service whose client keeps local run folders and an artifact cache.
+
+  @ Artifact cache
+  kind = cache
+  safe = yes
+  note = Cached artifact files; re-downloaded when used.
+  clean = wandb artifact cache cleanup 1GB
+  mac = ~/.cache/wandb
+  mac = $WANDB_CACHE_DIR
+  linux = ~/.cache/wandb
+  win = %USERPROFILE%\.cache\wandb
+  src = https://docs.wandb.ai/guides/track/environment-variables/ ("defaults to ~/.cache/wandb")
+
+  @ Artifact staging area
+  kind = temp
+  safe = caution
+  note = Files staged for upload; safe once runs have synced.
+  mac = ~/Library/Application Support/wandb
+  mac = $WANDB_DATA_DIR
+  linux = {data}/wandb
+  win = %LOCALAPPDATA%\wandb\wandb
+  src = https://docs.wandb.ai/guides/track/environment-variables/ (platformdirs user_data_dir)
+
+  @ Per-project run directories (note)
+  kind = data
+  safe = caution
+  note = Each training project has a ./wandb folder with every run's logs and media; safe after sync (`wandb sync --clean`). Likewise MLflow writes ./mlruns and ./mlartifacts next to the script. Project-relative, find by directory name.
+  clean = wandb sync --clean
+  mac = $WANDB_DIR
+  src = https://docs.wandb.ai/guides/track/environment-variables/ ; https://mlflow.org/docs/latest/ml/tracking/
+
+[coqui-tts] Coqui TTS
+cat = ai
+about = Open-source text-to-speech toolkit (XTTS etc.) that downloads voice models.
+
+  @ Voice models
+  kind = models
+  safe = yes
+  note = Downloaded TTS/vocoder models (XTTS v2 is ~2 GB); re-downloaded on use.
+  mac = ~/Library/Application Support/tts
+  mac = $TTS_HOME/tts
+  mac = $XDG_DATA_HOME/tts
+  linux = {data}/tts
+  win = %LOCALAPPDATA%\tts
+  src = https://github.com/coqui-ai/TTS/blob/dev/TTS/utils/generic_utils.py (get_user_data_dir)
+
+[chroma] Chroma
+cat = ai
+about = Embedding database; its default embedding function downloads an ONNX MiniLM model.
+
+  @ Default embedding model
+  kind = models
+  safe = yes
+  note = all-MiniLM-L6-v2 ONNX files (~90 MB); re-downloaded. Chroma databases themselves live in a user-chosen path (commonly ./chroma or ./chroma_db in the project).
+  mac = ~/.cache/chroma
+  linux = ~/.cache/chroma
+  win = %USERPROFILE%\.cache\chroma
+  src = https://github.com/chroma-core/chroma/blob/main/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py
+
+[nvidia-caches] NVIDIA / CUDA caches
+cat = ai
+about = Shader, compute-kernel and installer caches created by NVIDIA GPU drivers and CUDA.
+
+  @ CUDA compute cache (JIT-compiled kernels)
+  kind = cache
+  safe = yes
+  note = Recompiled on next run of each CUDA program.
+  linux = ~/.nv/ComputeCache
+  linux = $CUDA_CACHE_PATH
+  win = %APPDATA%\NVIDIA\ComputeCache
+  src = https://developer.nvidia.com/blog/cuda-pro-tip-understand-fat-binaries-jit-caching/
+
+  @ OpenGL/DirectX shader caches
+  kind = cache
+  safe = yes
+  note = Driver shader caches; rebuilt as games/apps run (first launch stutters).
+  linux = ~/.cache/nvidia/GLCache
+  linux = ~/.nv/GLCache
+  win = %LOCALAPPDATA%\NVIDIA\DXCache
+  win = %LOCALAPPDATA%\NVIDIA\GLCache
+  win = %USERPROFILE%\AppData\LocalLow\NVIDIA\PerDriverVersion\DXCache
+  src = knowledge (NVIDIA driver README: __GL_SHADER_DISK_CACHE_PATH)
+
+  @ Driver installer leftovers
+  kind = downloads
+  safe = yes
+  note = Extracted driver packages and downloaded installers kept after installation.
+  win = C:\NVIDIA
+  win = C:\ProgramData\NVIDIA Corporation\Downloader
+  win = C:\Program Files\NVIDIA Corporation\Installer2
+  src = knowledge (Installer2 should be treated as caution: used for driver uninstall/repair)
+
+[coreml-cache] Apple CoreML compiled-model caches
+cat = ai
+about = Per-app caches of CoreML/Espresso models compiled for the local Neural Engine and GPU.
+
+  @ e5rt bundle caches
+  kind = cache
+  safe = yes
+  note = Compiled model bundles per app; recompiled on next model load (first inference is slow again).
+  mac = ~/Library/Caches/com.apple.e5rt.e5bundlecache
+  mac = ~/Library/Caches/*/com.apple.e5rt.e5bundlecache
+  mac = ~/Library/Containers/*/Data/Library/Caches/*/com.apple.e5rt.e5bundlecache
+  src = verified on macOS 15.6, 2026-12-22
+
+[apple-intelligence-models] Apple Intelligence / system ML assets
+cat = system
+about = On-device foundation models and Siri/dictation assets downloaded by macOS.
+
+  @ Generative model assets
+  kind = models
+  safe = no
+  note = System-managed (SIP-protected); freed only by turning Apple Intelligence off in System Settings. Show size only.
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_Visual
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_CodeLM
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_PlatformAssets
+  src = verified locally
+
+[claude-code] Claude Code
+cat = ai
+about = Anthropic's terminal coding agent; ~/.claude holds config plus every session transcript, file checkpoint and log it writes.
+
+  @ Session transcripts and auto memory
+  kind = data
+  safe = no
+  note = Conversation history per project (JSONL, subagent transcripts, spilled tool results) and memory/ notes; 21 GB seen locally. Deleting loses resume/rewind and auto memory. Auto-swept after cleanupPeriodDays (default 30).
+  mac = ~/.claude/projects
+  mac = $CLAUDE_CONFIG_DIR/projects
+  linux = ~/.claude/projects
+  win = %USERPROFILE%\.claude\projects
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ File checkpoints
+  kind = backups
+  safe = caution
+  note = Pre-edit snapshots used for checkpoint restore of past sessions; auto-swept.
+  mac = ~/.claude/file-history
+  linux = ~/.claude/file-history
+  win = %USERPROFILE%\.claude\file-history
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Debug logs, shell snapshots, session env, telemetry
+  kind = logs
+  safe = yes
+  note = Docs: deleting loses "nothing user-facing" (session-env loses hook-saved env vars of old sessions).
+  mac = ~/.claude/debug
+  mac = ~/.claude/shell-snapshots
+  mac = ~/.claude/session-env
+  mac = ~/.claude/telemetry
+  linux = ~/.claude/debug
+  linux = ~/.claude/shell-snapshots
+  win = %USERPROFILE%\.claude\debug
+  win = %USERPROFILE%\.claude\shell-snapshots
+  src = verified on macOS 15.6, 2026-12-22 (title named plans but no plans path is listed)
+
+  @ Paste cache, uploads, image cache
+  kind = cache
+  safe = caution
+  note = Contents of large pastes and Remote Control attachments referenced by old prompts; image-cache is legacy.
+  mac = ~/.claude/paste-cache
+  mac = ~/.claude/uploads
+  mac = ~/.claude/image-cache
+  linux = ~/.claude/paste-cache
+  win = %USERPROFILE%\.claude\paste-cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Legacy directories
+  kind = logs
+  safe = yes
+  note = No longer written by current versions.
+  mac = ~/.claude/todos
+  mac = ~/.claude/statsig
+  mac = ~/.claude/logs
+  linux = ~/.claude/todos
+  linux = ~/.claude/statsig
+  win = %USERPROFILE%\.claude\todos
+  src = https://code.claude.com/docs/en/claude-directory
+
+  @ Prompt history and ~/.claude.json backups
+  kind = data
+  safe = no
+  note = history.jsonl is up-arrow/Ctrl+R prompt recall; backups/ keeps the five newest copies of ~/.claude.json.
+  mac = ~/.claude/history.jsonl
+  mac = ~/.claude/backups
+  linux = ~/.claude/history.jsonl
+  win = %USERPROFILE%\.claude\history.jsonl
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Plugins and marketplaces
+  kind = versions
+  safe = caution
+  note = Cloned marketplaces, plugin cache and per-plugin data; docs say do not delete the folder. plugins/.trash is recoverable-trash and safe.
+  mac = ~/.claude/plugins
+  linux = ~/.claude/plugins
+  win = %USERPROFILE%\.claude\plugins
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed CLI versions (native installer)
+  kind = versions
+  safe = caution
+  note = One ~200-400 MB binary per version; the updater keeps the last few (4 seen), older ones are safe to remove while not running.
+  mac = ~/.local/share/claude/versions
+  linux = {data}/claude/versions
+  win = %USERPROFILE%\.local\share\claude\versions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Update staging and locks
+  kind = temp
+  safe = yes
+  note = Download staging for self-updates and version locks.
+  mac = ~/.cache/claude
+  mac = ~/.local/state/claude
+  linux = {cache}/claude
+  linux = {state}/claude
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ MCP server logs
+  kind = logs
+  safe = yes
+  note = Per-project MCP stdout/stderr logs written by the CLI.
+  mac = ~/Library/Caches/claude-cli-nodejs
+  linux = {cache}/claude-cli-nodejs
+  win = %LOCALAPPDATA%\claude-cli-nodejs\Cache
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Temp and scratchpad
+  kind = temp
+  safe = caution
+  note = Per-session scratchpads, pasted images and background-task output; lives as long as the transcript, cleared by the OS on restart.
+  mac = /private/tmp/claude-*
+  mac = $CLAUDE_CODE_TMPDIR
+  linux = /tmp/claude-*
+  win = %TEMP%\claude
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Agent worktrees and background jobs
+  kind = state
+  safe = caution
+  note = Git worktrees of subagent/background sessions (may hold uncommitted work) and background session state; orphaned worktrees are auto-swept.
+  mac = ~/.claude/worktrees
+  mac = ~/.claude/jobs
+  linux = ~/.claude/worktrees
+  win = %USERPROFILE%\.claude\worktrees
+  src = verified on macOS 15.6, 2026-12-22
+
+[claude-desktop] Claude Desktop
+cat = ai
+about = Anthropic's desktop chat app, which also embeds Claude Code and a Linux VM for Cowork/Code sandbox sessions.
+
+  @ Sandbox VM bundle (Cowork / Code)
+  kind = images
+  safe = caution
+  note = rootfs.img (+ .zst download) is re-downloaded on next use, but sessiondata.img holds files from sandbox sessions; 11 GB seen locally. Quit the app first.
+  mac = ~/Library/Application Support/Claude/vm_bundles
+  win = %APPDATA%\Claude\vm_bundles
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Embedded Claude Code builds
+  kind = versions
+  safe = yes
+  note = Downloaded Claude Code binaries for host and VM use (~330 MB each, several copies); re-downloaded automatically.
+  mac = ~/Library/Application Support/Claude/claude-code
+  mac = ~/Library/Application Support/Claude/claude-code-vm
+  mac = ~/Library/Application Support/Claude/claude-code-fixed
+  mac = ~/Library/Application Support/Claude/claude-code-spare
+  win = %APPDATA%\Claude\claude-code
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Local agent sessions (Cowork / Code tab)
+  kind = data
+  safe = no
+  note = Session records, transcripts and working files of local agent-mode and Code sessions.
+  mac = ~/Library/Application Support/Claude/local-agent-mode-sessions
+  mac = ~/Library/Application Support/Claude/claude-code-sessions
+  win = %APPDATA%\Claude\local-agent-mode-sessions
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Chromium caches
+  kind = cache
+  safe = yes
+  note = HTTP, code and GPU caches; rebuilt.
+  mac = ~/Library/Application Support/Claude/Cache
+  mac = ~/Library/Application Support/Claude/Cache.noindex
+  mac = ~/Library/Application Support/Claude/Code Cache
+  mac = ~/Library/Application Support/Claude/GPUCache
+  mac = ~/Library/Application Support/Claude/DawnGraphiteCache
+  mac = ~/Library/Application Support/Claude/DawnWebGPUCache
+  mac = ~/Library/Application Support/Claude/GraphiteDawnCache
+  mac = ~/Library/Caches/com.anthropic.claudefordesktop
+  mac = ~/Library/Caches/com.anthropic.claudefordesktop.ShipIt
+  win = %APPDATA%\Claude\Cache
+  win = %APPDATA%\Claude\Code Cache
+  win = %APPDATA%\Claude\GPUCache
+  linux = {config}/Claude/Cache
+  src = verified on macOS 15.6, 2026-12-22 (added GraphiteDawnCache)
+
+  @ Installed extensions (MCP bundles)
+  kind = versions
+  safe = caution
+  note = Unpacked desktop extensions; reinstall needed if removed.
+  mac = ~/Library/Application Support/Claude/Claude Extensions
+  win = %APPDATA%\Claude\Claude Extensions
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = main.log, MCP server logs, Cowork VM logs.
+  mac = ~/Library/Logs/Claude
+  win = %APPDATA%\Claude\logs
+  linux = {config}/Claude/logs
+  src = verified on macOS 15.6, 2026-12-22
+
+[codex] OpenAI Codex CLI / Codex app
+cat = ai
+about = OpenAI's coding agent (CLI, IDE extension and desktop app) sharing one home directory.
+
+  @ Session rollouts
+  kind = data
+  safe = no
+  note = Conversation transcripts by date (sessions/YYYY/MM/DD/rollout-*.jsonl); 9.7 GB seen locally. Needed for `codex resume`.
+  mac = ~/.codex/sessions
+  mac = $CODEX_HOME/sessions
+  linux = ~/.codex/sessions
+  win = %USERPROFILE%\.codex\sessions
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Archived sessions
+  kind = data
+  safe = no
+  note = Transcripts of threads the user archived; 6.9 GB seen locally. User history, but the most likely candidate if the user wants space back.
+  mac = ~/.codex/archived_sessions
+  linux = ~/.codex/archived_sessions
+  win = %USERPROFILE%\.codex\archived_sessions
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Thread history database
+  kind = data
+  safe = no
+  note = Codex's SQLite thread history (8.3 GB seen); deleting it may lose conversation history. Quit Codex first.
+  mac = ~/.codex/thread_history_*.sqlite*
+  src = verified on macOS 15.6, 2026-12-22 (added)
+
+  @ Agent worktrees
+  kind = state
+  safe = caution
+  note = Git worktrees created for parallel/background tasks; may hold uncommitted work (3.5 GB seen).
+  mac = ~/.codex/worktrees
+  linux = ~/.codex/worktrees
+  win = %USERPROFILE%\.codex\worktrees
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Log database and text logs of the CLI and desktop app.
+  mac = ~/.codex/log
+  mac = ~/.codex/logs_*.sqlite*
+  mac = ~/Library/Logs/com.openai.codex
+  linux = ~/.codex/log
+  win = %USERPROFILE%\.codex\log
+  src = verified on macOS 15.6, 2026-12-22 (added app logs and the sqlite -wal/-shm files)
+
+  @ Temp, plugin staging and caches
+  kind = cache
+  safe = yes
+  note = Marketplace/plugin sync staging, arg0 shims, catalog caches; rebuilt.
+  mac = ~/.codex/.tmp
+  mac = ~/.codex/tmp
+  mac = ~/.codex/cache
+  mac = ~/Library/Caches/Codex
+  mac = ~/Library/Caches/com.openai.codex
+  linux = ~/.codex/.tmp
+  linux = ~/.codex/cache
+  win = %USERPROFILE%\.codex\cache
+  src = verified on macOS 15.6, 2026-12-22 (added desktop app caches, about 1 GB)
+
+  @ History, memories, generated images, attachments
+  kind = data
+  safe = no
+  note = Prompt history, memory store, images generated in sessions and attached files.
+  mac = ~/.codex/history.jsonl
+  mac = ~/.codex/memories
+  mac = ~/.codex/generated_images
+  mac = ~/.codex/attachments
+  linux = ~/.codex/history.jsonl
+  win = %USERPROFILE%\.codex\history.jsonl
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Agent artifacts and visualizations
+  kind = data
+  safe = no
+  note = Files agents produced during tasks (proofs, builds, backups, charts); not recreated.
+  mac = ~/.codex/artifacts
+  mac = ~/.codex/visualizations
+  src = verified on macOS 15.6, 2026-12-22 (added: 1.5 GB artifacts, 146 MB visualizations)
+
+  @ App server releases and plugins
+  kind = versions
+  safe = caution
+  note = Downloaded app-server builds (the one `current` points to is in use) and installed plugins; downloaded again.
+  mac = ~/.codex/packages/app-server-daemon/releases
+  mac = ~/.codex/plugins
+  src = verified on macOS 15.6, 2026-12-22 (added: 858 MB releases, 375 MB plugins)
+
+  @ Bundled runtimes
+  kind = versions
+  safe = yes
+  note = Downloaded Codex runtime (node/python toolchain) used by the app; re-downloaded.
+  mac = ~/.cache/codex-runtimes
+  linux = {cache}/codex-runtimes
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Codex desktop app data (Chromium profile)
+  kind = state
+  safe = caution
+  note = Electron profile of the desktop app (installed as ChatGPT.app) with sign-in, in-app browser data and component downloads; Cache/Code Cache/GPUCache subfolders are safe.
+  mac = ~/Library/Application Support/Codex
+  mac = ~/Library/Application Support/com.openai.codex
+  win = %APPDATA%\Codex
+  src = verified on macOS 15.6, 2026-12-22 (kind was cache, but it holds sign-in and app state; logs moved to Logs)
+
+[chatgpt-desktop] ChatGPT desktop
+cat = ai
+about = OpenAI's native ChatGPT app.
+
+  @ App data (conversation cache, drafts)
+  kind = data
+  safe = caution
+  note = Local copies of conversations (conversations-v3-*), drafts and GPT list; conversations live server-side and re-sync after sign-in.
+  mac = ~/Library/Application Support/com.openai.chat
+  win = %LOCALAPPDATA%\Packages\OpenAI.ChatGPT-Desktop_*\LocalCache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ HTTP cache
+  kind = cache
+  safe = yes
+  note = URL cache and images.
+  mac = ~/Library/Caches/com.openai.chat
+  src = knowledge (standard NSURLCache location; not present locally)
+
+[cursor] Cursor
+cat = ide
+about = AI-first fork of VS Code.
+
+  @ Global state database (chat/composer history)
+  kind = data
+  safe = no
+  note = state.vscdb holds all AI chat and composer history and can grow to many GB; deleting loses history and sign-in state.
+  mac = ~/Library/Application Support/Cursor/User/globalStorage
+  linux = {config}/Cursor/User/globalStorage
+  win = %APPDATA%\Cursor\User\globalStorage
+  src = https://forum.cursor.com/ (state.vscdb location widely documented; app not installed locally)
+
+  @ Workspace storage
+  kind = state
+  safe = caution
+  note = Per-workspace state and extension data, one hashed folder per folder ever opened (workspace.json names it); orphans for deleted projects are safe.
+  mac = ~/Library/Application Support/Cursor/User/workspaceStorage
+  linux = {config}/Cursor/User/workspaceStorage
+  win = %APPDATA%\Cursor\User\workspaceStorage
+  each = true
+  src = same layout as VS Code: https://code.visualstudio.com/docs/editor/workspaces
+
+  @ Local file history
+  kind = backups
+  safe = caution
+  note = Timeline/local history copies of edited files.
+  mac = ~/Library/Application Support/Cursor/User/History
+  linux = {config}/Cursor/User/History
+  win = %APPDATA%\Cursor\User\History
+  src = VS Code layout
+
+  @ Chromium and extension caches
+  kind = cache
+  safe = yes
+  note = Rebuilt on start.
+  mac = ~/Library/Application Support/Cursor/Cache
+  mac = ~/Library/Application Support/Cursor/CachedData
+  mac = ~/Library/Application Support/Cursor/CachedExtensionVSIXs
+  mac = ~/Library/Application Support/Cursor/Code Cache
+  mac = ~/Library/Application Support/Cursor/GPUCache
+  mac = ~/Library/Caches/com.todesktop.230313mzl4w4u92
+  mac = ~/Library/Caches/com.todesktop.230313mzl4w4u92.ShipIt
+  linux = {config}/Cursor/Cache
+  linux = {config}/Cursor/CachedData
+  win = %APPDATA%\Cursor\Cache
+  win = %APPDATA%\Cursor\CachedData
+  win = %LOCALAPPDATA%\cursor-updater
+  src = VS Code layout; bundle id com.todesktop.230313mzl4w4u92 from knowledge
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Per-launch log folders.
+  mac = ~/Library/Application Support/Cursor/logs
+  linux = {config}/Cursor/logs
+  win = %APPDATA%\Cursor\logs
+  src = VS Code layout
+
+  @ Extensions and agent data
+  kind = versions
+  safe = caution
+  note = extensions/ are installed extensions; projects/ holds per-project agent transcripts and terminal captures (user data).
+  mac = ~/.cursor/extensions
+  mac = ~/.cursor/projects
+  linux = ~/.cursor/extensions
+  linux = ~/.cursor/projects
+  win = %USERPROFILE%\.cursor\extensions
+  win = %USERPROFILE%\.cursor\projects
+  src = knowledge (~/.cursor exists locally with hooks.json only)
+
+[windsurf] Windsurf
+cat = ide
+about = Codeium's AI IDE (VS Code fork) with the Cascade agent.
+
+  @ Cascade conversations, memories and code index
+  kind = data
+  safe = no
+  note = cascade/ and memories/ are conversation data; implicit/, database/ and code_tracker/ are regenerable index data (caution).
+  mac = ~/.codeium/windsurf
+  linux = ~/.codeium/windsurf
+  win = %USERPROFILE%\.codeium\windsurf
+  src = verified locally that ~/.codeium/windsurf exists (skills only); subfolder names from knowledge
+
+  @ App data (workspaceStorage, caches, logs)
+  kind = cache
+  safe = caution
+  note = Same layout as VS Code: Cache, CachedData, logs are safe; User/ is settings and state.
+  mac = ~/Library/Application Support/Windsurf
+  linux = {config}/Windsurf
+  win = %APPDATA%\Windsurf
+  src = VS Code layout
+
+  @ Extensions
+  kind = versions
+  safe = caution
+  note = Installed extensions.
+  mac = ~/.windsurf/extensions
+  linux = ~/.windsurf/extensions
+  win = %USERPROFILE%\.windsurf\extensions
+  src = knowledge
+
+[zed] Zed
+cat = ide
+about = Fast native code editor that downloads language servers, a Node runtime, extensions and AI agent binaries on demand.
+
+  @ Extensions
+  kind = versions
+  safe = caution
+  note = Installed extensions with their build work dirs and downloaded grammars/servers (2.9 GB seen); reinstalled from the registry but selection is lost.
+  mac = ~/Library/Application Support/Zed/extensions
+  linux = {data}/zed/extensions
+  win = %LOCALAPPDATA%\Zed\extensions
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Language servers
+  kind = versions
+  safe = yes
+  note = Auto-downloaded LSP binaries (rust-analyzer, gopls, eslint ...); re-downloaded when a matching file is opened. Old versions accumulate.
+  mac = ~/Library/Application Support/Zed/languages
+  linux = {data}/zed/languages
+  win = %LOCALAPPDATA%\Zed\languages
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Bundled Node runtime and npm cache
+  kind = cache
+  safe = yes
+  note = Zed's private Node.js and npm cache used to run language servers.
+  mac = ~/Library/Application Support/Zed/node
+  linux = {data}/zed/node
+  win = %LOCALAPPDATA%\Zed\node
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Copilot, external agents, prettier, debug adapters
+  kind = versions
+  safe = yes
+  note = Downloaded Copilot language server, ACP agent binaries (Claude Code/Codex/Gemini adapters), prettier and DAP adapters; re-downloaded.
+  mac = ~/Library/Application Support/Zed/copilot
+  mac = ~/Library/Application Support/Zed/external_agents
+  mac = ~/Library/Application Support/Zed/prettier
+  mac = ~/Library/Application Support/Zed/debug_adapters
+  linux = {data}/zed/copilot
+  linux = {data}/zed/external_agents
+  win = %LOCALAPPDATA%\Zed\copilot
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Workspace DB and agent threads
+  kind = data
+  safe = no
+  note = db/ holds workspace state and unsaved buffers; threads/ holds AI agent conversation history.
+  mac = ~/Library/Application Support/Zed/db
+  mac = ~/Library/Application Support/Zed/threads
+  linux = {data}/zed/db
+  linux = {data}/zed/threads
+  win = %LOCALAPPDATA%\Zed\db
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs and hang traces
+  kind = logs
+  safe = yes
+  note = Zed.log, telemetry.log, hang traces.
+  mac = ~/Library/Logs/Zed
+  mac = ~/Library/Application Support/Zed/hang_traces
+  linux = {data}/zed/logs
+  win = %LOCALAPPDATA%\Zed\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Misc caches.
+  mac = ~/Library/Caches/Zed
+  linux = {cache}/zed
+  src = verified on macOS 15.6, 2026-12-22
+
+[gemini-cli] Gemini CLI
+cat = ai
+about = Google's terminal coding agent.
+
+  @ Per-project session data (chats, checkpoints, shell history)
+  kind = data
+  safe = no
+  note = One folder per project (named or hashed) with chat logs and checkpoints; bin/ is a downloaded ripgrep.
+  mac = ~/.gemini/tmp
+  linux = ~/.gemini/tmp
+  win = %USERPROFILE%\.gemini\tmp
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (folders are named by project or hash)
+
+  @ Checkpoint shadow repositories
+  kind = backups
+  safe = caution
+  note = Shadow git repos used to restore files to a checkpoint.
+  mac = ~/.gemini/history
+  linux = ~/.gemini/history
+  win = %USERPROFILE%\.gemini\history
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Extensions and worktrees
+  kind = versions
+  safe = caution
+  note = Installed extensions; worktrees may contain uncommitted work.
+  mac = ~/.gemini/extensions
+  mac = ~/.gemini/worktrees
+  linux = ~/.gemini/extensions
+  win = %USERPROFILE%\.gemini\extensions
+  src = verified on macOS 15.6, 2026-12-22
+
+[antigravity] Google Antigravity
+cat = ide
+about = Google's agent-first IDE and CLI, which store agent state under ~/.gemini.
+
+  @ Agent data (conversations, brain, artifacts)
+  kind = data
+  safe = no
+  note = Conversations, agent "brain" knowledge/artifacts and summaries; subfolders bin/, lib/, cache/ and crashes/ are re-creatable.
+  mac = ~/.gemini/antigravity
+  linux = ~/.gemini/antigravity
+  win = %USERPROFILE%\.gemini\antigravity
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ CLI agent data (conversations, brain, history)
+  kind = data
+  safe = no
+  note = Antigravity CLI conversations, brain knowledge and prompt history; not recreated.
+  mac = ~/.gemini/antigravity-cli
+  src = verified on macOS 15.6, 2026-12-22 (was titled "CLI install" and marked as versions)
+
+  @ Update staging, caches and logs
+  kind = cache
+  safe = yes
+  note = Update staging, app caches and logs; rebuilt.
+  mac = ~/.cache/antigravity
+  mac = ~/Library/Logs/Antigravity
+  mac = ~/Library/Caches/antigravity
+  mac = ~/Library/Application Support/antigravity/Cache
+  mac = ~/Library/Application Support/antigravity/Code Cache
+  mac = ~/Library/Application Support/antigravity/GPUCache
+  mac = ~/Library/Application Support/antigravity/GraphiteDawnCache
+  src = verified on macOS 15.6, 2026-12-22 (added app caches)
+
+  @ Desktop app profile
+  kind = state
+  safe = caution
+  note = Electron profile with sign-in and window state; deleting signs the app out.
+  mac = ~/Library/Application Support/antigravity
+  src = verified on macOS 15.6, 2026-12-22 (added)
+
+[opencode] opencode
+cat = ai
+about = Open-source terminal coding agent (SST/anomalyco).
+
+  @ Session database and storage
+  kind = data
+  safe = no
+  note = opencode.db (8.5 GB seen locally) and storage/ hold all sessions, messages and parts.
+  mac = ~/.local/share/opencode/opencode.db
+  mac = ~/.local/share/opencode/storage
+  linux = {data}/opencode/opencode.db
+  linux = {data}/opencode/storage
+  win = %USERPROFILE%\.local\share\opencode\storage
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Snapshots and worktrees
+  kind = backups
+  safe = caution
+  note = Shadow git snapshots of project files for undo/revert (1.2 GB seen) and agent worktrees.
+  mac = ~/.local/share/opencode/snapshot
+  mac = ~/.local/share/opencode/worktree
+  linux = {data}/opencode/snapshot
+  linux = {data}/opencode/worktree
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Downloaded tools (LSP servers, ripgrep) and logs
+  kind = cache
+  safe = yes
+  note = bin/ is auto-downloaded helper binaries and language servers (438 MB seen); log/ and tool-output/ are logs.
+  mac = ~/.local/share/opencode/bin
+  mac = ~/.local/share/opencode/log
+  mac = ~/.local/share/opencode/tool-output
+  linux = {data}/opencode/bin
+  linux = {data}/opencode/log
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache (plugin npm packages, model list)
+  kind = cache
+  safe = yes
+  note = Installed provider/plugin npm packages and models.json; reinstalled on start (919 MB seen).
+  mac = ~/.cache/opencode
+  linux = {cache}/opencode
+  win = %USERPROFILE%\.cache\opencode
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Desktop app data
+  kind = state
+  safe = caution
+  note = Electron profile of the desktop app with drafts, settings and a bundled CLI copy; deleting loses drafts and settings.
+  mac = ~/Library/Application Support/ai.opencode.desktop
+  src = verified on macOS 15.6, 2026-12-22 (added: 272 MB)
+
+  @ Desktop app update downloads and caches
+  kind = cache
+  safe = yes
+  note = Downloaded app updates and HTTP cache; fetched again when needed.
+  mac = ~/Library/Caches/@opencode-aidesktop-updater
+  mac = ~/Library/Caches/@opencode-aidesktop-updater-major
+  mac = ~/Library/Caches/@opencodedesktop-updater
+  mac = ~/Library/Caches/ai.opencode.desktop
+  mac = ~/Library/Caches/ai.opencode.desktop.ShipIt
+  src = verified on macOS 15.6, 2026-12-22 (added: 1.2 GB)
+
+[aider] Aider
+cat = ai
+about = Terminal pair-programming agent that works through git.
+
+  @ Global caches
+  kind = cache
+  safe = yes
+  note = Model price list and version check; tiny.
+  mac = ~/.aider/caches
+  linux = ~/.aider/caches
+  win = %USERPROFILE%\.aider\caches
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-repo history and repo-map cache (note)
+  kind = data
+  safe = caution
+  note = Each repo gets .aider.chat.history.md and .aider.input.history (user history) and .aider.tags.cache.v*/ (repo-map cache, safe). Project-relative.
+  mac = ~/.aider.chat.history.md
+  src = https://aider.chat/docs/config/options.html (path shown is only the home-dir instance)
+
+[continue] Continue
+cat = ai
+about = Open-source AI code assistant extension for VS Code and JetBrains.
+
+  @ Codebase index
+  kind = index
+  safe = yes
+  note = LanceDB embeddings and SQLite code index; rebuilt by re-indexing.
+  mac = ~/.continue/index
+  mac = $CONTINUE_GLOBAL_DIR/index
+  linux = ~/.continue/index
+  win = %USERPROFILE%\.continue\index
+  src = https://docs.continue.dev/ (troubleshooting: delete ~/.continue/index to force re-index)
+
+  @ Sessions and dev data
+  kind = data
+  safe = no
+  note = sessions/ is chat history; dev_data/ is local usage telemetry (safe).
+  mac = ~/.continue/sessions
+  mac = ~/.continue/dev_data
+  linux = ~/.continue/sessions
+  win = %USERPROFILE%\.continue\sessions
+  src = https://docs.continue.dev/customize/telemetry
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Core/prompt logs.
+  mac = ~/.continue/logs
+  linux = ~/.continue/logs
+  win = %USERPROFILE%\.continue\logs
+  src = https://docs.continue.dev/troubleshooting
+
+[cline] Cline / Roo Code
+cat = ai
+about = Autonomous coding agent extensions for VS Code.
+
+  @ Task history and checkpoints
+  kind = data
+  safe = no
+  note = tasks/ holds every conversation; checkpoints/ holds shadow git repos of whole workspaces and is often many GB (caution rather than no).
+  mac = ~/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev
+  mac = ~/Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline
+  mac = ~/Library/Application Support/Cursor/User/globalStorage/saoudrizwan.claude-dev
+  linux = {config}/Code/User/globalStorage/saoudrizwan.claude-dev
+  linux = {config}/Code/User/globalStorage/rooveterinaryinc.roo-cline
+  win = %APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev
+  win = %APPDATA%\Code\User\globalStorage\rooveterinaryinc.roo-cline
+  src = https://docs.cline.bot/features/checkpoints
+
+  @ Cline CLI / standalone data
+  kind = data
+  safe = no
+  note = Data dir of the Cline CLI and newer shared storage.
+  mac = ~/.cline
+  linux = ~/.cline
+  win = %USERPROFILE%\.cline
+  src = knowledge (unverified)
+
+[github-copilot] GitHub Copilot (IDE plugins and CLI)
+cat = ai
+about = GitHub's AI assistant: editor plugins plus the standalone Copilot CLI agent.
+
+  @ Copilot CLI sessions
+  kind = data
+  safe = no
+  note = session-state/ and session-store.db hold CLI conversation history.
+  mac = ~/.copilot/session-state
+  mac = ~/.copilot/session-store.db*
+  mac = $COPILOT_HOME/session-state
+  linux = ~/.copilot/session-state
+  win = %USERPROFILE%\.copilot\session-state
+  src = verified on macOS 15.6, 2026-12-22 (added session-store.db)
+
+  @ Copilot CLI packages and logs
+  kind = versions
+  safe = yes
+  note = pkg/ holds downloaded CLI builds per platform, Library/Caches/ plugin marketplaces and logs/ process logs; downloaded again.
+  mac = ~/.copilot/pkg
+  mac = ~/.copilot/logs
+  mac = ~/.copilot/Library/Caches
+  linux = ~/.copilot/pkg
+  linux = ~/.copilot/logs
+  win = %USERPROFILE%\.copilot\pkg
+  src = verified on macOS 15.6, 2026-12-22 (added marketplace cache)
+
+  @ JetBrains/Vim/Xcode plugin state
+  kind = data
+  safe = no
+  note = Per-IDE chat and agent session history plus sign-in (apps.json, auth.db); deleting loses the history and signs Copilot out.
+  mac = ~/.config/github-copilot
+  linux = {config}/github-copilot
+  win = %LOCALAPPDATA%\github-copilot
+  src = verified on macOS 15.6, 2026-12-22 (mostly chat session databases, so user data)
+
+[amp] Amp
+cat = ai
+about = Sourcegraph's coding agent CLI.
+
+  @ Threads and history
+  kind = data
+  safe = no
+  note = Local thread store and prompt history (threads also sync to the server).
+  mac = ~/.local/share/amp
+  linux = {data}/amp
+  win = %USERPROFILE%\.local\share\amp
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Cache and logs
+  kind = logs
+  safe = yes
+  note = CLI logs, pid files and cached global skills/plugins.
+  mac = ~/.cache/amp
+  linux = {cache}/amp
+  win = %USERPROFILE%\.cache\amp
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ File change records
+  kind = backups
+  safe = caution
+  note = Per-thread records of files Amp edited, used to revert them (1.3 GB seen); deleting loses that undo.
+  mac = ~/.amp/file-changes
+  src = verified on macOS 15.6, 2026-12-22 (added)
+
+  @ CLI install
+  kind = versions
+  safe = caution
+  note = The Amp CLI with its bundled bun and ripgrep; deleting it means reinstalling.
+  mac = ~/.amp/bin
+  mac = ~/.amp/package
+  mac = ~/.amp/.package.backup
+  src = verified on macOS 15.6, 2026-12-22 (added)
+
+[goose] Goose
+cat = ai
+about = Block's open-source local AI agent.
+
+  @ Sessions
+  kind = data
+  safe = no
+  note = Session records/database.
+  mac = ~/.local/share/goose/sessions
+  linux = {data}/goose/sessions
+  win = %APPDATA%\Block\goose\data\sessions
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = CLI, server and LLM request logs.
+  mac = ~/.local/state/goose/logs
+  linux = {state}/goose/logs
+  win = %APPDATA%\Block\goose\data\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+[warp] Warp
+cat = app
+about = GPU-accelerated terminal with built-in AI agents.
+
+  @ App database and codebase index
+  kind = data
+  safe = no
+  note = warp.sqlite holds command blocks, AI conversations and session restore; codebase_index_snapshots is a regenerable code index (safe).
+  mac = ~/Library/Group Containers/2BBY89MBSN.dev.warp/Library/Application Support/dev.warp.Warp-Stable
+  mac = ~/Library/Application Support/dev.warp.Warp-Stable
+  linux = {state}/warp-terminal
+  win = %LOCALAPPDATA%\warp\Warp\data
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = warp.log and rotated copies.
+  mac = ~/Library/Logs/warp.log
+  linux = {state}/warp-terminal/warp.log
+  win = %LOCALAPPDATA%\warp\Warp\data\logs
+  src = https://docs.warp.dev/support-and-billing/sending-us-feedback
+
+[raycast] Raycast
+cat = app
+about = macOS launcher with clipboard history, extensions and AI chat.
+
+  @ App data (encrypted databases, clipboard history, AI chats, extensions)
+  kind = data
+  safe = no
+  note = Encrypted SQLite databases with clipboard history (images can be large), notes and AI chats, plus installed extensions.
+  mac = ~/Library/Application Support/com.raycast.macos
+  src = knowledge (not installed locally)
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Icon/image and extension asset caches.
+  mac = ~/Library/Caches/com.raycast.macos
+  src = knowledge
+
+[pi-agent] Pi coding agent
+cat = ai
+about = Minimal open-source terminal coding agent (pi).
+
+  @ Sessions
+  kind = data
+  safe = no
+  note = Session transcripts, one folder per project.
+  mac = ~/.pi/agent/sessions
+  linux = ~/.pi/agent
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (narrowed from ~/.pi/agent, which also holds installs, packages and settings)
+
+  @ Installed pi releases
+  kind = versions
+  safe = caution
+  note = One folder per installed pi version; old ones are leftovers, the current one is in use.
+  mac = ~/.pi/agent/install/releases
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (added: 313 MB)
+
+  @ Extension packages and helper binaries
+  kind = versions
+  safe = caution
+  note = npm and git packages of installed extensions plus fd; downloaded again by reinstalling.
+  mac = ~/.pi/agent/npm
+  mac = ~/.pi/agent/git
+  mac = ~/.pi/agent/bin
+  src = verified on macOS 15.6, 2026-12-22 (added: 224 MB npm)
+
+[postgresql] PostgreSQL
+cat = db
+about = Open-source relational database; a local server keeps its whole cluster in one data directory.
+
+  @ Homebrew data directory
+  kind = data
+  safe = no
+  note = Database cluster; old major versions left behind after `brew upgrade` + pg_upgrade (e.g. postgresql@14 next to @17) are the common waste, but still user data.
+  mac = /opt/homebrew/var/postgresql@*
+  mac = /opt/homebrew/var/postgres
+  mac = /usr/local/var/postgresql@*
+  mac = /usr/local/var/postgres
+  mac = $PGDATA
+  linux = /home/linuxbrew/.linuxbrew/var/postgresql@*
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ System package data directory
+  kind = data
+  safe = no
+  note = Clusters installed from distro packages or the EDB installer.
+  linux = /var/lib/postgresql
+  linux = /var/lib/pgsql
+  win = C:\Program Files\PostgreSQL\*\data
+  each = true
+  src = https://www.postgresql.org/docs/current/storage-file-layout.html ; distro packaging defaults
+
+  @ Postgres.app data
+  kind = data
+  safe = no
+  note = One var-N cluster per major version.
+  mac = ~/Library/Application Support/Postgres
+  each = true
+  src = https://postgresapp.com/documentation/install.html
+
+  @ Server logs
+  kind = logs
+  safe = yes
+  note = Homebrew service log; grows without rotation.
+  mac = /opt/homebrew/var/log/postgresql@*.log
+  mac = /usr/local/var/log/postgresql@*.log
+  linux = /var/log/postgresql
+  src = verified on macOS 15.6, 2026-12-22
+
+[mysql] MySQL / MariaDB
+cat = db
+about = Open-source relational databases sharing the same on-disk layout.
+
+  @ Data directory
+  kind = data
+  safe = no
+  note = All databases plus binary logs (binlog.*), which can dominate; purge binlogs with SQL, not rm.
+  clean = mysql -e "PURGE BINARY LOGS BEFORE NOW()"
+  mac = /opt/homebrew/var/mysql
+  mac = /usr/local/var/mysql
+  linux = /var/lib/mysql
+  win = C:\ProgramData\MySQL\MySQL Server *\Data
+  src = verified on macOS 15.6, 2026-12-22
+
+[mongodb] MongoDB
+cat = db
+about = Document database.
+
+  @ Data directory
+  kind = data
+  safe = no
+  note = WiredTiger data files and journal.
+  mac = /opt/homebrew/var/mongodb
+  mac = /usr/local/var/mongodb
+  linux = /var/lib/mongodb
+  linux = /var/lib/mongo
+  win = C:\Program Files\MongoDB\Server\*\data
+  src = https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-os-x/
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = mongod log; not rotated by default.
+  mac = /opt/homebrew/var/log/mongodb
+  mac = /usr/local/var/log/mongodb
+  linux = /var/log/mongodb
+  win = C:\Program Files\MongoDB\Server\*\log
+  src = https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-os-x/
+
+  @ Compass / mongosh logs
+  kind = logs
+  safe = yes
+  note = Shell and GUI logs and snippets.
+  mac = ~/.mongodb/mongosh
+  linux = ~/.mongodb/mongosh
+  win = %LOCALAPPDATA%\mongodb\mongosh
+  src = https://www.mongodb.com/docs/mongodb-shell/logs/
+
+[redis] Redis / Valkey
+cat = db
+about = In-memory key-value store that persists snapshots and append-only files to disk.
+
+  @ Persistence directory
+  kind = data
+  safe = no
+  note = dump.rdb and appendonlydir; for a dev cache this is usually disposable, but it is the only copy.
+  mac = /opt/homebrew/var/db/redis
+  mac = /usr/local/var/db/redis
+  mac = /opt/homebrew/var/db/valkey
+  linux = /var/lib/redis
+  linux = /var/lib/valkey
+  src = verified on macOS 15.6, 2026-12-22
+
+[homebrew-var-log] Homebrew service logs
+cat = db
+about = Log files written by services started with `brew services` (nginx, php-fpm, redis, postgres, mailpit ...).
+
+  @ Service logs
+  kind = logs
+  safe = yes
+  note = Plain log files that are never rotated; truncate or delete while the service is stopped.
+  mac = /opt/homebrew/var/log
+  mac = /usr/local/var/log
+  linux = /home/linuxbrew/.linuxbrew/var/log
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[dbngin] DBngin
+cat = db
+about = macOS app for running local PostgreSQL, MySQL and Redis servers of several versions.
+
+  @ Database data directories
+  kind = data
+  safe = no
+  note = The databases of every server created in DBngin: one folder per engine, then one per server.
+  mac = ~/Library/Application Support/com.tinyapp.DBngin/Engines
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Downloaded engine binaries
+  kind = versions
+  safe = caution
+  note = Database server builds, one folder per engine and version; DBngin downloads a version again, and servers that use it do not start until then.
+  mac = /Users/Shared/DBngin
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = DBngin's own app log; each server's error log is inside its data directory.
+  mac = ~/Library/Logs/DBngin
+  src = verified on macOS 15.6, 2026-12-22 (server logs are in the data folders, not here)
+
+[tableplus] TablePlus
+cat = db
+about = Native database GUI client.
+
+  @ HTTP cache
+  kind = cache
+  safe = yes
+  note = URL and web view cache; rebuilt.
+  mac = ~/Library/Caches/com.tinyapp.TablePlus
+  src = verified on macOS 15.6, 2026-12-22 (Cache/ holds query history and metrics boards, Temp/ saved editor SQL; both moved to the data row)
+
+  @ Connections, query history, editor contents, plugins
+  kind = data
+  safe = no
+  note = Saved connections, query history, favourites, metrics boards, last editor SQL (in Temp/) and installed plugins.
+  mac = ~/Library/Application Support/com.tinyapp.TablePlus/Data
+  mac = ~/Library/Application Support/com.tinyapp.TablePlus/Cache
+  mac = ~/Library/Application Support/com.tinyapp.TablePlus/Temp
+  mac = ~/Library/Application Support/com.tinyapp.TablePlus/Plugins
+  win = %APPDATA%\TablePlus
+  src = verified on macOS 15.6, 2026-12-22 (added Cache/, Temp/ and Plugins/)
+
+[elasticsearch] Elasticsearch / OpenSearch
+cat = db
+about = Search and analytics engines storing Lucene indices on disk.
+
+  @ Data
+  kind = data
+  safe = no
+  note = Index data (path.data).
+  mac = /opt/homebrew/var/lib/elasticsearch
+  mac = /opt/homebrew/var/lib/opensearch
+  mac = /usr/local/var/lib/elasticsearch
+  linux = /var/lib/elasticsearch
+  linux = /var/lib/opensearch
+  src = https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-settings-configuration ; Homebrew formula paths from knowledge
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Server, GC and deprecation logs.
+  mac = /opt/homebrew/var/log/elasticsearch
+  mac = /opt/homebrew/var/log/opensearch
+  linux = /var/log/elasticsearch
+  linux = /var/log/opensearch
+  src = same as above
+
+[clickhouse] ClickHouse
+cat = db
+about = Columnar analytics database.
+
+  @ Server data
+  kind = data
+  safe = no
+  note = Table parts and metadata; system.*_log tables (query_log, trace_log) inside it often dominate and can be truncated with SQL.
+  linux = /var/lib/clickhouse
+  src = https://clickhouse.com/docs/operations/server-configuration-parameters/settings#path
+
+  @ Server logs
+  kind = logs
+  safe = yes
+  note = clickhouse-server.log and .err.log.
+  linux = /var/log/clickhouse-server
+  src = https://clickhouse.com/docs/operations/server-configuration-parameters/settings#logger
+
+[duckdb] DuckDB
+cat = db
+about = In-process analytics database whose CLI and libraries download extensions per version and platform.
+
+  @ Extensions
+  kind = versions
+  safe = yes
+  note = Downloaded extension binaries, one folder per DuckDB version (six versions, 328 MB seen); re-installed automatically on next INSTALL/autoload. Folders of old versions are dead weight.
+  mac = ~/.duckdb/extensions
+  linux = ~/.duckdb/extensions
+  win = %USERPROFILE%\.duckdb\extensions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (size corrected)
+
+  @ Installed CLI versions
+  kind = versions
+  safe = caution
+  note = DuckDB CLI binaries from the install script, one folder per version; `latest` links to the one on PATH, so removing that one breaks the duckdb command.
+  mac = ~/.duckdb/cli
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (added: ~/.local/bin/duckdb links into it)
+
+[neo4j] Neo4j
+cat = db
+about = Graph database (server and Neo4j Desktop).
+
+  @ Neo4j Desktop DBMS instances
+  kind = data
+  safe = no
+  note = Each DBMS is a full Neo4j install plus its data.
+  mac = ~/Library/Application Support/Neo4j Desktop/Application/relate-data/dbmss
+  mac = ~/Library/Application Support/neo4j-desktop/Application/Data/dbmss
+  linux = {config}/Neo4j Desktop/Application/relate-data/dbmss
+  win = %USERPROFILE%\.Neo4jDesktop\relate-data\dbmss
+  each = true
+  src = knowledge (Desktop 1.x relate-data layout; Desktop 2 path unverified)
+
+  @ Server data
+  kind = data
+  safe = no
+  note = Databases and transaction logs.
+  mac = /opt/homebrew/var/neo4j
+  linux = /var/lib/neo4j
+  src = https://neo4j.com/docs/operations-manual/current/configuration/file-locations/
+
+[supabase-cli] Supabase CLI (note only)
+cat = db
+about = Runs a full local Supabase stack as Docker containers.
+
+  @ Host state
+  kind = state
+  safe = caution
+  note = Almost no host footprint (telemetry.json only); the stack's ~10 images (several GB) and per-project volumes named supabase_* live in the Docker VM. Remove with `supabase stop --no-backup` and `docker image prune`.
+  clean = supabase stop --no-backup
+  mac = ~/.supabase
+  linux = ~/.supabase
+  win = %USERPROFILE%\.supabase
+  src = verified on macOS 15.6, 2026-12-22 (telemetry.json only)
+
+[dbeaver] DBeaver
+cat = db
+about = Universal database GUI that downloads JDBC drivers on demand.
+
+  @ Workspace and downloaded drivers
+  kind = data
+  safe = caution
+  note = drivers/ is re-downloadable Maven artifacts; workspace6/ holds connections and scripts (user data).
+  mac = ~/Library/DBeaverData
+  linux = {data}/DBeaverData
+  win = %APPDATA%\DBeaverData
+  src = https://dbeaver.com/docs/dbeaver/Workspace-Location/
+
+[shell-db-history] Database shell history files
+cat = db
+about = Command history of psql, mysql, redis-cli, sqlite3, duckdb and clickhouse-client shells.
+
+  @ History files
+  kind = data
+  safe = no
+  note = Small, but may contain passwords typed in statements.
+  mac = ~/.psql_history
+  mac = ~/.mysql_history
+  mac = ~/.rediscli_history
+  mac = ~/.sqlite_history
+  mac = ~/.duckdb_history
+  mac = ~/.clickhouse-client-history
+  linux = ~/.psql_history
+  linux = ~/.mysql_history
+  linux = ~/.rediscli_history
+  linux = ~/.sqlite_history
+  win = %APPDATA%\postgresql\psql_history
+  src = verified on macOS 15.6, 2026-12-22 (history cannot be recreated, so safe = no; added duckdb and clickhouse histories)
+
+[pulumi] Pulumi
+cat = devops
+about = Infrastructure-as-code tool using general-purpose languages; downloads provider plugins per version.
+
+  @ Provider plugins
+  kind = cache
+  safe = yes
+  note = Resource provider binaries, every version ever used is kept; reinstalled on next `pulumi up`.
+  clean = pulumi plugin rm --all --yes
+  mac = ~/.pulumi/plugins
+  mac = $PULUMI_HOME/plugins
+  linux = ~/.pulumi/plugins
+  win = %USERPROFILE%\.pulumi\plugins
+  each = true
+  src = https://www.pulumi.com/docs/iac/cli/commands/pulumi_plugin_rm/ ; https://www.pulumi.com/docs/iac/cli/environment-variables/
+
+  @ Local state backend, templates and logs
+  kind = data
+  safe = no
+  note = ~/.pulumi/stacks and backups exist when using the local (file://~) backend and are the only copy of that state; templates/ and logs/ are safe.
+  mac = ~/.pulumi/stacks
+  mac = ~/.pulumi/backups
+  mac = ~/.pulumi/templates
+  linux = ~/.pulumi/stacks
+  win = %USERPROFILE%\.pulumi\stacks
+  src = https://www.pulumi.com/docs/iac/concepts/state-and-backends/#local-filesystem
+
+[aws-cli] AWS CLI / SAM / CDK
+cat = cloud
+about = Amazon's command-line tools for AWS.
+
+  @ CLI and SSO credential caches
+  kind = cache
+  safe = yes
+  note = Cached temporary role/SSO credentials; you sign in again after deleting. Small.
+  mac = ~/.aws/cli/cache
+  mac = ~/.aws/sso/cache
+  mac = ~/.aws/login/cache
+  linux = ~/.aws/cli/cache
+  linux = ~/.aws/sso/cache
+  win = %USERPROFILE%\.aws\cli\cache
+  win = %USERPROFILE%\.aws\sso\cache
+  src = verified on macOS 15.6, 2026-12-22 (added the `aws login` credential cache)
+
+  @ SAM CLI cache (build layers, dependency layers)
+  kind = cache
+  safe = yes
+  note = Cached Lambda layers and build metadata; per-project builds are in <project>/.aws-sam.
+  mac = ~/.aws-sam
+  linux = ~/.aws-sam
+  win = %USERPROFILE%\.aws-sam
+  src = https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/ (layers-pkg cache)
+
+  @ CDK cache and per-project cdk.out (note)
+  kind = cache
+  safe = yes
+  note = ~/.cdk/cache holds notices and account lookups; the large data is `cdk.out` in each project (synthesized assets, can be GBs) — project-relative, safe to delete.
+  mac = ~/.cdk/cache
+  linux = ~/.cdk/cache
+  win = %USERPROFILE%\.cdk\cache
+  src = https://docs.aws.amazon.com/cdk/v2/guide/ (cdk.out); ~/.cdk/cache from knowledge
+
+[gcloud] Google Cloud CLI
+cat = cloud
+about = Google Cloud's command-line SDK.
+
+  @ Command logs
+  kind = logs
+  safe = yes
+  note = One log file per gcloud invocation, by date; gcloud keeps 30 days by default.
+  mac = ~/.config/gcloud/logs
+  mac = $CLOUDSDK_CONFIG/logs
+  linux = ~/.config/gcloud/logs
+  win = %APPDATA%\gcloud\logs
+  src = verified on macOS 15.6, 2026-12-22 (dated folders)
+
+  @ SDK install backup
+  kind = backups
+  safe = yes
+  note = `.install/.backup` holds the previous SDK version after `gcloud components update` (hundreds of MB).
+  mac = /opt/homebrew/share/google-cloud-sdk/.install/.backup
+  mac = /opt/homebrew/Caskroom/gcloud-cli/*/google-cloud-sdk/.install/.backup
+  mac = ~/google-cloud-sdk/.install/.backup
+  linux = ~/google-cloud-sdk/.install/.backup
+  linux = /usr/lib/google-cloud-sdk/.install/.backup
+  win = %LOCALAPPDATA%\Google\Cloud SDK\google-cloud-sdk\.install\.backup
+  src = verified on macOS 15.6, 2026-12-22 (split off virtenv; .install/.backup itself is absent here, path from knowledge of the component manager)
+
+  @ gcloud Python virtualenv
+  kind = versions
+  safe = caution
+  note = Python virtual environment for gcloud (85 MB seen); recreate it with `gcloud config virtualenv create`.
+  mac = ~/.config/gcloud/virtenv
+  src = verified on macOS 15.6, 2026-12-22 (split from the backup location: it is in use, not a backup)
+
+  @ Credential and config databases
+  kind = state
+  safe = no
+  note = credentials.db, access_tokens.db, configurations; deleting signs you out and loses named configurations.
+  mac = ~/.config/gcloud
+  linux = ~/.config/gcloud
+  win = %APPDATA%\gcloud
+  src = verified on macOS 15.6, 2026-12-22
+
+[azure-cli] Azure CLI
+cat = cloud
+about = Microsoft's command-line tool for Azure.
+
+  @ Logs, per-command logs and telemetry
+  kind = logs
+  safe = yes
+  note = logs/, commands/ (one file per command run) and telemetry/ are never needed again.
+  mac = ~/.azure/logs
+  mac = ~/.azure/commands
+  mac = ~/.azure/telemetry
+  mac = $AZURE_CONFIG_DIR/logs
+  linux = ~/.azure/logs
+  linux = ~/.azure/commands
+  win = %USERPROFILE%\.azure\logs
+  win = %USERPROFILE%\.azure\commands
+  src = verified on macOS 15.6, 2026-12-22 (removed clean: az cache purge clears the --defer object cache, not logs)
+
+  @ Extensions
+  kind = versions
+  safe = caution
+  note = Installed CLI extensions (Python packages).
+  mac = ~/.azure/cliextensions
+  mac = $AZURE_EXTENSION_DIR
+  linux = ~/.azure/cliextensions
+  win = %USERPROFILE%\.azure\cliextensions
+  each = true
+  src = https://learn.microsoft.com/en-us/cli/azure/azure-cli-extensions-overview
+
+[vercel-cli] Vercel CLI
+cat = cloud
+about = Command-line tool for the Vercel hosting platform.
+
+  @ Global cache
+  kind = cache
+  safe = yes
+  note = Update-check cache; tiny.
+  mac = ~/Library/Caches/com.vercel.cli
+  linux = {cache}/com.vercel.cli
+  win = %LOCALAPPDATA%\com.vercel.cli\Cache
+  src = verified on macOS 15.6, 2026-12-22 (package-updates only)
+
+  @ Login and global config
+  kind = state
+  safe = no
+  note = auth.json (login) and config.json; deleting signs you out. Build output is elsewhere, in <project>/.vercel/output.
+  mac = ~/Library/Application Support/com.vercel.cli
+  linux = {data}/com.vercel.cli
+  win = %APPDATA%\com.vercel.cli\Data
+  src = verified on macOS 15.6, 2026-12-22 (folder holds auth and config, not build output)
+
+[netlify-cli] Netlify CLI
+cat = cloud
+about = Command-line tool for the Netlify hosting platform.
+
+  @ Downloaded Deno binary
+  kind = versions
+  safe = caution
+  note = Deno binary for edge functions, re-downloaded when needed (about 90 MB); the login (../config.json) is not part of this folder. Per project, `.netlify/` build output is separate.
+  mac = ~/Library/Preferences/netlify/deno-cli
+  linux = {config}/netlify/deno-cli
+  win = %APPDATA%\netlify\Config\deno-cli
+  src = verified on macOS 15.6, 2026-12-22 (title now matches the path)
+
+[wrangler] Wrangler (Cloudflare)
+cat = cloud
+about = Cloudflare Workers command-line tool.
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = One debug log per wrangler run, never pruned.
+  mac = ~/Library/Preferences/.wrangler/logs
+  mac = ~/.wrangler/logs
+  mac = $WRANGLER_LOG_PATH
+  linux = {config}/.wrangler/logs
+  linux = ~/.wrangler/logs
+  win = %APPDATA%\xdg.config\.wrangler\logs
+  win = %USERPROFILE%\.wrangler\logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-project local state (note)
+  kind = state
+  safe = caution
+  note = <project>/.wrangler/state holds local D1/KV/R2/Durable Object data from `wrangler dev` (dev data, may matter); <project>/.wrangler/tmp is safe. Project-relative.
+  mac = ~/.wrangler
+  src = https://developers.cloudflare.com/workers/development-testing/local-data/ (path shown is the legacy global dir only)
+
+[flyctl] Fly.io CLI
+cat = cloud
+about = Command-line tool for the Fly.io platform.
+
+  @ Agent and command logs
+  kind = logs
+  safe = yes
+  note = WireGuard agent logs and CLI logs.
+  mac = ~/.fly/agent-logs
+  mac = ~/.fly/logs
+  linux = ~/.fly/agent-logs
+  linux = ~/.fly/logs
+  win = %USERPROFILE%\.fly\agent-logs
+  src = verified on macOS 15.6, 2026-12-22
+
+[serverless] Serverless Framework
+cat = cloud
+about = Deployment framework for AWS Lambda and other FaaS platforms.
+
+  @ Downloaded framework releases and cache
+  kind = versions
+  safe = yes
+  note = v4 downloads each framework release into ~/.serverless/releases; re-downloaded. Per-project `.serverless/` holds packaged zips (safe).
+  mac = ~/.serverless
+  linux = ~/.serverless
+  win = %USERPROFILE%\.serverless
+  src = https://www.serverless.com/framework/docs/getting-started (knowledge of v4 layout)
+
+[ansible] Ansible
+cat = devops
+about = Agentless configuration management tool.
+
+  @ Temp and SSH control sockets
+  kind = temp
+  safe = yes
+  note = Module staging files and ControlPersist sockets left behind by interrupted runs.
+  mac = ~/.ansible/tmp
+  mac = ~/.ansible/cp
+  mac = $ANSIBLE_LOCAL_TEMP
+  linux = ~/.ansible/tmp
+  linux = ~/.ansible/cp
+  src = https://docs.ansible.com/ansible/latest/reference_appendices/config.html#default-local-tmp
+
+  @ Galaxy collections, roles and cache
+  kind = versions
+  safe = caution
+  note = Installed collections/roles (reinstall with ansible-galaxy) and galaxy_cache (safe).
+  mac = ~/.ansible/collections
+  mac = ~/.ansible/roles
+  mac = ~/.ansible/galaxy_cache
+  linux = ~/.ansible/collections
+  linux = ~/.ansible/roles
+  linux = ~/.ansible/galaxy_cache
+  src = https://docs.ansible.com/ansible/latest/reference_appendices/config.html#collections-paths
+
+[packer] Packer
+cat = devops
+about = HashiCorp tool for building machine images.
+
+  @ Download cache (ISOs)
+  kind = cache
+  safe = yes
+  note = Downloaded ISOs and other artifacts; multi-GB each. Older versions used ./packer_cache in the working directory.
+  mac = ~/.cache/packer
+  mac = $PACKER_CACHE_DIR
+  linux = {cache}/packer
+  win = %LOCALAPPDATA%\packer
+  src = https://developer.hashicorp.com/packer/docs/configure#packer-s-cache-directory
+
+  @ Plugins
+  kind = versions
+  safe = caution
+  note = Installed builder/provisioner plugins; reinstall with `packer init`.
+  mac = ~/.config/packer/plugins
+  mac = ~/.packer.d/plugins
+  mac = $PACKER_PLUGIN_PATH
+  linux = {config}/packer/plugins
+  linux = ~/.packer.d/plugins
+  win = %APPDATA%\packer.d\plugins
+  src = https://developer.hashicorp.com/packer/docs/configure#packer-s-plugin-directory
+
+[gh] GitHub CLI
+cat = devops
+about = GitHub's official command-line tool.
+
+  @ HTTP and sigstore cache
+  kind = cache
+  safe = yes
+  note = Cached API responses, downloaded Actions run logs and attestation trust roots; fetched again while GitHub still has them.
+  mac = ~/.cache/gh
+  mac = $GH_CACHE_DIR
+  linux = {cache}/gh
+  win = %LOCALAPPDATA%\GitHub CLI
+  src = verified on macOS 15.6, 2026-12-22 (mac uses ~/.cache; mostly run-log zips)
+
+  @ Extensions
+  kind = versions
+  safe = caution
+  note = Installed gh extensions (git clones or binaries).
+  mac = ~/.local/share/gh/extensions
+  linux = {data}/gh/extensions
+  win = %LOCALAPPDATA%\GitHub CLI\extensions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[actions-runner] GitHub Actions self-hosted runner
+cat = devops
+about = Agent that runs GitHub Actions jobs on your own machine; installed in a user-chosen folder (commonly ~/actions-runner).
+
+  @ Work directory (checkouts, tool cache, action cache)
+  kind = cache
+  safe = caution
+  note = _work/<repo> checkouts and build outputs, _work/_tool (setup-* toolchains, RUNNER_TOOL_CACHE), _work/_actions (downloaded actions); all recreated by the next job, but stop the runner first.
+  mac = ~/actions-runner/_work
+  mac = $RUNNER_TOOL_CACHE
+  linux = ~/actions-runner/_work
+  linux = /opt/hostedtoolcache
+  win = C:\actions-runner\_work
+  each = true
+  src = https://docs.github.com/en/actions/reference/runners/self-hosted-runners (install dir is user-chosen; paths are the documented examples)
+
+  @ Diagnostic logs
+  kind = logs
+  safe = yes
+  note = Runner_*.log and Worker_*.log files, never pruned.
+  mac = ~/actions-runner/_diag
+  linux = ~/actions-runner/_diag
+  win = C:\actions-runner\_diag
+  src = https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/monitor-and-troubleshoot
+
+[git-lfs] Git LFS and large Git object stores (note only)
+cat = devops
+about = Git Large File Storage keeps a full local copy of every fetched large file inside each repository.
+
+  @ Per-repo LFS object store
+  kind = cache
+  safe = caution
+  note = <repo>/.git/lfs/objects holds every LFS object ever checked out; `git lfs prune` removes those not needed by recent commits and already on the remote. Likewise .git/objects in big repos shrinks with `git gc --aggressive --prune=now`. Project-relative; there is no global LFS store unless lfs.storage is set.
+  clean = git lfs prune
+  mac = $GIT_LFS_STORAGE
+  src = https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-prune.adoc (the env line is a placeholder: scan for `.git/lfs` directories)
+
+[trivy] Trivy
+cat = devops
+about = Aqua Security's vulnerability and misconfiguration scanner.
+
+  @ Vulnerability DB, Java DB and scan cache
+  kind = cache
+  safe = yes
+  note = trivy-db (~70 MB), trivy-java-db (~700 MB) and the fanal layer cache; re-downloaded on next scan.
+  clean = trivy clean --all
+  mac = ~/Library/Caches/trivy
+  mac = $TRIVY_CACHE_DIR
+  linux = {cache}/trivy
+  win = %LOCALAPPDATA%\trivy
+  src = https://trivy.dev/latest/docs/configuration/cache/
+
+[grype] Grype / Syft
+cat = devops
+about = Anchore's vulnerability scanner (Grype) and SBOM generator (Syft).
+
+  @ Vulnerability database
+  kind = cache
+  safe = yes
+  note = Grype DB (~1 GB unpacked); re-downloaded with `grype db update`. Syft keeps no database.
+  clean = grype db delete
+  mac = ~/Library/Caches/grype/db
+  mac = $GRYPE_DB_CACHE_DIR
+  linux = {cache}/grype/db
+  win = %LOCALAPPDATA%\grype\db
+  src = https://github.com/anchore/grype#local-database-cache-directory
+
+  @ Stereoscope image cache
+  kind = temp
+  safe = yes
+  note = Temporary unpacked image layers left in the temp dir when a scan is interrupted.
+  mac = $TMPDIR/stereoscope-*
+  linux = /tmp/stereoscope-*
+  src = knowledge (anchore/stereoscope temp dir generator)
+
+[sigstore] cosign / sigstore
+cat = devops
+about = Container and artifact signing tools; they cache the Sigstore TUF trust root.
+
+  @ TUF root cache
+  kind = cache
+  safe = yes
+  note = Trust metadata; refreshed from the network. Small.
+  mac = ~/.sigstore
+  mac = $TUF_ROOT
+  linux = ~/.sigstore
+  win = %USERPROFILE%\.sigstore
+  src = https://docs.sigstore.dev/cosign/system_config/specifications/ (TUF_ROOT)
+
+[bazel] Bazel
+cat = build
+about = Google's build system; every workspace gets its own multi-GB output base under one output user root.
+
+  @ Output user root (per-workspace output bases, install base, repository cache)
+  kind = cache
+  safe = yes
+  note = One hashed folder per workspace path plus install/ and cache/repos; everything is rebuilt/re-fetched. Output bases of deleted workspaces are never removed.
+  clean = bazel clean --expunge
+  mac = /private/var/tmp/_bazel_$USER
+  linux = {cache}/bazel
+  linux = ~/.cache/bazel/_bazel_$USER
+  win = %USERPROFILE%\_bazel_%USERNAME%
+  each = true
+  src = https://bazel.build/remote/output-directories
+
+  @ Bazelisk downloads
+  kind = versions
+  safe = yes
+  note = Downloaded Bazel binaries per version.
+  mac = ~/Library/Caches/bazelisk
+  mac = $BAZELISK_HOME
+  linux = {cache}/bazelisk
+  win = %LOCALAPPDATA%\bazelisk
+  each = true
+  src = https://github.com/bazelbuild/bazelisk#where-does-bazelisk-get-bazel-from
+
+  @ Local disk cache (when configured)
+  kind = cache
+  safe = yes
+  note = Only exists if --disk_cache is set in a .bazelrc; the path is user-chosen (commonly ~/.cache/bazel-disk-cache) and grows without bound unless --experimental_disk_cache_gc_max_size is used.
+  mac = ~/.cache/bazel-disk-cache
+  linux = ~/.cache/bazel-disk-cache
+  src = https://bazel.build/remote/caching#disk-cache (path is a convention, not a default)
+
+[sentry-cli] Sentry CLI
+cat = devops
+about = Command-line client for the Sentry error-tracking service.
+
+  @ API response cache
+  kind = cache
+  safe = yes
+  note = Cached API responses of the `sentry` CLI; fetched again.
+  mac = ~/.config/sentry/cache
+  linux = {config}/sentry/cache
+  src = verified on macOS 15.6, 2026-12-22 (path holds only responses/)
+
+  @ Login and settings database
+  kind = state
+  safe = no
+  note = cli.db holds the `sentry` CLI's login and defaults; deleting signs you out. ~/.sentryclirc is the legacy sentry-cli auth config.
+  mac = ~/.config/sentry/cli.db
+  src = verified on macOS 15.6, 2026-12-22 (added; file not opened, `sentry cli fix` describes it as the CLI's local database)
+
+[vault] HashiCorp Vault CLI (note only)
+cat = devops
+about = Secrets manager client.
+
+  @ Token file
+  kind = state
+  safe = no
+  note = No cache or data on the client beyond ~/.vault-token; a local dev server (`vault server -dev`) is in-memory. Listed only so scanners do not flag it.
+  mac = ~/.vault-token
+  linux = ~/.vault-token
+  win = %USERPROFILE%\.vault-token
+  src = https://developer.hashicorp.com/vault/docs/commands#token-helper
+

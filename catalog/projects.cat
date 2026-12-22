@@ -1,0 +1,1553 @@
+[project:node-modules] Node dependencies
+eco = node
+dir = node_modules
+safe = yes
+regen = npm ci | pnpm install --frozen-lockfile | yarn install --immutable | bun install --frozen-lockfile | deno install
+note = Unambiguous name so no marker (npkill matches by name alone, kondo/detox want package.json); never descend (nested node_modules, .vite, .cache live inside); downgrade to caution when the parent has no lockfile or Mole's check finds files newer than the install record (.package-lock.json/.modules.yaml/.yarn-state.yml = hand-patched packages).
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/whitfin/detox/tree/master/src/cleaner https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs
+
+[project:next-build] Next.js build output
+eco = node
+dir = .next
+marker = package.json
+safe = yes
+regen = next build (or next dev)
+note = npkill requires package.json next to it; .next/cache alone is often the bulk.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:nuxt-build] Nuxt build dir
+eco = node
+dir = .nuxt
+marker = package.json
+safe = yes
+regen = nuxt prepare / nuxt build
+note = Holds generated types too, so the editor shows errors until the next nuxt prepare.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:nitro-output] Nitro/Nuxt .output
+eco = node
+dir = .output
+inside = nitro.json
+safe = yes
+regen = nuxt build / nitro build
+note = npkill only matches .output that contains nitro.json; Mole matches the bare name.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:output-framework] .output of WXT / TanStack Start / other Nitro-less tools
+eco = node
+dir = .output
+marker = wxt.config.ts
+marker = wxt.config.js
+marker = app.config.ts
+marker = nuxt.config.ts
+marker = nuxt.config.js
+safe = yes
+regen = the framework's build command
+note = Fallback for .output without nitro.json; requires a framework config sibling because .output is otherwise too generic.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore tool documentation (not in any studied rule table)
+
+[project:svelte-kit] SvelteKit generated dir
+eco = node
+dir = .svelte-kit
+marker = package.json
+safe = yes
+regen = svelte-kit sync / vite build
+note = Generated types and build output.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:astro-cache] Astro generated dir
+eco = node
+dir = .astro
+marker = package.json
+safe = yes
+regen = astro sync / astro build
+note = Content-collection types and cache; Mole matches by name only.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:turbo-cache] Turborepo cache
+eco = node
+dir = .turbo
+marker = turbo.json
+marker = turbo.jsonc
+marker = package.json
+safe = yes
+regen = turbo run build
+note = kondo and npkill only accept it next to turbo.json(c), but every workspace package also gets a .turbo with logs, hence package.json as an alternative marker.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:parcel-cache] Parcel cache
+eco = node
+dir = .parcel-cache
+safe = yes
+regen = parcel build
+note = Unique name; npkill additionally asks for package.json.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:vite-cache] Vite dep-optimizer cache
+eco = node
+dir = .vite
+inside = deps
+inside = deps_temp
+inside = vitest
+safe = yes
+regen = vite (re-optimizes on start)
+note = Normally lives in node_modules/.vite and is then already counted with node_modules; a top-level one must contain deps (npkill) because .vite can also be a user folder.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:angular-cache] Angular CLI cache
+eco = node
+dir = .angular
+marker = angular.json
+marker = package.json
+safe = yes
+regen = ng build
+note = kondo and npkill match the name without a marker.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Angular.gitignore
+
+[project:nx-cache] Nx cache and workspace data
+eco = node
+dir = .nx
+marker = nx.json
+safe = yes
+regen = nx run-many -t build (stops the nx daemon first: nx reset)
+note = npkill requires nx.json; the gitignore template only lists .nx/cache and .nx/workspace-data.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:expo] Expo / Metro local state
+eco = node
+dir = .expo
+dir = .metro
+marker = package.json
+safe = yes
+regen = expo start
+note = kondo only cleans these for React Native projects (package.json plus ios/ or android/); .expo also holds devices.json and settings.json which are recreated.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/community/JavaScript/Expo.gitignore
+
+[project:rn-ios-build] React Native ios/build
+eco = node
+dir = ios/build
+dir = ios/DerivedData
+marker = package.json
+safe = yes
+regen = npx react-native run-ios / expo run:ios
+note = kondo lists both for package.json projects that have ios/ or android/; android/build, android/.gradle and ios/Pods are caught by the Gradle and CocoaPods rules.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs
+
+[project:js-dist] JS dist output
+eco = node
+dir = dist
+marker = package.json
+safe = caution
+regen = npm run build
+note = Mole lists dist as a target but keeps it whenever git tracks files in it (libraries and GitHub Actions commit dist); never match without package.json (Python and Haskell use the same name).
+src = https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:js-build] JS build output
+eco = node
+dir = build
+marker = package.json
+inside = index.html
+inside = *.js
+inside = *.cjs
+inside = *.mjs
+inside = static/
+inside = client/
+inside = server/
+inside = assets/
+inside = Release/
+safe = caution
+regen = npm run build
+note = CRA/Remix/Docusaurus output, but build/ also holds hand-written build scripts in many repos; require the git-tracked check and skip when it contains a manifest (Mole keeps any candidate that has its own Cargo.toml, go.mod, pom.xml, build.gradle, Package.swift or pyproject.toml).
+src = https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/github/gitignore/blob/main/Nextjs.gitignore
+
+[project:next-out] Next.js static export
+eco = node
+dir = out
+marker = next.config.js
+marker = next.config.mjs
+marker = next.config.ts
+safe = caution
+regen = next build (output: export)
+note = out is generic, only match next to a Next config.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore https://github.com/github/gitignore/blob/main/Nextjs.gitignore
+
+[project:next-out-export] Next.js static export without a Next config
+eco = node
+dir = out
+marker = package.json
+inside = _next/+404.html
+safe = caution
+regen = next build (output: export)
+note = next.config is optional; _next/ plus 404.html identify the export.
+src = tool documentation (not in any studied rule table)
+
+[project:electron-forge-out] Electron Forge output
+eco = node
+dir = out
+marker = forge.config.js
+marker = forge.config.ts
+marker = forge.config.cjs
+safe = caution
+regen = electron-forge make
+note = Packaged apps and installers; regenerable but may be the only copy of a signed release build.
+src = tool documentation (not in any studied rule table)
+
+[project:yarn-berry-cache] Yarn Berry cache and install state
+eco = node
+dir = .yarn/cache
+dir = .yarn/unplugged
+marker = .yarnrc.yml
+marker = yarn.lock
+safe = caution
+regen = yarn install
+note = Zero-install repos commit .yarn/cache on purpose, so this is only disposable when git does not track it; never touch .yarn/releases, patches, plugins, sdks, versions (the gitignore template un-ignores exactly those); Mole's analyzer flags all of .yarn, which is too broad.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go
+
+[project:pnpm-store-local] Project-local pnpm store
+eco = node
+dir = .pnpm-store
+safe = yes
+regen = pnpm install
+note = pnpm creates it on the project volume when the global store is on another volume; files are hard-linked into node_modules, so freed space is only real after node_modules goes too.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go
+
+[project:coverage-report] Coverage report (JS/Ruby/generic)
+eco = coverage
+dir = coverage
+inside = lcov.info
+inside = coverage-final.json
+inside = clover.xml
+inside = lcov-report/
+inside = .resultset.json
+inside = .last_run.json
+safe = yes
+regen = npm test -- --coverage | bundle exec rspec
+note = npkill only matches coverage that contains an lcov/istanbul/clover file, which keeps source folders named coverage (Mole keeps build/coverage when git tracks it); .resultset.json/.last_run.json are SimpleCov.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Node.gitignore https://github.com/github/gitignore/blob/main/Ruby.gitignore
+
+[project:nyc-output] nyc raw coverage
+eco = coverage
+dir = .nyc_output
+safe = yes
+regen = nyc npm test
+note = Unique name.
+src = https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:storybook-static] Storybook static build
+eco = node
+dir = storybook-static
+inside = index.html+iframe.html
+safe = yes
+regen = storybook build
+note = npkill requires package.json and .storybook as siblings plus index.html and iframe.html inside.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts
+
+[project:vercel-output] Vercel build output
+eco = node
+dir = .vercel/output
+marker = package.json
+safe = yes
+regen = vercel build
+note = Only the output subfolder: .vercel/project.json is the project link (orgId/projectId) and must stay.
+src = https://github.com/github/gitignore/blob/main/Nextjs.gitignore tool documentation (not in any studied rule table)
+
+[project:netlify-local] Netlify CLI local folder
+eco = node
+dir = .netlify
+marker = netlify.toml
+marker = package.json
+safe = caution
+regen = netlify build / netlify link
+note = Mostly build and functions caches, but state.json holds the site link, so removing it means running netlify link again.
+src = tool documentation (not in any studied rule table)
+
+[project:wrangler-local] Cloudflare Wrangler local folder
+eco = node
+dir = .wrangler
+marker = wrangler.toml
+marker = wrangler.json
+marker = wrangler.jsonc
+marker = package.json
+safe = caution
+regen = wrangler dev
+note = .wrangler/tmp is pure cache but .wrangler/state is the local D1/KV/R2/Durable Object data, which is not regenerable if the developer seeded it by hand.
+src = tool documentation (not in any studied rule table)
+
+[project:docusaurus-cache] Docusaurus generated dir
+eco = node
+dir = .docusaurus
+inside = DONT-EDIT-THIS-FOLDER
+safe = yes
+regen = docusaurus build
+note = npkill keys on the DONT-EDIT-THIS-FOLDER file that Docusaurus writes.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:js-dot-cache] Generic .cache in a JS project
+eco = node
+dir = .cache
+marker = package.json
+safe = caution
+regen = the project's build/dev command
+note = Gatsby, Parcel 1, Puppeteer downloads and others; npkill never descends into .cache and treats ~/.cache as sensitive, and a home-level .cache must never match (require the marker and depth below the scan root).
+src = https://github.com/github/gitignore/blob/main/Node.gitignore https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts
+
+[project:gatsby-public] Gatsby public output
+eco = node
+dir = public
+marker = gatsby-config.js
+marker = gatsby-config.ts
+marker = gatsby-config.mjs
+safe = caution
+regen = gatsby build
+note = public is source in almost every other framework (Laravel, Vite, Next), so it only matches next to a Gatsby config.
+src = tool documentation (not in any studied rule table)
+
+[project:vitepress-vuepress] VitePress / VuePress cache and dist
+eco = node
+dir = .vitepress/cache
+dir = .vitepress/dist
+dir = .vuepress/dist
+dir = .vuepress/.cache
+dir = .vuepress/.temp
+safe = yes
+regen = vitepress build | vuepress build
+note = Parent folder names are specific enough; the .vitepress and .vuepress folders themselves hold config and theme source and must stay.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:js-framework-caches] Misc JS framework generated dirs
+eco = node
+dir = .swc
+dir = .wxt
+dir = .vinxi
+dir = .nitro
+dir = .contentlayer
+dir = .open-next
+dir = .react-router
+dir = .solid
+dir = .vscode-test
+marker = package.json
+safe = yes
+regen = the framework's dev/build command
+note = Dot-prefixed, tool-owned names; .vscode-test holds whole downloaded VS Code builds (hundreds of MB each) for extension tests.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore https://github.com/github/gitignore/blob/main/Nextjs.gitignore tool documentation (not in any studied rule table)
+
+[project:bower-components] Bower dependencies
+eco = node
+dir = bower_components
+marker = bower.json
+safe = caution
+regen = bower install
+note = Legacy; packages may no longer resolve, and old projects committed the folder.
+src = https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:rush-temp] Rush common/temp
+eco = node
+dir = common/temp
+marker = rush.json
+safe = yes
+regen = rush install
+note = Holds the pnpm store and node_modules for the whole monorepo.
+src = tool documentation (not in any studied rule table)
+
+[project:playwright-output] Playwright results and report
+eco = test
+dir = test-results
+dir = playwright-report
+dir = blob-report
+marker = playwright.config.ts
+marker = playwright.config.js
+marker = playwright.config.mjs
+marker = package.json
+safe = yes
+regen = npx playwright test
+note = Traces, videos and the HTML report; snapshot baselines live next to the tests (*-snapshots) and are never matched.
+src = tool documentation (not in any studied rule table)
+
+[project:cypress-media] Cypress videos and screenshots
+eco = test
+dir = cypress/videos
+dir = cypress/screenshots
+dir = cypress/downloads
+marker = cypress.config.ts
+marker = cypress.config.js
+marker = cypress.json
+safe = caution
+regen = npx cypress run
+note = Regenerated on every run, but some teams commit screenshots as visual baselines, so apply the git-tracked check; cypress/snapshots and fixtures are source.
+src = tool documentation (not in any studied rule table)
+
+[project:serverless-pkg] Serverless Framework package dir
+eco = iac
+dir = .serverless
+safe = yes
+regen = serverless package
+note = Unique name in the Node gitignore template.
+src = https://github.com/github/gitignore/blob/main/Node.gitignore
+
+[project:cdk-out] AWS CDK cloud assembly
+eco = iac
+dir = cdk.out
+dir = .cdk.staging
+marker = cdk.json
+safe = yes
+regen = cdk synth
+note = Asset copies pile up to GBs; no studied cleaner has it.
+src = https://github.com/github/gitignore/blob/main/community/AWS/CDK.gitignore
+
+[project:sam-build] AWS SAM build dir
+eco = iac
+dir = .aws-sam
+safe = yes
+regen = sam build
+note = Unique name.
+src = https://github.com/github/gitignore/blob/main/community/AWS/SAM.gitignore
+
+[project:sst] SST local dir
+eco = iac
+dir = .sst
+marker = sst.config.ts
+marker = sst.json
+safe = yes
+regen = sst dev / sst build
+note = Build artifacts and platform code; deploy state is remote.
+src = tool documentation (not in any studied rule table)
+
+[project:terraform-dir] Terraform providers and modules
+eco = iac
+dir = .terraform
+marker = .terraform.lock.hcl
+marker = *.tf
+marker = *.tofu
+safe = yes
+regen = terraform init
+note = kondo and npkill require .terraform.lock.hcl; npkill warns that it resets the selected workspace and backend config (.terraform/terraform.tfstate), while real local state is terraform.tfstate in the parent and is never touched.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Terraform.gitignore
+
+[project:terragrunt-cache] Terragrunt cache
+eco = iac
+dir = .terragrunt-cache
+safe = yes
+regen = terragrunt init
+note = Unique name; Mole purges it by name.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/community/Terragrunt.gitignore
+
+[project:packer-cache] Packer cache
+eco = iac
+dir = packer_cache
+safe = yes
+regen = packer build (re-downloads ISOs)
+note = Downloaded ISOs; output-* folders with built VM images are deliberately not matched.
+src = https://github.com/github/gitignore/blob/main/Packer.gitignore
+
+[project:vagrant-dir] Vagrant machine state
+eco = iac
+dir = .vagrant
+marker = Vagrantfile
+safe = caution
+regen = vagrant up (creates a NEW machine)
+note = Small, and .vagrant/machines/*/id is the only link to the VM, so deleting it orphans the VM disk elsewhere; report only.
+src = https://github.com/github/gitignore/blob/main/Global/Vagrant.gitignore
+
+[project:cargo-target] Cargo target dir
+eco = rust
+dir = target
+marker = Cargo.toml
+safe = yes
+regen = cargo build
+note = All tools require Cargo.toml beside it (kondo, npkill, projclean, cargo-clean-all, cargo-sweep via cargo metadata, clean-dev-dirs skips workspace members); Mole keeps a target that has *-keypair.json inside (Anchor/Solana deploy keys) or git-tracked files; kondo also removes .xwin-cache.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/dnlmlr/cargo-clean-all/blob/master/src/main.rs https://github.com/holmgr/cargo-sweep/blob/master/src/main.rs https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/tw93/Mole/blob/main/lib/clean/project.sh
+
+[project:cargo-target-tagged] Cargo target dir without sibling manifest
+eco = rust
+dir = target
+dir = *
+inside = .rustc_info.json
+safe = yes
+regen = cargo build
+note = Custom CARGO_TARGET_DIR or build.target-dir: accept a directory that holds .rustc_info.json (Mole's rule). CACHEDIR.TAG alone is not proof, because virtualenvs and SwiftPM write one too and a rule cannot read the tag comment.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go
+
+[project:go-vendor] Go vendored modules
+eco = go
+dir = vendor
+marker = go.mod
+inside = modules.txt
+safe = caution
+regen = go mod vendor
+note = Vendoring is normally a deliberate, committed choice: Mole protects it outright, clean-dev-dirs deletes it; only offer when git does not track it; there is no Go bin rule because bin/ beside go.mod is too often committed scripts (the module and build caches are global, ~/go/pkg/mod and GOCACHE).
+src = https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/tw93/Mole/blob/main/lib/clean/project.sh
+
+[project:go-cache-local] Project-local Go build cache
+eco = go
+dir = .gocache
+marker = go.mod
+inside = trim.txt
+safe = yes
+regen = go build ./...
+note = Appears when GOCACHE points into the project; trim.txt is written by the go command.
+src = tool documentation (not in any studied rule table)
+
+[project:py-venv] Python virtualenv
+eco = python
+dir = .venv
+dir = venv
+dir = env
+dir = .env
+dir = ENV
+dir = virtualenv
+marker = pyproject.toml
+marker = uv.lock
+marker = requirements*.txt
+marker = setup.py
+marker = Pipfile
+marker = environment.yml
+inside = pyvenv.cfg
+safe = yes
+regen = uv sync | python -m venv .venv && pip install -r requirements.txt | poetry install
+note = pyvenv.cfg is the real detector (npkill and Mole require it for .venv/venv/env; kondo has no venv rule), so a manifest or requirements file beside it is needed for yes (the next rule takes the rest); venvs are not relocatable.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:py-venv-unrecorded] Python virtualenv without a manifest beside it
+eco = python
+dir = .venv
+dir = venv
+dir = env
+dir = .env
+dir = ENV
+dir = virtualenv
+dir = *
+inside = pyvenv.cfg
+safe = caution
+regen = python -m venv .venv (then reinstall the packages by hand)
+note = Same pyvenv.cfg detector, any folder name; installed versions may be recorded nowhere.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/project.sh
+
+[project:conda-env-local] Project-local conda / pixi environment
+eco = python
+dir = .pixi/envs
+dir = .conda
+dir = env
+dir = envs
+dir = *
+inside = conda-meta/
+safe = caution
+regen = pixi install | conda env create -f environment.yml
+note = kondo deletes all of .pixi beside pixi.toml, but the gitignore template keeps .pixi/config.toml; plain conda prefixes are only reproducible if an environment.yml exists.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:py-pycache] Python bytecode cache
+eco = python
+dir = __pycache__
+safe = yes
+regen = automatic on import
+note = Name-only everywhere (kondo, npkill, Mole); thousands of tiny dirs, so aggregate per project instead of listing each.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs
+
+[project:py-pytest-cache] pytest cache
+eco = python
+dir = .pytest_cache
+safe = yes
+regen = pytest
+note = npkill additionally requires CACHEDIR.TAG inside (pytest writes one); kondo and Mole go by name.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:py-mypy-cache] mypy cache
+eco = python
+dir = .mypy_cache
+safe = yes
+regen = mypy .
+note = Same as pytest: npkill wants CACHEDIR.TAG, others the name.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:py-ruff-cache] Ruff cache
+eco = python
+dir = .ruff_cache
+safe = yes
+regen = ruff check .
+note = Carries a CACHEDIR.TAG (signature line only).
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:py-tox] tox environments
+eco = python
+dir = .tox
+marker = tox.ini
+marker = tox.toml
+marker = pyproject.toml
+marker = setup.cfg
+safe = yes
+regen = tox
+note = npkill requires one of these config files; kondo and Mole match the name.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:py-nox] nox environments
+eco = python
+dir = .nox
+marker = noxfile.py
+safe = yes
+regen = nox
+note = npkill requires noxfile.py.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:py-egg-info] Setuptools metadata
+eco = python
+dir = *.egg-info
+dir = .eggs
+safe = caution
+regen = pip install -e . / uv sync
+note = Suffix match (clean-dev-dirs does the same); sits in src/ for src-layout projects, so no sibling marker; removing it breaks an editable install until reinstall; vendored packages often commit theirs.
+src = https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:py-build] Setuptools build dir
+eco = python
+dir = build
+marker = pyproject.toml
+marker = setup.py
+inside = lib/
+inside = bdist.*
+inside = temp.*
+inside = lib.*
+safe = caution
+regen = python -m build
+note = clean-dev-dirs takes any build/ beside a Python manifest; requiring the setuptools layout inside avoids projects that keep scripts in build/.
+src = https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:py-dist] Python sdist/wheel output
+eco = python
+dir = dist
+marker = pyproject.toml
+marker = setup.py
+inside = *.whl
+inside = *.tar.gz
+safe = caution
+regen = python -m build / uv build
+note = Regenerable, but may be the only local copy of an artifact that was uploaded.
+src = https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:py-htmlcov] coverage.py HTML report
+eco = coverage
+dir = htmlcov
+inside = index.html
+safe = yes
+regen = coverage html
+note = .coverage is a file, not a directory (Mole and clean-dev-dirs list it as a dir name).
+src = https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:py-tool-caches] Misc Python tool caches
+eco = python
+dir = .hypothesis
+dir = .pytype
+dir = .pyre
+dir = .pybuilder
+dir = cython_debug
+dir = .pdm-build
+dir = .ipynb_checkpoints
+safe = yes
+regen = automatic on next tool run
+note = kondo treats .ipynb_checkpoints as the Jupyter artifact for any dir with *.ipynb; checkpoints are autosave copies and .hypothesis holds the failing-example database, both disposable.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Python.gitignore https://github.com/github/gitignore/blob/main/community/Python/JupyterNotebooks.gitignore
+
+[project:py-pypackages] PDM/PEP 582 local packages
+eco = python
+dir = __pypackages__
+marker = pyproject.toml
+safe = yes
+regen = pdm install
+note = kondo lists it for any dir containing *.py.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:sphinx-build] Sphinx output
+eco = docs
+dir = _build
+marker = conf.py
+marker = Makefile+index.rst
+safe = yes
+regen = make html / sphinx-build
+note = _build is shared with Elixir, OCaml and Erlang, so the marker decides which rule fires.
+src = https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:mkdocs-site] MkDocs site output
+eco = docs
+dir = site
+marker = mkdocs.yml
+marker = mkdocs.yaml
+safe = yes
+regen = mkdocs build
+note = site is generic; only next to mkdocs.yml.
+src = https://github.com/github/gitignore/blob/main/Python.gitignore
+
+[project:mdbook-out] mdBook output
+eco = docs
+dir = book
+marker = book.toml
+safe = yes
+regen = mdbook build
+note = Default build-dir of mdBook; the source lives in src/.
+src = tool documentation (not in any studied rule table)
+
+[project:maven-target] Maven target
+eco = jvm
+dir = target
+marker = pom.xml
+safe = yes
+regen = mvn package
+note = kondo, npkill, projclean, detox and Mole all key on pom.xml.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/whitfin/detox/tree/master/src/cleaner https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/github/gitignore/blob/main/Maven.gitignore
+
+[project:gradle-build] Gradle build dir
+eco = jvm
+dir = build
+marker = build.gradle
+marker = build.gradle.kts
+safe = yes
+regen = ./gradlew build
+note = Covers Android app/build and Flutter android/app/build; the Gradle gitignore template un-ignores src/**/build because packages named build exist in source trees, so never match below src/.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/whitfin/detox/tree/master/src/cleaner https://github.com/github/gitignore/blob/main/Gradle.gitignore https://github.com/github/gitignore/blob/main/Android.gitignore
+
+[project:gradle-project-cache] Project .gradle cache
+eco = jvm
+dir = .gradle
+marker = build.gradle
+marker = build.gradle.kts
+marker = settings.gradle
+marker = settings.gradle.kts
+marker = gradlew
+safe = yes
+regen = ./gradlew (rebuilds on next run)
+note = npkill requires a Gradle file beside it so that ~/.gradle (global cache, GBs, different category) never matches; Mole matches by name and guards the home path separately.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:kotlin-sessions] Kotlin compiler project dir
+eco = jvm
+dir = .kotlin
+marker = build.gradle
+marker = build.gradle.kts
+marker = settings.gradle
+marker = settings.gradle.kts
+safe = yes
+regen = ./gradlew build
+note = Kotlin 2.x session/error files and KMP metadata.
+src = https://github.com/github/gitignore/blob/main/Kotlin.gitignore https://github.com/github/gitignore/blob/main/Android.gitignore
+
+[project:intellij-platform] IntelliJ Platform Gradle plugin cache
+eco = jvm
+dir = .intellijPlatform
+marker = build.gradle
+marker = build.gradle.kts
+marker = settings.gradle
+marker = settings.gradle.kts
+safe = caution
+regen = ./gradlew build
+note = Downloaded IDE artifacts and the runIde sandbox; the sandbox holds test IDE settings and logs.
+src = tool documentation (not in any studied rule table)
+
+[project:android-native] Android NDK build intermediates
+eco = android
+dir = .cxx
+dir = .externalNativeBuild
+marker = build.gradle
+marker = build.gradle.kts
+safe = yes
+regen = ./gradlew assemble
+note = npkill requires the Gradle file; Mole matches .cxx by name.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Android.gitignore
+
+[project:idea-out] IntelliJ compiler output
+eco = jvm
+dir = out
+marker = *.iml
+marker = .idea/
+marker = build.gradle
+marker = build.gradle.kts
+inside = production/
+inside = test/
+inside = artifacts/
+safe = caution
+regen = Build > Rebuild Project
+note = detox deletes out beside build.gradle; production/, test/ or artifacts/ must be inside because out is a common hand-made folder name.
+src = https://github.com/whitfin/detox/tree/master/src/cleaner https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go
+
+[project:sbt-target] sbt / Scala targets
+eco = scala
+dir = target
+dir = project/target
+dir = project/project/target
+marker = build.sbt
+safe = yes
+regen = sbt compile
+note = kondo lists target and project/target for build.sbt; npkill also accepts target beside build.properties (the project/ dir).
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Global/SBT.gitignore
+
+[project:scala-tooling] Bloop / Metals / scala-cli / Mill
+eco = scala
+dir = .bloop
+dir = .metals
+dir = .scala-build
+dir = out
+marker = build.sbt
+marker = build.sc
+marker = build.mill
+marker = project.scala
+safe = yes
+regen = sbt bloopInstall / reopen in Metals / mill compile
+note = npkill requires build.sbt for .bloop and .metals; out only counts beside a Mill build file.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts tool documentation (not in any studied rule table)
+
+[project:clojure] Clojure classpath cache and Leiningen target
+eco = clojure
+dir = .cpcache
+dir = target
+dir = .shadow-cljs
+dir = .lein-plugins
+marker = deps.edn
+marker = project.clj
+marker = shadow-cljs.edn
+safe = yes
+regen = clj -P | lein deps && lein compile | shadow-cljs compile
+note = npkill has .cpcache beside deps.edn; the Leiningen gitignore template adds /target/, /classes/, .lein-* and .cpcache/.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/github/gitignore/blob/main/Leiningen.gitignore
+
+[project:dotnet-obj] .NET obj intermediates
+eco = dotnet
+dir = obj
+marker = *.csproj
+marker = *.fsproj
+marker = *.vbproj
+safe = yes
+regen = dotnet restore && dotnet build
+note = kondo and projclean require a project file beside it, npkill instead requires project.assets.json inside (use either); kondo routes projects that also have project.godot or Assembly-CSharp.csproj to Godot/Unity.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Dotnet.gitignore
+
+[project:dotnet-bin] .NET bin output
+eco = dotnet
+dir = bin
+marker = *.csproj
+marker = *.fsproj
+marker = *.vbproj
+inside = Debug/
+inside = Release/
+safe = yes
+regen = dotnet build
+note = Mole only purges bin when a project file is beside it AND Debug/ or Release/ is inside, and leaves it out of quick hints as high-noise; without both checks bin is scripts.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs
+
+[project:msvc-out] Visual Studio / MSVC output
+eco = dotnet
+dir = Debug
+dir = Release
+dir = x64
+dir = ipch
+dir = TestResults
+marker = *.sln
+marker = *.vcxproj
+safe = caution
+regen = msbuild / Build Solution
+note = projclean's vs and vc++ rules (.vs,Debug,Release@*.sln and Debug,Release@*.vcxproj); Release may hold the binary someone actually ships.
+src = https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
+
+[project:vs-dir] Visual Studio .vs
+eco = ide
+dir = .vs
+marker = *.sln
+marker = *.csproj
+marker = *.vcxproj
+safe = caution
+regen = reopen the solution
+note = Mostly IntelliSense databases (ipch, Browse.VC.db) but also the .suo with breakpoints and window layout; projclean deletes it, npkill refuses to even descend.
+src = https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
+
+[project:nuget-packages-legacy] Legacy NuGet packages folder
+eco = dotnet
+dir = packages
+marker = *.sln
+inside = repositories.config
+safe = caution
+regen = nuget restore
+note = packages/ is a source folder in every JS monorepo, so the packages.config-era repositories.config inside is mandatory.
+src = https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
+
+[project:swiftpm-build] SwiftPM .build
+eco = swift
+dir = .build
+marker = Package.swift
+safe = yes
+regen = swift build
+note = Mole also accepts workspace-state.json or build.db inside instead of the manifest, and by default removes only compiler output (out, index-build, <triple>/) while keeping checkouts/ and artifacts/ so no network restore is needed.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/tw93/Mole/blob/main/lib/clean/project.sh
+
+[project:swiftpm-dot] .swiftpm
+eco = swift
+dir = .swiftpm
+marker = Package.swift
+safe = caution
+regen = reopen the package in Xcode
+note = kondo and projclean delete it, but .swiftpm/xcode/xcshareddata/xcschemes can hold shared schemes that people commit; apply the git-tracked check.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs
+
+[project:xcode-derived-local] Project-local DerivedData
+eco = xcode
+dir = DerivedData
+inside = info.plist
+inside = Build/
+safe = yes
+regen = xcodebuild build
+note = Mole requires info.plist or Build/ inside and explicitly excludes ~/Library/Developer/Xcode/DerivedData (global, another category; that is the only DerivedData mac-cleanup and DevCleaner know).
+src = https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs
+
+[project:xcode-derived-custom] DerivedData under another name
+eco = xcode
+dir = *
+inside = ModuleCache.noindex/+info.plist
+safe = yes
+regen = xcodebuild build
+note = xcodebuild -derivedDataPath points anywhere (.build, build/xcode); the module cache beside info.plist identifies it.
+src = tool documentation (not in any studied rule table)
+
+[project:xcode-build-local] xcodebuild build folder
+eco = xcode
+dir = build
+marker = *.xcodeproj
+marker = *.xcworkspace
+safe = caution
+regen = xcodebuild build
+note = Legacy SYMROOT location; some repos keep scripts in build/, so require the git-tracked check.
+src = tool documentation (not in any studied rule table)
+
+[project:cocoapods] CocoaPods Pods
+eco = xcode
+dir = Pods
+marker = Podfile
+safe = yes
+regen = pod install
+note = kondo keys on Podfile; covers Flutter/React Native ios/Pods; caution when Podfile.lock is missing or git tracks Pods (some teams commit it).
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:carthage] Carthage build and checkouts
+eco = xcode
+dir = Carthage/Build
+dir = Carthage/Checkouts
+marker = Cartfile
+marker = Cartfile.resolved
+safe = yes
+regen = carthage bootstrap
+note = Mole's analyzer flags the whole Carthage dir; the Swift gitignore template only ignores Carthage/Build.
+src = https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://github.com/github/gitignore/blob/main/Swift.gitignore
+
+[project:dart-tool] Dart tool cache
+eco = dart
+dir = .dart_tool
+marker = pubspec.yaml
+safe = yes
+regen = dart pub get / flutter pub get
+note = kondo, npkill and projclean all require pubspec.yaml.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh
+
+[project:flutter-build] Flutter / Dart build dir
+eco = dart
+dir = build
+marker = pubspec.yaml
+safe = yes
+regen = flutter build
+note = Same marker as .dart_tool in every tool.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs
+
+[project:flutter-ephemeral] Flutter ephemeral platform dirs
+eco = dart
+dir = linux/flutter/ephemeral
+dir = windows/flutter/ephemeral
+dir = macos/Flutter/ephemeral
+dir = ios/.symlinks
+dir = .pub-cache
+marker = pubspec.yaml
+safe = yes
+regen = flutter pub get
+note = kondo lists the linux and windows ones; a project-local .pub-cache only exists when PUB_CACHE points into the project.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/github/gitignore/blob/main/Flutter.gitignore
+
+[project:composer-vendor] Composer vendor
+eco = php
+dir = vendor
+marker = composer.json
+inside = autoload.php
+safe = yes
+regen = composer install
+note = npkill requires composer.json beside AND autoload.php inside; Mole protects every vendor that is not beside composer.json (Rails importmap vendor, Go vendor, unknown); downgrade to caution without composer.lock or when git tracks it (old projects with hand-edited vendor).
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs
+
+[project:laravel-caches] Laravel framework caches
+eco = php
+dir = storage/framework/cache
+dir = storage/framework/views
+dir = bootstrap/cache
+marker = artisan
+safe = caution
+regen = php artisan optimize:clear (recreated on next request)
+note = Empty the contents but keep the directory and its .gitignore: Laravel fails to boot when bootstrap/cache is missing; no studied tool covers this.
+src = https://github.com/github/gitignore/blob/main/Laravel.gitignore tool documentation (not in any studied rule table)
+
+[project:laravel-logs] Laravel logs
+eco = php
+dir = storage/logs
+marker = artisan
+safe = caution
+regen = none (logs; truncate, keep the dir)
+note = Not regenerable, just disposable; a single laravel.log can reach many GB.
+src = https://github.com/github/gitignore/blob/main/Laravel.gitignore tool documentation (not in any studied rule table)
+
+[project:symfony-var] Symfony var cache and logs
+eco = php
+dir = var/cache
+dir = var/log
+marker = symfony.lock
+marker = bin/console
+safe = caution
+regen = bin/console cache:warmup
+note = var/cache is a pure cache; var/log is logs.
+src = https://github.com/github/gitignore/blob/main/Symfony.gitignore
+
+[project:php-tool-caches] PHPUnit / PHPStan caches
+eco = php
+dir = .phpunit.cache
+dir = .phpstan
+dir = .phpstan.cache
+dir = .psalm
+marker = composer.json
+safe = yes
+regen = automatic on next tool run
+note = PHPStan's default tmpDir is in the system temp dir, so a project-local one only exists when configured.
+src = https://github.com/github/gitignore/blob/main/Laravel.gitignore
+
+[project:bundler-vendor] Bundler vendor/bundle
+eco = ruby
+dir = vendor/bundle
+marker = Gemfile
+safe = yes
+regen = bundle install
+note = Match only the bundle subfolder: projclean deletes all of vendor beside a Gemfile and Mole's analyzer flags any vendor, which would take Rails vendor/javascript and vendor/assets (source) with it; Mole's purge protects vendor in Rails for that reason.
+src = https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/github/gitignore/blob/main/Rails.gitignore
+
+[project:bundler-config] Bundler .bundle
+eco = ruby
+dir = .bundle
+marker = Gemfile
+safe = caution
+regen = bundle config set --local path vendor/bundle
+note = projclean and clean-dev-dirs remove it, but it is a few bytes of local config (BUNDLE_PATH), not a cache; report only.
+src = https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Ruby.gitignore
+
+[project:rails-tmp] Rails tmp caches
+eco = ruby
+dir = tmp/cache
+dir = tmp/storage
+dir = public/assets
+dir = public/packs
+marker = config/application.rb
+safe = yes
+regen = bin/rails assets:precompile (tmp/cache refills itself)
+note = Mole's Rails test is config/application.rb plus Gemfile; tmp/storage is the Active Storage test/dev disk and should be shown as caution.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/github/gitignore/blob/main/Rails.gitignore
+
+[project:rails-log] Rails logs
+eco = ruby
+dir = log
+marker = config/application.rb
+safe = caution
+regen = none (logs; bin/rails log:clear truncates)
+note = development.log/test.log grow without bound; truncate files, keep the dir.
+src = https://github.com/github/gitignore/blob/main/Rails.gitignore
+
+[project:static-site-out] Jekyll / Eleventy / Quarto output
+eco = docs
+dir = _site
+dir = .jekyll-cache
+dir = .sass-cache
+dir = .quarto
+marker = _config.yml
+marker = .eleventy.js
+marker = eleventy.config.js
+marker = eleventy.config.mjs
+marker = _quarto.yml
+safe = yes
+regen = jekyll build | eleventy | quarto render
+note = Quarto's _freeze is meant to be committed and is not matched.
+src = https://github.com/github/gitignore/blob/main/Jekyll.gitignore
+
+[project:hugo-gen] Hugo resources and public
+eco = docs
+dir = resources/_gen
+dir = public
+marker = hugo.toml
+marker = hugo.yaml
+marker = hugo.json
+marker = config.toml+content/
+safe = caution
+regen = hugo
+note = resources/_gen is a pure cache (image processing, slow to rebuild, often committed to speed up CI); public only next to a Hugo config.
+src = https://github.com/github/gitignore/blob/main/community/Golang/Hugo.gitignore
+
+[project:mix-build] Elixir _build and deps
+eco = elixir
+dir = _build
+dir = deps
+dir = .elixir_ls
+dir = .elixir-tools
+dir = .lexical
+dir = cover
+marker = mix.exs
+safe = yes
+regen = mix deps.get && mix compile
+note = kondo takes _build and the three language-server dirs, npkill and detox also take deps; all require mix.exs.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/whitfin/detox/tree/master/src/cleaner https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Elixir.gitignore
+
+[project:rebar-build] Erlang rebar3 build
+eco = erlang
+dir = _build
+dir = deps
+marker = rebar.config
+safe = yes
+regen = rebar3 compile
+note = Same names as Mix, different marker.
+src = https://github.com/github/gitignore/blob/main/Erlang.gitignore
+
+[project:gleam-build] Gleam build
+eco = gleam
+dir = build
+marker = gleam.toml
+safe = yes
+regen = gleam build
+note = Holds downloaded packages and compiled output.
+src = https://github.com/github/gitignore/blob/main/Gleam.gitignore
+
+[project:stack-work] Haskell Stack work dir
+eco = haskell
+dir = .stack-work
+safe = yes
+regen = stack build
+note = Unique name: npkill matches it bare, kondo and clean-dev-dirs want stack.yaml.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/Haskell.gitignore
+
+[project:cabal-dist] Cabal dist-newstyle
+eco = haskell
+dir = dist-newstyle
+safe = yes
+regen = cabal build
+note = npkill requires cache inside, kondo requires cabal.project, clean-dev-dirs cabal.project or *.cabal; the name itself is unique enough.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs
+
+[project:dune-build] OCaml dune _build
+eco = ocaml
+dir = _build
+marker = dune-project
+marker = dune
+marker = *.opam
+safe = yes
+regen = dune build
+note = Marker separates it from Mix/rebar/Sphinx _build.
+src = https://github.com/github/gitignore/blob/main/OCaml.gitignore
+
+[project:opam-local-switch] OCaml local opam switch
+eco = ocaml
+dir = _opam
+safe = caution
+regen = opam switch create . --deps-only
+note = A full compiler plus packages; rebuilding can take tens of minutes.
+src = https://github.com/github/gitignore/blob/main/OCaml.gitignore
+
+[project:zig-cache] Zig cache and output
+eco = zig
+dir = .zig-cache
+dir = zig-cache
+dir = zig-out
+dir = zig-pkg
+marker = build.zig
+marker = build.zig.zon
+safe = yes
+regen = zig build
+note = kondo, npkill and projclean require build.zig; Mole matches .zig-cache and zig-out by name.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/github/gitignore/blob/main/Zig.gitignore
+
+[project:nim-cache] Nim cache
+eco = nim
+dir = nimcache
+dir = nimblecache
+dir = nimbledeps
+dir = htmldocs
+safe = yes
+regen = nim c / nimble install -d
+note = Modern Nim puts nimcache under ~/.cache/nim, so a local one only appears with --nimcache or old projects; no studied tool has Nim.
+src = https://github.com/github/gitignore/blob/main/Nim.gitignore
+
+[project:cmake-build-tree] CMake build tree (any name)
+eco = cpp
+dir = build
+dir = build-*
+dir = cmake-build-*
+dir = _build
+dir = out
+dir = builddir
+inside = CMakeCache.txt
+safe = yes
+regen = cmake -B <dir> && cmake --build <dir>
+note = CMakeCache.txt inside is the proof (npkill requires it for cmake-build-debug/release); kondo, projclean and clean-dev-dirs take any build/ beside CMakeLists.txt, which also hits hand-written build dirs; skip when CMakeLists.txt is inside too (in-source build, use the next rule).
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/github/gitignore/blob/main/CMake.gitignore
+
+[project:cmake-in-source] CMakeFiles of an in-source build
+eco = cpp
+dir = CMakeFiles
+dir = _deps
+marker = CMakeCache.txt
+marker = cmake_install.cmake
+safe = yes
+regen = cmake .
+note = npkill's rule for in-source builds.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/github/gitignore/blob/main/CMake.gitignore
+
+[project:meson-build] Meson build dir
+eco = cpp
+dir = build
+dir = builddir
+dir = build-*
+inside = meson-private/
+inside = meson-info/
+safe = yes
+regen = meson setup <dir> && meson compile -C <dir>
+note = Same idea as CMake: prove it by content, not by name.
+src = tool documentation (not in any studied rule table)
+
+[project:make-build] build/ beside a Makefile
+eco = cpp
+dir = build
+marker = Makefile
+marker = CMakeLists.txt
+inside = obj/
+inside = intermediate/
+inside = *.o
+inside = *.a
+inside = *.so
+inside = *.dylib
+inside = *.app/
+inside = *.dSYM/
+inside = lib.*/
+inside = temp.*/
+safe = caution
+regen = make
+note = clean-dev-dirs' C/C++ rule; weakest marker in this file, offer only when git tracks nothing inside and no CMake/Meson proof was found.
+src = https://github.com/TomPlanche/clean-dev-dirs/blob/main/src/scanner.rs https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs
+
+[project:cpp-index-caches] ccls / clangd index
+eco = cpp
+dir = .ccls-cache
+dir = .clangd
+dir = .cache/clangd
+safe = yes
+regen = reopen the project (re-index)
+note = .clangd is a directory only with old clangd (now it is a config FILE, so test the type); new clangd indexes into .cache/clangd.
+src = tool documentation (not in any studied rule table)
+
+[project:autotools-cache] Autotools caches
+eco = cpp
+dir = autom4te.cache
+dir = .deps
+dir = .libs
+marker = configure.ac
+marker = configure
+marker = Makefile.in
+safe = yes
+regen = autoreconf -i && ./configure && make
+note = Small, listed for completeness.
+src = https://github.com/github/gitignore/blob/main/Autotools.gitignore
+
+[project:platformio] PlatformIO build dir
+eco = embedded
+dir = .pio
+dir = .pioenvs
+dir = .piolibdeps
+marker = platformio.ini
+safe = yes
+regen = pio run
+note = Build output plus downloaded libdeps.
+src = https://github.com/github/gitignore/blob/main/Global/PlatformIO.gitignore
+
+[project:esp-idf-build] ESP-IDF build
+eco = embedded
+dir = build
+dir = managed_components
+marker = sdkconfig
+marker = sdkconfig.defaults
+safe = yes
+regen = idf.py build
+note = build/ also passes the CMakeCache.txt rule; managed_components is re-fetched from dependencies.lock.
+src = https://github.com/github/gitignore/blob/main/community/embedded/esp-idf.gitignore
+
+[project:unity-cache] Unity Library / Temp / Obj / Logs
+eco = unity
+dir = Library
+dir = Temp
+dir = Obj
+dir = Logs
+dir = MemoryCaptures
+marker = Assets/+ProjectSettings/
+safe = yes
+regen = open the project in Unity (full reimport, can take hours)
+note = npkill requires Assets and ProjectSettings as siblings and only takes Library; projclean keys on ProjectSettings; kondo keys on Assembly-CSharp.csproj (misses projects never opened in an IDE); the marker is vital on macOS where ~/Library exists; close the editor first.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/github/gitignore/blob/main/Unity.gitignore
+
+[project:unity-builds] Unity player builds
+eco = unity
+dir = Build
+dir = Builds
+marker = Assets/+ProjectSettings/
+safe = caution
+regen = File > Build
+note = kondo deletes these too, but they can be the shipped deliverable.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/github/gitignore/blob/main/Unity.gitignore
+
+[project:unreal-intermediate] Unreal Intermediate and DDC
+eco = unreal
+dir = Intermediate
+dir = DerivedDataCache
+marker = *.uproject
+safe = yes
+regen = open the project / Generate project files
+note = npkill limits itself to these two (keyed on Config+Content siblings); kondo keys on *.uproject; Plugins/*/Intermediate qualify with *.uplugin as marker.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore
+
+[project:unreal-binaries-saved] Unreal Binaries / Saved / Build
+eco = unreal
+dir = Binaries
+dir = Saved
+dir = Build
+marker = *.uproject
+safe = caution
+regen = rebuild from source (Binaries); none for Saved
+note = kondo deletes all five, but Saved holds SaveGames, Autosaves, Config and Logs, Build holds platform icons and PakBlacklist (the gitignore template keeps those), and prebuilt plugin Binaries cannot be rebuilt without source.
+src = https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore
+
+[project:godot-cache] Godot import cache
+eco = godot
+dir = .godot
+dir = .import
+dir = .mono
+marker = project.godot
+safe = yes
+regen = open the project in Godot (reimport)
+note = .godot is Godot 4, .import and .mono Godot 3; npkill and kondo require project.godot; also holds editor layout state.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/tbillington/kondo/blob/master/kondo-lib/src/lib.rs https://github.com/sigoden/projclean/blob/main/src/main.rs https://github.com/github/gitignore/blob/main/Godot.gitignore
+
+[project:bazel-symlinks] Bazel convenience symlinks
+eco = bazel
+dir = bazel-bin
+dir = bazel-out
+dir = bazel-testlogs
+dir = bazel-*
+marker = MODULE.bazel
+marker = WORKSPACE
+marker = WORKSPACE.bazel
+safe = caution
+regen = bazel build //...
+note = These are SYMLINKS: the bytes live in the output base outside the project (macOS /private/var/tmp/_bazel_$USER/<md5 of workspace path>, Linux ~/.cache/bazel/_bazel_$USER/<md5>), so resolve the link, size the target, attribute it to the project and clean with bazel clean --expunge instead of deleting the link.
+src = https://github.com/github/gitignore/blob/main/community/Bazel.gitignore
+
+[project:pants-buck] Pants / Buck output
+eco = bazel
+dir = .pants.d
+dir = buck-out
+marker = pants.toml
+marker = .buckconfig
+safe = yes
+regen = pants / buck2 build
+note = Pants keeps its big caches in ~/.cache/pants; .pants.d is workdir and logs.
+src = tool documentation (not in any studied rule table)
+
+[project:elm-stuff] Elm build artifacts
+eco = elm
+dir = elm-stuff
+marker = elm.json
+safe = yes
+regen = elm make
+note = npkill requires elm.json.
+src = https://github.com/voidcosmos/npkill/blob/main/src/core/constants/profiles.constants.ts https://github.com/github/gitignore/blob/main/Elm.gitignore
+
+[project:purescript] PureScript output and Spago
+eco = purescript
+dir = .spago
+dir = output
+marker = spago.yaml
+marker = spago.dhall
+safe = yes
+regen = spago build
+note = output is generic, hence the Spago marker.
+src = https://github.com/github/gitignore/blob/main/PureScript.gitignore
+
+[project:lean-lake] Lean Lake dir
+eco = lean
+dir = .lake
+marker = lakefile.lean
+marker = lakefile.toml
+safe = yes
+regen = lake build (lake exe cache get for Mathlib)
+note = Mole purges only .lake/build of each package and keeps .lake/packages checkouts.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/project.sh https://github.com/github/gitignore/blob/main/Lean.gitignore
+
+[project:d-dub] D dub cache
+eco = d
+dir = .dub
+marker = dub.json
+marker = dub.sdl
+safe = yes
+regen = dub build
+note = Per-project build cache.
+src = https://github.com/github/gitignore/blob/main/D.gitignore
+
+[project:crystal-shards] Crystal shards
+eco = crystal
+dir = lib
+marker = shard.yml
+inside = .shards.info
+safe = yes
+regen = shards install
+note = lib is source in most ecosystems; require both the manifest and the shards info file.
+src = tool documentation (not in any studied rule table)
+
+[project:perl-local] Perl build and Carton local
+eco = perl
+dir = blib
+dir = local
+dir = _build
+dir = cover_db
+marker = cpanfile
+marker = Makefile.PL
+marker = Build.PL
+safe = yes
+regen = carton install | perl Makefile.PL && make
+note = local only counts beside a cpanfile.
+src = https://github.com/github/gitignore/blob/main/Perl.gitignore
+
+[project:luarocks-tree] Project-local LuaRocks tree
+eco = lua
+dir = lua_modules
+dir = .luarocks
+marker = *.rockspec
+safe = yes
+regen = luarocks install --only-deps
+note = Created by luarocks init.
+src = tool documentation (not in any studied rule table)
+
+[project:julia-docs-build] Julia docs build
+eco = julia
+dir = docs/build
+marker = Project.toml
+safe = yes
+regen = julia --project=docs docs/make.jl
+note = Julia has no per-project dependency folder (packages and artifacts live in ~/.julia), so this is the only project-local artifact worth a rule.
+src = https://github.com/github/gitignore/blob/main/Julia.gitignore
+
+[project:r-renv] R renv library
+eco = r
+dir = renv/library
+dir = renv/staging
+dir = renv/python
+marker = renv.lock
+safe = yes
+regen = renv::restore()
+note = Often symlinks into the global renv cache, so size the real files only.
+src = tool documentation (not in any studied rule table)
+
+[project:r-packrat] R packrat libraries
+eco = r
+dir = packrat/lib
+dir = packrat/lib-R
+dir = packrat/lib-ext
+dir = packrat/src
+marker = packrat/packrat.lock
+safe = caution
+regen = packrat::restore()
+note = packrat/src holds the source tarballs that restore uses, and old CRAN versions may be gone.
+src = https://github.com/github/gitignore/blob/main/R.gitignore tool documentation (not in any studied rule table)
+
+[project:nextflow-work] Nextflow work dir
+eco = data
+dir = work
+dir = .nextflow
+marker = nextflow.config
+marker = main.nf
+marker = .nextflow.log
+safe = caution
+regen = nextflow run (loses -resume)
+note = Can be hundreds of GB of intermediate files; results in the publishDir may be symlinks into work/, so deleting it can break them.
+src = tool documentation (not in any studied rule table)
+
+[project:dvc-cache] DVC cache
+eco = data
+dir = .dvc/cache
+dir = .dvc/tmp
+marker = .dvc/config
+safe = caution
+regen = dvc pull (only if everything was pushed)
+note = Report only: the cache is the sole copy of any data version that was not pushed to a remote, and with reflink/hardlink/symlink cache types the workspace files share or point at its blocks.
+src = tool documentation (not in any studied rule table)
+
+[project:ml-wandb] Weights & Biases local runs
+eco = ml
+dir = wandb
+inside = latest-run
+inside = debug.log
+inside = run-*/
+safe = caution
+regen = none locally (wandb sync --clean removes synced runs)
+note = Synced runs are safe to drop, offline-run-* folders are the only copy.
+src = tool documentation (not in any studied rule table)
+
+[project:ml-run-logs] MLflow / Lightning / TensorBoard / CatBoost logs
+eco = ml
+dir = mlruns
+dir = lightning_logs
+dir = catboost_info
+safe = caution
+regen = none (re-run training)
+note = Report only: mlruns is the tracking store itself, lightning_logs/version_*/checkpoints hold model weights that may have taken days of GPU time; no studied tool touches them.
+src = tool documentation (not in any studied rule table)
+
+[project:ml-checkpoints] Model checkpoints
+eco = ml
+dir = checkpoints
+inside = *.pt
+inside = *.pth
+inside = *.ckpt
+inside = *.safetensors
+inside = step-*/
+inside = checkpoint-*/
+safe = caution
+regen = none (re-run training)
+note = checkpoints is also a source folder name (API routes), so weight files or step folders must be inside; weights may have taken days of GPU time.
+src = tool documentation (not in any studied rule table)
+
+[project:latex-aux-dirs] LaTeX auxiliary dirs
+eco = latex
+dir = _minted-*
+dir = svg-inkscape
+dir = latex.out
+dir = .texpadtmp
+dir = pythontex-files-*
+marker = *.tex
+safe = yes
+regen = latexmk
+note = Most LaTeX litter is FILES beside the .tex (*.aux, *.log, *.synctex.gz, *.fls, *.fdb_latexmk, *.bbl, *.toc), which need a file rule rather than a directory rule.
+src = https://github.com/github/gitignore/blob/main/TeX.gitignore
+
+[project:direnv-nix] direnv layout dir
+eco = nix
+dir = .direnv
+marker = .envrc
+safe = caution
+regen = direnv reload
+note = Holds layout python venvs and, with nix-direnv, GC roots that keep a dev shell alive in /nix/store (the real bytes are there, freed only by nix-collect-garbage).
+src = https://github.com/github/gitignore/blob/main/Nix.gitignore
+
+[project:cachedir-tag] Any directory with a CACHEDIR.TAG
+eco = generic
+dir = *
+inside = CACHEDIR.TAG
+safe = caution
+regen = depends on the writer named in the tag comment
+note = Generic fallback: valid only if the file starts with "Signature: 8a477f597d28d172789f06886806bc55"; Mole treats it as proof of build output only when the comment names cargo or Swift Package Manager or the dir already has a known target name, because backup users tag Downloads and VM folders with it.
+src = https://github.com/tw93/Mole/blob/main/lib/clean/purge_shared.sh https://github.com/tw93/Mole/blob/main/cmd/analyze/cleanable.go https://bford.info/cachedir/

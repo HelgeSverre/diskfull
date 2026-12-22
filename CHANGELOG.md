@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0
+
+- Catalog scan: about 450 tools and 1000 locations on macOS, Linux and
+  Windows, grouped by category, each with a verdict (`safe`, `check`,
+  `keep`), a note and the tool's cleanup command.
+- Project scan (`diskfull <dir>`): about 140 rules for dependency folders, build
+  output and caches, with the age of each project.
+- Parallel scanner; `getattrlistbulk` on macOS. Sizes are allocated space,
+  hard links count once, mount points are not crossed, cloud-only files are
+  not downloaded.
+- Catch-all rows for unknown apps in the caches, application support and
+  container folders.
+- The catalog scan is stored for 30 minutes; `--refresh` scans again.
+- `--info`, `--flat`, `--safe`, `--older`, `--json`, `--list`, shell
+  completions, and personal catalog files in the config directory.

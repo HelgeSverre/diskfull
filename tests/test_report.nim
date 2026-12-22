@@ -1,0 +1,186 @@
+import std/[os, osproc, strutils, tables, tempfiles, times, unittest]
+import diskfull/[cache, catalog, render, report, scan]
+
+proc fill(path: string, bytes: int) =
+  createDir(parentDir(path))
+  writeFile(path, repeat('x', bytes))
+
+proc duBytes(path: string): int64 =
+  parseBiggestInt(execProcess("du", args = ["-sk", path], options = {poUsePath}).split('\t')[0]) * 1024
+
+proc find(rows: seq[Row], label: string): Row =
+  for r in rows:
+    if r.label == label: return r
+    let hit = find(r.children, label)
+    if hit != nil: return hit
+
+suite "catalog report":
+  setup:
+    let root = createTempDir("diskfull-report-", "")
+    let real = expandFilename(root)
+    fill(real / "caches" / "known" / "blob", 400_000)
+    fill(real / "caches" / "unknown-app" / "blob", 250_000)
+    fill(real / "caches" / "tiny" / "blob", 1000)
+    fill(real / "versions" / "v1" / "bin", 300_000)
+    fill(real / "versions" / "v2" / "bin", 100_000)
+    fill(real / "disk.img", 500_000)
+    var cat: Catalog
+    parseCatalog("""
+[known] Known Tool
+cat = lang
+  @ Cache
+  safe = yes
+  clean = known clean
+  mac = $1/caches/known
+  @ Versions
+  safe = caution
+  each = true
+  mac = $1/versions
+  @ Missing
+  mac = $1/not-there
+
+[image] Image Tool
+cat = vm
+  @ Disk image
+  safe = no
+  mac = $1/disk.img
+
+[generic] Caches
+cat = system
+  @ Other caches
+  safe = yes
+  each = true
+  mac = $1/caches
+""".replace("$1", real), cat, "mac")
+  teardown:
+    removeDir(root)
+
+  test "nested locations are counted once and catch-all rows hold the rest":
+    let s = newScanner()
+    let p = s.plan(cat, ScanCache())
+    s.start(2)
+    s.finish()
+    var sum: Summary
+    let rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1), @[], sum)
+    check sum.bytes == duBytes(real)
+    check sum.rows == 4
+    check find(rows, "Cache").bytes == duBytes(real / "caches" / "known")
+    let other = find(rows, "Caches")
+    check other.detail == "Other caches"
+    check other.bytes == duBytes(real / "caches") - duBytes(real / "caches" / "known")
+    check other.children[0].label == "unknown-app"
+    check find(rows, "known") == nil
+    let versions = find(rows, "Versions")
+    check versions.children.len == 2
+    check versions.children[0].label == "v1"
+    check versions.verdict == vCheck
+    check find(rows, "Image Tool").verdict == vKeep
+    check find(rows, "Missing") == nil
+    check sum.safeBytes == find(rows, "Cache").bytes + other.bytes
+
+  test "filters: size threshold, item limit, safe only, category, flat":
+    let s = newScanner()
+    let p = s.plan(cat, ScanCache())
+    s.start(2)
+    s.finish()
+    var sum: Summary
+    var rows = catalogRows(s, cat, p, Filters(minSize: 280_000, items: 1), @[], sum)
+    check sum.hidden == 1
+    check find(rows, "Caches") == nil
+    check find(rows, "Versions").children.len == 2
+    check find(rows, "Versions").children[1].label == "1 more"
+    sum = Summary()
+    rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1, safeOnly: true), @[], sum)
+    check find(rows, "Versions") == nil and find(rows, "Image Tool") == nil
+    check sum.bytes == sum.safeBytes
+    sum = Summary()
+    rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1), @["vm"], sum)
+    check rows.len == 1 and rows[0].label == "Virtual machines"
+    sum = Summary()
+    rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1, flat: true), @[], sum)
+    check rows.len == 4
+    check rows[0].label == "Image Tool · Disk image"
+    for i in 1 ..< rows.len: check rows[i - 1].bytes >= rows[i].bytes
+
+  test "a stored scan gives the same rows without scanning":
+    let file = real / "scan-cache"
+    let s = newScanner()
+    let p = s.plan(cat, ScanCache())
+    s.start(2)
+    s.finish()
+    cache.save(s, p.splits, file)
+    var sum: Summary
+    let first = catalogRows(s, cat, p, Filters(minSize: 0, items: -1), @[], sum)
+
+    let stored = cache.load(file)
+    check stored.roots.len == 4   # three directories and the image file
+    let s2 = newScanner()
+    let p2 = s2.plan(cat, stored)
+    check p2.fresh == 0 and p2.reused == 3
+    s2.start(2)
+    s2.finish()
+    var sum2: Summary
+    let second = catalogRows(s2, cat, p2, Filters(minSize: 0, items: -1), @[], sum2)
+    check sum2.bytes == sum.bytes
+    check find(second, "Versions").children.len == 2
+    check find(second, "Caches").children[0].label == find(first, "Caches").children[0].label
+
+    check cache.load(file, now = getTime().toUnix + MaxAgeSeconds + 5).roots.len == 0
+    writeFile(file, "garbage\n")
+    check cache.load(file).roots.len == 0
+
+suite "project report":
+  test "projects group their artifacts and --older filters by age":
+    let root = createTempDir("diskfull-projects-", "")
+    defer: removeDir(root)
+    let real = expandFilename(root)
+    fill(real / "new" / "Cargo.toml", 10)
+    fill(real / "new" / "target" / "debug" / "bin", 300_000)
+    fill(real / "old" / "package.json", 10)
+    fill(real / "old" / "node_modules" / "x" / "index.js", 200_000)
+    fill(real / "old" / ".next" / "cache" / "blob", 100_000)
+    createDir(real / "old" / ".git")
+    writeFile(real / "old" / ".git" / "HEAD", "ref")
+    setLastModificationTime(real / "old" / ".git" / "HEAD", getTime() - initDuration(days = 400))
+    var cat: Catalog
+    parseCatalog("""
+[project:node] Node dependencies
+dir = node_modules
+safe = yes
+regen = npm ci
+[project:next] Next.js build output
+dir = .next
+marker = package.json
+safe = caution
+[project:cargo] Cargo target dir
+dir = target
+marker = Cargo.toml
+safe = yes
+""", cat, "mac")
+    var rules: RuleSet
+    for r in cat.rules: rules.addRule(r.dirs, r.markers, r.inside)
+    rules.addSkip(".git")
+    let s = newScanner()
+    s.setRules(rules)
+    s.addSearch(real)
+    s.start(2)
+    s.finish()
+    var sum: Summary
+    var rows = projectRows(s, cat, @[real], Filters(minSize: 0, items: -1), sum)
+    check sum.projects == 2 and sum.rows == 3
+    check rows.len == 2
+    let old = find(rows, "old")
+    check old.children.len == 2
+    check old.children[0].label == "node_modules"
+    check old.children[0].note == "Regenerate: npm ci"
+    check old.age == "13 mo"
+    let fresh = find(rows, "new")
+    check fresh.detail == "target" and fresh.verdict == vSafe and fresh.age == "today"
+    check sum.bytes == duBytes(real / "new" / "target") + duBytes(real / "old" / "node_modules") +
+      duBytes(real / "old" / ".next")
+    sum = Summary()
+    rows = projectRows(s, cat, @[real], Filters(minSize: 0, items: -1, olderDays: 180), sum)
+    check rows.len == 1 and rows[0].label == "old"
+    sum = Summary()
+    rows = projectRows(s, cat, @[real], Filters(minSize: 0, items: -1, safeOnly: true), sum)
+    check find(rows, "old").detail == "node_modules"

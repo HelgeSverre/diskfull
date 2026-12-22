@@ -1,0 +1,221 @@
+[npm] npm
+cat = js
+about = The default package manager bundled with Node.js for installing JavaScript libraries.
+
+  @ Rest of the npm cache folder
+  kind = cache
+  safe = yes
+  note = What the separate npm entries do not cover: binaries cached by packages' install scripts (such as sentry-cli and node-sass) and signing metadata; downloaded again on the next install.
+  mac = ~/.npm
+  linux = ~/.npm
+  win = %LOCALAPPDATA%\npm-cache
+  win = %APPDATA%\npm-cache
+  src = verified on macOS 15.6, 2026-12-22; retitled to the remainder, npm cache clean only empties _cacache
+
+[volta] Volta
+cat = runtime
+about = Fast, reliable JavaScript toolchain manager that automatically uses correct versions per-project.
+
+  @ Shims and toolchain settings
+  kind = data
+  safe = caution
+  note = What the separate Volta entries do not cover: the node/npm/yarn shims, the default toolchain choice and global package links; deleting them breaks Volta until it is set up again.
+  mac = ~/.volta
+  linux = ~/.volta
+  win = %LOCALAPPDATA%\Volta
+  src = verified on macOS 15.6, 2026-12-22; retitled to the remainder, volta list is not a cleanup command
+
+[asdf] asdf
+cat = runtime
+about = Unified version manager supporting 500+ tools/languages through plugins.
+
+  @ Installed Versions
+  kind = data
+  safe = caution
+  note = Delete specific versions via asdf uninstall. Don't delete entire folder unless you want to start fresh.
+  mac = ~/.asdf
+  linux = ~/.asdf
+  win = %USERPROFILE%\.asdf
+
+[cargo] Cargo (Rust)
+cat = lang
+about = The official build tool and package manager for Rust programming language.
+
+  @ Rest of the registry folder
+  kind = cache
+  safe = yes
+  note = What the separate registry entries (.crate files, sources, index) do not cover, normally only small marker files; Cargo recreates them.
+  mac = ~/.cargo/registry
+  linux = ~/.cargo/registry
+  win = %USERPROFILE%\.cargo\registry
+  src = verified on macOS 15.6, 2026-12-22; retitled to the remainder
+
+[gem] RubyGems
+cat = lang
+about = The standard package manager for Ruby libraries.
+
+  @ Credentials and other files in ~/.gem
+  kind = state
+  safe = no
+  note = What the separate RubyGems entries do not cover; RubyGems keeps your push API key here (credentials).
+  mac = ~/.gem
+  linux = ~/.gem
+  win = %USERPROFILE%\.gem
+  src = verified on macOS 15.6, 2026-12-22; remainder excludes installed gems and spec cache, but is where RubyGems stores credentials
+
+[vscode] VS Code
+cat = ide
+about = Free, popular code editor by Microsoft with extensive extension ecosystem.
+
+  @ Caches
+  kind = cache
+  safe = caution
+  note = Cache is safe. Extensions will need reinstall if deleted. workspaceStorage can be cleared but loses per-project state.
+  clean = code --list-extensions
+  mac = ~/Library/Caches/com.microsoft.VSCode
+  linux = ~/.cache/Code
+  win = %LOCALAPPDATA%\Code\Cache
+
+[android-sdk] Android SDK
+cat = mobile
+about = Google's SDK required for building Android applications.
+
+  @ Command-line tools, platform-tools and licences
+  kind = versions
+  safe = caution
+  note = What the separate SDK entries do not cover: cmdline-tools, platform-tools (adb), the old tools folder, skins and accepted licences; reinstalled with Android Studio's SDK Manager.
+  mac = ~/Library/Android/sdk
+  linux = ~/Android/Sdk
+  linux = ~/Android/sdk
+  win = %LOCALAPPDATA%\Android\Sdk
+  src = verified on macOS 15.6, 2026-12-22; retitled to the remainder
+
+[mise] mise (rtx)
+cat = runtime
+about = Modern, fast replacement for asdf that manages multiple language runtimes.
+
+  @ Installed Versions
+  kind = data
+  safe = caution
+  note = Cache is safe. Installs - only delete unused versions.
+  mac = ~/.local/share/mise/installs
+  linux = ~/.local/share/mise/installs
+  win = %LOCALAPPDATA%\mise\installs
+
+[sdkman] SDKMAN!
+cat = runtime
+about = Version manager for Java, Kotlin, Gradle, and other JVM tools.
+
+  @ SDK Candidates
+  kind = data
+  safe = caution
+  note = Archives are safe. Candidates - delete unused JDK/tool versions.
+  mac = ~/.sdkman/candidates
+  linux = ~/.sdkman/candidates
+  each = true
+
+[uv] uv
+cat = lang
+about = Blazing fast (10-100x) replacement for pip, made by Astral (creators of Ruff).
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Safe to delete. Packages re-download on next install.
+  clean = uv cache clean
+  mac = ~/Library/Caches/uv
+  linux = ~/.cache/uv
+  win = %LOCALAPPDATA%\uv\cache
+
+[poetry] Poetry
+cat = lang
+about = Modern Python dependency manager with lock files and virtual env management.
+
+  @ Cache
+  kind = cache
+  safe = caution
+  note = Cache is safe. Virtualenvs - delete for projects you don't work on.
+  clean = poetry cache clear --all pypi
+  mac = ~/Library/Caches/pypoetry
+  linux = ~/.cache/pypoetry
+  win = %LOCALAPPDATA%\pypoetry\Cache
+
+[bazel] Bazel
+cat = build
+about = Google's polyglot build system used for large monorepos (Android, TensorFlow, etc.).
+
+  @ Output Base
+  kind = cache
+  safe = yes
+  note = Safe but will cause full rebuild. Very slow for large projects.
+  clean = bazel clean --expunge
+  mac = ~/.cache/bazel
+  linux = ~/.cache/bazel
+  win = %LOCALAPPDATA%\bazel
+
+[fastlane] Fastlane
+cat = mobile
+about = Automation tool for iOS/Android app deployment and screenshots.
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Safe to delete. May need to re-authenticate with App Store Connect.
+  clean = fastlane spaceship cleanup
+  mac = ~/.fastlane
+  linux = ~/.fastlane
+
+[expo] Expo
+cat = mobile
+about = Framework and platform for building React Native apps with managed workflow.
+
+  @ Caches and sign-in state
+  kind = state
+  safe = caution
+  note = Version, schema and native module caches plus state.json with CLI settings and the Expo sign-in; deleting signs you out.
+  mac = ~/.expo
+  linux = ~/.expo
+  win = %USERPROFILE%\.expo
+  src = verified on macOS 15.6, 2026-12-22; state.json is not a cache, and expo prebuild --clean regenerates project folders instead
+
+[metro] Metro Bundler
+cat = mobile
+about = Facebook's JavaScript bundler used by React Native.
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Safe - Metro rebuilds cache on next start.
+  clean = npx react-native start --reset-cache
+  mac = /tmp/metro-*
+  mac = /tmp/haste-map-*
+  linux = /tmp/metro-*
+  linux = /tmp/haste-map-*
+  win = %TEMP%\metro-*
+
+[chrome] Google Chrome
+cat = misc
+about = Google's web browser - caches websites, images, scripts for faster loading.
+
+  @ Other profile caches
+  kind = cache
+  safe = yes
+  note = What the separate Chrome entries do not cover in the cache folder (per-profile Storage, image cache and similar); Chrome recreates it.
+  mac = ~/Library/Caches/Google/Chrome
+  linux = ~/.cache/google-chrome
+  win = %LOCALAPPDATA%\Google\Chrome\User Data\Default\Cache
+  src = verified on macOS 15.6, 2026-12-22; retitled to the remainder, profile data is not under this path
+
+[haskell-stack] Stack (Haskell)
+cat = lang
+about = Cross-platform build tool for Haskell that handles dependencies and GHC versions.
+
+  @ Stack Root
+  kind = data
+  safe = caution
+  note = Very large (10GB+). Can delete old GHC versions and snapshots you don't use. Full deletion causes massive re-download.
+  clean = stack purge
+  mac = ~/.stack
+  linux = ~/.stack
+  win = %LOCALAPPDATA%\Programs\stack
+

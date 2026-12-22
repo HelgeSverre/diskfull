@@ -1,0 +1,173 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.target }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            target: macos
+            exe: ""
+            extra: ""
+            nim_url: https://nim-lang.org/download/nim-2.2.8-macosx_arm64.tar.xz
+          - os: macos-15
+            arch: x86_64
+            target: macos
+            exe: ""
+            extra: "--cpu:amd64 --passC:'-arch x86_64' --passL:'-arch x86_64'"
+            nim_url: https://nim-lang.org/download/nim-2.2.8-macosx_arm64.tar.xz
+          - os: ubuntu-latest
+            arch: x86_64
+            target: linux
+            exe: ""
+            extra: ""
+            nim_url: https://nim-lang.org/download/nim-2.2.8-linux_x64.tar.xz
+          - os: ubuntu-24.04-arm
+            arch: arm64
+            target: linux
+            exe: ""
+            extra: ""
+            nim_url: https://nim-lang.org/download/nim-2.2.8-linux_arm64.tar.xz
+          - os: windows-latest
+            arch: x86_64
+            target: windows
+            exe: ".exe"
+            extra: ""
+            nim_url: https://nim-lang.org/download/nim-2.2.8_x64.zip
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nim
+        shell: bash
+        run: |
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            curl -fsSL "${{ matrix.nim_url }}" -o nim.zip
+            powershell -Command "Expand-Archive -Path nim.zip -DestinationPath ."
+          else
+            curl -fsSL "${{ matrix.nim_url }}" -o nim.tar.xz
+            tar -xf nim.tar.xz
+          fi
+          echo "$(pwd)/nim-2.2.8/bin" >> "$GITHUB_PATH"
+
+      - name: Tests
+        shell: bash
+        run: nimble test
+
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p dist
+          nim c -d:release --opt:speed ${{ matrix.extra }} \
+            -o:dist/diskfull-${{ matrix.target }}-${{ matrix.arch }}${{ matrix.exe }} diskfull.nim
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          bin="dist/diskfull-${{ matrix.target }}-${{ matrix.arch }}${{ matrix.exe }}"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            [[ "$("$bin" --version | tr -d '\r')" == "diskfull ${GITHUB_REF_NAME#v}" ]]
+          else
+            "$bin" --version | tr -d '\r' | grep -qE "^diskfull [0-9]+\.[0-9]+\.[0-9]+$"
+          fi
+          "$bin" --list --no-icons > smoke_list.txt
+          grep -Eq "[0-9]+ locations · [0-9]+ project rules" smoke_list.txt
+          mkdir -p smoke/app/node_modules/pkg
+          echo '{}' > smoke/app/package.json
+          head -c 300000 /dev/urandom > smoke/app/node_modules/pkg/index.js
+          "$bin" smoke --all --no-icons > smoke_projects.txt
+          cat smoke_projects.txt
+          grep -q "node_modules" smoke_projects.txt
+          grep -Eq "1 director(y|ies) of 1 project" smoke_projects.txt
+
+      - name: Archive (Homebrew / installers)
+        shell: bash
+        run: |
+          mkdir -p archive
+          cp dist/diskfull-${{ matrix.target }}-${{ matrix.arch }}${{ matrix.exe }} archive/diskfull
+          tar -czf diskfull-${{ matrix.target }}-${{ matrix.arch }}.tar.gz -C archive diskfull
+          # Informational SHA (shasum on macOS, sha256sum on Linux, none on Windows).
+          (command -v shasum >/dev/null && shasum -a 256 diskfull-${{ matrix.target }}-${{ matrix.arch }}.tar.gz) \
+            || (command -v sha256sum >/dev/null && sha256sum diskfull-${{ matrix.target }}-${{ matrix.arch }}.tar.gz) \
+            || true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diskfull-${{ matrix.target }}-${{ matrix.arch }}
+          path: dist/diskfull-${{ matrix.target }}-${{ matrix.arch }}${{ matrix.exe }}
+          if-no-files-found: error
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: diskfull-${{ matrix.target }}-${{ matrix.arch }}-archive
+          path: diskfull-${{ matrix.target }}-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Homebrew formula
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${HOMEBREW_TAP_TOKEN:-}" ]]; then
+            echo "HOMEBREW_TAP_TOKEN is not set, skipping the tap update"
+            exit 0
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          sha_macos_arm64="$(shasum -a 256 dist/diskfull-macos-arm64.tar.gz   | awk '{print $1}')"
+          sha_macos_x64="$(shasum -a 256 dist/diskfull-macos-x86_64.tar.gz  | awk '{print $1}')"
+          sha_linux_x64="$(shasum -a 256 dist/diskfull-linux-x86_64.tar.gz  | awk '{print $1}')"
+          sha_linux_arm64="$(shasum -a 256 dist/diskfull-linux-arm64.tar.gz | awk '{print $1}')"
+          tmp="$(mktemp -d)"
+          git clone --quiet --depth 1 \
+            "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/HelgeSverre/homebrew-tap.git" \
+            "$tmp/tap"
+          bash scripts/render-formula.sh "$version" "$sha_macos_arm64" "$sha_macos_x64" \
+            "$sha_linux_x64" "$sha_linux_arm64" > "$tmp/tap/Formula/diskfull.rb"
+          cd "$tmp/tap"
+          if git diff --quiet; then
+            echo "Formula already up to date for v${version}"
+            exit 0
+          fi
+          git add Formula/diskfull.rb
+          git -c user.name="diskfull-release-bot" \
+              -c user.email="diskfull-release-bot@users.noreply.github.com" \
+              commit -m "Update diskfull formula to ${GITHUB_REF_NAME}"
+          git push --quiet origin main

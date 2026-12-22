@@ -1,0 +1,1640 @@
+[xcode] Xcode
+cat = ide
+about = Apple's IDE for macOS/iOS development; its build products, simulators and device support files are the largest developer disk consumers on a Mac.
+
+  @ DerivedData (build products, indexes, module caches)
+  kind = cache
+  safe = yes
+  note = Every project rebuilds from scratch and re-indexes on next open; children are one folder per project plus shared *.noindex caches (ModuleCache.noindex, SymbolCache.noindex, CompilationCache.noindex, SDKStatCaches.noindex).
+  mac = ~/Library/Developer/Xcode/DerivedData
+  each = true
+  src = verified locally; location can be moved with `defaults read com.apple.dt.Xcode IDECustomDerivedDataLocation` (absolute or project-relative), which the tool should read
+
+  @ Archives (.xcarchive from Product > Archive)
+  kind = data
+  safe = caution
+  note = Loses the archived builds and their dSYMs, which are needed to symbolicate crash logs of shipped versions and to re-export old builds.
+  mac = ~/Library/Developer/Xcode/Archives
+  each = true
+  src = https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases ; override key IDECustomDistributionArchivesLocation in com.apple.dt.Xcode
+
+  @ iOS DeviceSupport (symbols copied from connected devices)
+  kind = cache
+  safe = yes
+  note = One folder per device model + OS build (2-6 GB each); re-copied from the device the next time it is connected ("Preparing device for development").
+  mac = ~/Library/Developer/Xcode/iOS DeviceSupport
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ watchOS / tvOS / visionOS / macOS DeviceSupport
+  kind = cache
+  safe = yes
+  note = Same as iOS DeviceSupport for other device families; re-created on next connection.
+  mac = ~/Library/Developer/Xcode/watchOS DeviceSupport
+  mac = ~/Library/Developer/Xcode/tvOS DeviceSupport
+  mac = ~/Library/Developer/Xcode/visionOS DeviceSupport
+  mac = ~/Library/Developer/Xcode/macOS DeviceSupport
+  each = true
+  src = naming verified against the local "iOS DeviceSupport" sibling; these four were absent on the test Mac
+
+  @ Developer disk images (DDI)
+  kind = cache
+  safe = yes
+  note = Personalized developer disk images mounted on devices for debugging; re-downloaded/re-created by Xcode when missing.
+  mac = ~/Library/Developer/DeveloperDiskImages
+  mac = /Library/Developer/DeveloperDiskImages
+  mac = /Library/Developer/CoreDevice/CandidateDDIs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ DVTDownloads (component download staging)
+  kind = downloads
+  safe = yes
+  note = Staging area for Xcode component downloads (Assets, Personalization); anything in flight is downloaded again.
+  mac = ~/Library/Developer/DVTDownloads
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Simulator devices (user data of every simulator)
+  kind = data
+  safe = caution
+  note = Deletes installed apps and data inside simulators; `simctl delete unavailable` only removes devices whose runtime is gone, `erase all` resets contents but keeps devices.
+  clean = xcrun simctl delete unavailable
+  mac = ~/Library/Developer/CoreSimulator/Devices
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Simulator caches and temp
+  kind = cache
+  safe = yes
+  note = CoreSimulator caches and temp files; regenerated when simulators boot.
+  mac = ~/Library/Developer/CoreSimulator/Caches
+  mac = ~/Library/Developer/CoreSimulator/Temp
+  mac = ~/Library/Logs/CoreSimulator
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Simulator dyld shared caches
+  kind = cache
+  safe = yes
+  note = Per-runtime dyld shared caches built for the host OS build (several GB per runtime); rebuilt on next simulator boot, which is slow once.
+  mac = /Library/Developer/CoreSimulator/Caches/dyld
+  mac = ~/Library/Developer/CoreSimulator/Caches/dyld
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Simulator runtimes (iOS/watchOS/tvOS/visionOS platform images)
+  kind = versions
+  safe = caution
+  note = Each runtime is a 5-9 GB disk image that must be downloaded again to run that OS version; the Volumes/* and Cryptex mount points are read-only mounts of these images, so a scanner must not cross them (st_dev differs) or it double counts.
+  mac = /Library/Developer/CoreSimulator/Images
+  mac = /Library/Developer/CoreSimulator/Cryptex/Images
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_watchOSSimulatorRuntime
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_tvOSSimulatorRuntime
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_xrOSSimulatorRuntime
+  mac = /Library/Developer/CoreSimulator/Profiles/Runtimes
+  mac = ~/Library/Developer/CoreSimulator/Profiles/Runtimes
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ SwiftUI Previews simulators
+  kind = cache
+  safe = yes
+  note = Dedicated simulator device set used by Xcode Previews; recreated the next time a preview runs.
+  clean = xcrun simctl --set previews delete all
+  mac = ~/Library/Developer/Xcode/UserData/Previews
+  src = verified locally; `xcrun simctl help` (--set previews)
+
+  @ XCTestDevices (cloned simulators for parallel testing)
+  kind = cache
+  safe = yes
+  note = Simulator clones created for parallel test runs; recreated on the next parallel test.
+  clean = xcrun simctl --set testing delete all
+  mac = ~/Library/Developer/XCTestDevices
+  src = verified locally; `xcrun simctl help` (--set testing)
+
+  @ XCPGDevices (Playground simulators)
+  kind = cache
+  safe = yes
+  note = Simulator devices backing Xcode Playgrounds; recreated when a playground runs.
+  mac = ~/Library/Developer/XCPGDevices
+  src = verified locally (path)
+
+  @ Documentation cache and index
+  kind = cache
+  safe = yes
+  note = Downloaded developer documentation and its search index; fetched and re-indexed when the documentation window is opened again.
+  mac = ~/Library/Developer/Xcode/DocumentationCache
+  mac = ~/Library/Developer/Xcode/DocumentationIndex
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_AppleDeveloperDocumentation
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Xcode app caches
+  kind = cache
+  safe = yes
+  note = HTTP cache, WebKit data and test-report cache of Xcode and xcodebuild; rebuilt on use.
+  mac = ~/Library/Caches/com.apple.dt.Xcode
+  mac = ~/Library/Caches/com.apple.dt.xcodebuild
+  mac = ~/Library/Caches/com.apple.dt.instruments
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Products (Organizer data for distributed apps)
+  kind = cache
+  safe = caution
+  note = Organizer data per bundle id (version list, app icons, downloaded crash and metric reports); fetched again from App Store Connect, but reports Apple no longer keeps are lost.
+  mac = ~/Library/Developer/Xcode/Products
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 ; folders hold Info.json (name, productVersions) and per-version appicon.png, not built products
+
+  @ IB Support and editor history
+  kind = cache
+  safe = yes
+  note = Interface Builder simulator device set and editor interactivity history; regenerated.
+  mac = ~/Library/Developer/Xcode/UserData/IB Support
+  mac = ~/Library/Developer/Xcode/UserData/IDEEditorInteractivityHistory
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Device logs
+  kind = logs
+  safe = yes
+  note = Crash logs and device logs pulled from connected iOS devices via Devices and Simulators; the copy on the device is unaffected.
+  mac = ~/Library/Developer/Xcode/iOS Device Logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Clang / Swift module caches outside DerivedData
+  kind = cache
+  safe = yes
+  note = Implicit module cache used by command-line clang/swift builds; rebuilt on the next compile.
+  mac = /private/var/folders/*/*/C/clang
+  mac = /private/var/folders/*/*/C/org.llvm.clang
+  mac = /private/var/folders/*/*/C/org.llvm.clang.*
+  mac = /private/var/folders/*/*/C/com.apple.DeveloperTools
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Metal toolchain asset
+  kind = versions
+  safe = caution
+  note = Separately downloaded Metal shader toolchain (Xcode 26+); needed to compile .metal files and re-downloadable with `xcodebuild -downloadComponent MetalToolchain`.
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Xcode.app copies
+  kind = versions
+  safe = caution
+  note = Each Xcode install is 10-20 GB on disk; old or beta copies (Xcode-beta.app, Xcode_15.4.app, copies managed by `xcodes` in /Applications) are only needed for projects pinned to that version.
+  mac = /Applications/Xcode.app
+  mac = /Applications/Xcode-beta.app
+  mac = /Applications/Xcode*.app
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Command Line Tools
+  kind = versions
+  safe = caution
+  note = Standalone compilers, git and SDKs (2-5 GB, several MacOSX*.sdk copies under SDKs/); Homebrew and most build tools break until `xcode-select --install` is run again.
+  mac = /Library/Developer/CommandLineTools
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Additional toolchains
+  kind = versions
+  safe = caution
+  note = Swift.org snapshot toolchains (.xctoolchain, several GB each) installed alongside Xcode; delete the ones no longer selected.
+  mac = ~/Library/Developer/Toolchains
+  mac = /Library/Developer/Toolchains
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 ; the one installed toolchain is 4.9 GB
+
+  @ Instruments traces
+  kind = data
+  safe = caution
+  note = .trace bundles saved by Instruments are often gigabytes and have no fixed location (wherever the user saved them, commonly ~/Desktop or ~/Documents); find them by extension, do not delete automatically.
+  mac = ~/Desktop/*.trace
+  mac = ~/Documents/*.trace
+  src = no fixed directory exists; extension-based search is the only reliable method
+
+[swiftpm] Swift Package Manager
+cat = build
+about = Swift's package manager, used by Xcode and `swift build`; it keeps bare clones of every dependency repository and downloaded binary artifacts.
+
+  @ Global package cache
+  kind = cache
+  safe = yes
+  note = Cached git clones, manifests and binary artifacts of dependencies; packages are fetched again on the next resolve.
+  clean = swift package purge-cache
+  mac = ~/Library/Caches/org.swift.swiftpm
+  linux = ~/.cache/org.swift.swiftpm
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Swift SDKs
+  kind = versions
+  safe = caution
+  note = Installed cross-compilation Swift SDKs (static Linux, WASM, Android); SDKs must be reinstalled with `swift sdk install`.
+  mac = ~/Library/org.swift.swiftpm/swift-sdks
+  linux = ~/.swiftpm/swift-sdks
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 ; path holds only SDKs (empty here); configuration is a sibling folder
+
+[ios-backups] iPhone and iPad backups
+cat = backups
+about = Local backups of iOS/iPadOS devices made by Finder (or iTunes on Windows), one folder per device, often tens of gigabytes each.
+
+  @ Device backups
+  kind = backups
+  safe = no
+  note = Permanently loses the local backup of that device (messages, photos, app data) unless an iCloud backup also exists; folders are named by device UDID.
+  clean = Finder > device > Manage Backups (no CLI)
+  mac = ~/Library/Application Support/MobileSync/Backup
+  win = %APPDATA%\Apple Computer\MobileSync\Backup
+  win = %USERPROFILE%\Apple\MobileSync\Backup
+  each = true
+  src = https://support.apple.com/en-us/108809 ; the directory is TCC-protected on macOS (needs Full Disk Access) and was absent on the test Mac
+
+  @ Downloaded iOS firmware (IPSW)
+  kind = downloads
+  safe = yes
+  note = Firmware files Finder/iTunes downloaded to update or restore a device; downloaded again when needed.
+  mac = ~/Library/iTunes/iPhone Software Updates
+  mac = ~/Library/iTunes/iPad Software Updates
+  mac = ~/Library/iTunes/iPod Software Updates
+  win = %APPDATA%\Apple Computer\iTunes\iPhone Software Updates
+  win = %APPDATA%\Apple Computer\iTunes\iPad Software Updates
+  src = long-standing documented location; absent on the test Mac (no device restored)
+
+  @ Apple Configurator firmware cache
+  kind = downloads
+  safe = yes
+  note = IPSW files cached by Apple Configurator for restoring devices; re-downloaded when a restore needs them.
+  mac = ~/Library/Group Containers/K36BKF7T3D.group.com.apple.configurator/Library/Caches/Firmware
+  mac = ~/Library/Containers/com.apple.configurator.ui
+  src = https://support.apple.com/guide/apple-configurator-mac/welcome/mac ; not installed on the test Mac
+
+  @ Device update staging (MobileDevice)
+  kind = downloads
+  safe = yes
+  note = Software images staged by the system for updating/restoring Apple devices over USB (also used for Apple silicon DFU restores).
+  mac = ~/Library/MobileDevice/Software Images
+  mac = /private/var/db/MobileDevice
+  src = ~/Library/MobileDevice verified locally; sub-path from community documentation
+
+[apple-mail] Apple Mail
+cat = app
+about = The built-in macOS mail client; it stores a full local copy of every message and attachment for each account.
+
+  @ Mail store (messages and attachments)
+  kind = data
+  safe = no
+  note = Local message store and index (V10 on current macOS); IMAP/Exchange mail re-syncs from the server but "On My Mac" mailboxes and rules are lost.
+  mac = ~/Library/Mail
+  src = verified locally (exists, EPERM without Full Disk Access)
+
+  @ Mail Downloads (attachments opened from Mail)
+  kind = cache
+  safe = yes
+  note = Copies of attachments that were opened or quick-looked; the originals stay in the message.
+  mac = ~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads
+  src = Apple Mail behaviour documented in Storage settings ("Mail"); container is TCC-protected
+
+[messages] Messages
+cat = app
+about = The macOS iMessage/SMS client; received photos, videos and files are stored locally as attachments.
+
+  @ Attachments
+  kind = data
+  safe = no
+  note = Photos, videos and files received or sent in conversations; with Messages in iCloud on they can be re-downloaded, otherwise they are gone and the chat shows broken attachments.
+  mac = ~/Library/Messages/Attachments
+  src = ~/Library/Messages verified locally (EPERM without Full Disk Access); Storage settings > Messages
+
+  @ Message database
+  kind = data
+  safe = no
+  note = chat.db and its WAL hold the full conversation history.
+  mac = ~/Library/Messages
+  src = verified locally
+
+[photos] Photos
+cat = media
+about = Apple's photo library app; the library package holds originals, edits, thumbnails and machine-learning analysis data.
+
+  @ Photos library
+  kind = data
+  safe = no
+  note = The user's photos and videos; with iCloud Photos and "Optimize Mac Storage" originals may be cloud-only, but never delete this.
+  mac = ~/Pictures/Photos Library.photoslibrary
+  mac = ~/Pictures/*.photoslibrary
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Library derivatives (thumbnails, renders)
+  kind = cache
+  safe = caution
+  note = Thumbnails and rendered derivatives inside the library; Photos regenerates them but doing so needs the originals and a long background pass, so report rather than clean.
+  mac = ~/Pictures/Photos Library.photoslibrary/resources/derivatives
+  mac = ~/Pictures/Photos Library.photoslibrary/resources/renders
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Photo analysis caches
+  kind = cache
+  safe = yes
+  note = Caches of the photo/media analysis daemons (faces, scenes, Visual Look Up); rebuilt by background analysis.
+  mac = ~/Library/Containers/com.apple.photoanalysisd/Data/Library/Caches
+  mac = ~/Library/Containers/com.apple.mediaanalysisd/Data/Library/Caches
+  mac = ~/Library/Containers/com.apple.Photos/Data/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Photo Booth library
+  kind = data
+  safe = no
+  note = Pictures and clips taken with Photo Booth.
+  mac = ~/Pictures/Photo Booth Library
+  src = verified on macOS 15.6, 2026-12-22
+
+[apple-music] Music
+cat = media
+about = Apple's music player (successor of iTunes); holds the local music library, Apple Music downloads and a streaming cache.
+
+  @ Media folder (library files and downloads)
+  kind = data
+  safe = no
+  note = Imported music and Apple Music downloads; purchased/subscription tracks can be downloaded again, ripped or imported files cannot.
+  mac = ~/Music/Music/Media.localized
+  mac = ~/Music/iTunes/iTunes Media
+  win = %USERPROFILE%\Music\iTunes\iTunes Media
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Streaming and artwork cache
+  kind = cache
+  safe = yes
+  note = Cached streams, store pages and album artwork; refetched while browsing or playing.
+  mac = ~/Library/Caches/com.apple.Music
+  mac = ~/Library/Containers/com.apple.AMPArtworkAgent/Data/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22 ; dropped com.apple.AppleMediaServices, a store-wide media services cache (DynamicUI, Engagement, Metrics), not Music data
+
+[apple-tv] Apple TV app
+cat = media
+about = Apple's video app; downloaded movies and shows are stored in the user's Movies folder.
+
+  @ Downloaded movies and shows
+  kind = downloads
+  safe = caution
+  note = Downloaded purchases and rentals; purchases can be downloaded again, home videos added by hand cannot.
+  mac = ~/Movies/TV/Media.localized
+  src = verified on macOS 15.6, 2026-12-22
+
+[podcasts] Podcasts
+cat = media
+about = Apple's podcast player; downloaded episodes are kept in a group container.
+
+  @ Downloaded episodes
+  kind = downloads
+  safe = yes
+  note = Downloaded episodes; they can be streamed or downloaded again as long as the feed still lists them.
+  clean = Podcasts > Settings > Advanced / "Remove Downloads" (no CLI)
+  mac = ~/Library/Group Containers/243LU875E5.groups.com.apple.podcasts/Library/Cache
+  src = verified locally (path); https://support.apple.com/guide/podcasts/welcome/mac
+
+  @ Podcasts database and artwork
+  kind = state
+  safe = caution
+  note = Library database (subscriptions, play positions) and artwork caches; the database syncs through iCloud if sync is on.
+  mac = ~/Library/Group Containers/243LU875E5.groups.com.apple.podcasts/Documents
+  mac = ~/Library/Group Containers/243LU875E5.groups.com.apple.podcasts/Library/Caches
+  mac = ~/Library/Containers/com.apple.podcasts/Data/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22
+
+[books] Books
+cat = media
+about = Apple's e-book and audiobook reader; downloaded books and imported PDFs/EPUBs live in sandbox containers.
+
+  @ Books and audiobooks
+  kind = data
+  safe = no
+  note = Downloaded store books plus PDFs/EPUBs the user imported; imported files exist only here unless iCloud Books sync is on.
+  mac = ~/Library/Containers/com.apple.BKAgentService/Data/Documents/iBooks
+  mac = ~/Library/Mobile Documents/iCloud~com~apple~iBooks/Documents
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Books caches
+  kind = cache
+  safe = yes
+  note = Cover art and store caches; refetched.
+  mac = ~/Library/Containers/com.apple.iBooksX/Data/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22
+
+[garageband-logic] GarageBand and Logic Pro content
+cat = media
+about = Apple's music production apps; their sound libraries, loops and instrument samples can exceed 70 GB and stay behind after the apps are deleted.
+
+  @ GarageBand sound library and lessons
+  kind = downloads
+  safe = caution
+  note = Instruments, lessons and Learn to Play content; re-downloadable from GarageBand > Sound Library, and safe to remove if the app is no longer used.
+  mac = /Library/Application Support/GarageBand
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logic / MainStage sound library
+  kind = downloads
+  safe = caution
+  note = Sampler instruments, Alchemy samples, drum kits and patches (up to ~70 GB); re-downloadable via Logic Pro > Sound Library > Download All Available Sounds, and can be relocated to an external drive.
+  mac = /Library/Application Support/Logic
+  src = verified locally; Apple support article "Free up storage space on your Mac" / app Sound Library menu (URL not verified)
+
+  @ Apple Loops
+  kind = downloads
+  safe = caution
+  note = Loop library shared by GarageBand, Logic and MainStage; re-downloadable from the apps' Sound Library menu.
+  mac = /Library/Audio/Apple Loops
+  mac = /Library/Audio/Apple Loops Index
+  mac = ~/Library/Audio/Apple Loops
+  src = verified locally (first path); Apple support article "Free up storage space on your Mac" / app Sound Library menu (URL not verified)
+
+  @ Impulse responses (Space Designer)
+  kind = downloads
+  safe = caution
+  note = Reverb impulse responses installed with Logic/GarageBand content; reinstalled through the Sound Library.
+  mac = /Library/Audio/Impulse Responses
+  src = verified locally
+
+  @ User projects, patches and samples
+  kind = data
+  safe = no
+  note = The user's own projects, bounces, sampler instruments and channel strip settings.
+  mac = ~/Music/GarageBand
+  mac = ~/Music/Logic
+  mac = ~/Music/Audio Music Apps
+  src = verified on macOS 15.6, 2026-12-22
+
+[imovie-fcp] iMovie and Final Cut Pro
+cat = media
+about = Apple's video editors; libraries hold imported media plus large regenerable render, proxy and optimized-media files.
+
+  @ iMovie library
+  kind = data
+  safe = no
+  note = Imported footage and projects; only the "Render Files" inside can be deleted safely, from iMovie > Settings > Render Files > Delete.
+  clean = iMovie > Settings > Render Files > Delete
+  mac = ~/Movies/iMovie Library.imovielibrary
+  mac = ~/Movies/iMovie Theater.theater
+  src = default location per iMovie documentation (URL not verified); absent on the test Mac
+
+  @ Final Cut Pro libraries
+  kind = data
+  safe = no
+  note = .fcpbundle libraries hold original media; render files, optimized and proxy media inside are regenerable via File > Delete Generated Library Files.
+  clean = Final Cut Pro > File > Delete Generated Library Files
+  mac = ~/Movies/*.fcpbundle
+  each = true
+  src = https://support.apple.com/guide/final-cut-pro/welcome/mac ; libraries can live anywhere, ~/Movies is the default
+
+  @ Final Cut backups and Motion templates
+  kind = backups
+  safe = caution
+  note = Automatic library database backups (no media) and installed Motion templates; old backups can go once projects are finished.
+  mac = ~/Movies/Final Cut Backups.localized
+  mac = ~/Movies/Motion Templates.localized
+  src = https://support.apple.com/guide/final-cut-pro/welcome/mac
+
+  @ iMovie / Final Cut app caches
+  kind = cache
+  safe = yes
+  note = Thumbnail and waveform caches in the app containers; rebuilt on open.
+  mac = ~/Library/Containers/com.apple.iMovieApp/Data/Library/Caches
+  mac = ~/Library/Containers/com.apple.FinalCut/Data/Library/Caches
+  src = verified locally (iMovie); Final Cut not installed
+
+[voice-memos] Voice Memos
+cat = media
+about = Apple's audio recorder; recordings sync through iCloud and are stored in a group container.
+
+  @ Recordings
+  kind = data
+  safe = no
+  note = The user's recordings (.m4a/.qta) and their database.
+  mac = ~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings
+  mac = ~/Library/Application Support/com.apple.voicememos/Recordings
+  src = group container verified locally (EPERM without Full Disk Access); second path is the macOS 10.14-13 location
+
+[icloud-drive] iCloud Drive
+cat = cloud
+about = Apple's file sync service; files that are downloaded (not "evicted") take local space, and the sync daemon keeps its own databases and caches.
+
+  @ Local copies of iCloud Drive files
+  kind = data
+  safe = no
+  note = Synced documents of iCloud Drive and of apps using iCloud containers; local copies can be evicted without losing data, deleting files removes them from iCloud everywhere.
+  mac = ~/Library/Mobile Documents
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Third-party cloud providers (File Provider)
+  kind = data
+  safe = no
+  note = Local copies for Google Drive, Dropbox, OneDrive, Box etc. under the File Provider framework; same dataless-file caveat as iCloud Drive.
+  mac = ~/Library/CloudStorage
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ CloudDocs / File Provider databases and caches
+  kind = state
+  safe = caution
+  note = Sync databases and caches of bird/fileproviderd/cloudd; deleting forces a full re-sync and can stall iCloud Drive, so leave it to the system.
+  mac = ~/Library/Application Support/CloudDocs
+  mac = ~/Library/Application Support/FileProvider
+  mac = ~/Library/Caches/com.apple.bird
+  mac = ~/Library/Caches/CloudKit
+  src = verified locally (CloudDocs, FileProvider and Caches/CloudKit are EPERM without Full Disk Access)
+
+[safari] Safari
+cat = browser
+about = Apple's web browser; its cache, per-site storage and offline Reading List live in a sandbox container.
+
+  @ Network and WebKit cache
+  kind = cache
+  safe = yes
+  note = HTTP cache and compiled resources; pages reload from the network.
+  clean = Safari > Develop > Empty Caches
+  mac = ~/Library/Containers/com.apple.Safari/Data/Library/Caches
+  mac = ~/Library/Caches/com.apple.Safari
+  src = verified locally (both exist; EPERM without Full Disk Access)
+
+  @ Website data (localStorage, IndexedDB, service workers)
+  kind = data
+  safe = caution
+  note = Per-site storage and logins; removing it signs the user out of sites and drops offline web-app data.
+  clean = Safari > Settings > Privacy > Manage Website Data
+  mac = ~/Library/Containers/com.apple.Safari/Data/Library/WebKit/WebsiteData
+  mac = ~/Library/Safari/LocalStorage
+  mac = ~/Library/Safari/Databases
+  src = verified locally
+
+  @ Bookmarks, history and Reading List
+  kind = data
+  safe = no
+  note = Bookmarks, history, Reading List and its saved offline pages, favicons and tab snapshots.
+  mac = ~/Library/Safari/ReadingListArchives
+  mac = ~/Library/Safari
+  src = ~/Library/Safari verified locally; ReadingListArchives absent locally (no offline items)
+
+[siri-ai-assets] Siri, dictation and Apple Intelligence assets
+cat = system
+about = On-device models and voices that macOS downloads for Siri, dictation, translation, VoiceOver and Apple Intelligence; managed by the MobileAsset system.
+
+  @ MobileAsset store (AssetsV2)
+  kind = models
+  safe = caution
+  note = System-managed downloads (SIP-protected, cannot be removed by hand); the system purges them under disk pressure or when the feature is turned off, so report per-asset-type sizes only.
+  mac = /System/Library/AssetsV2
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Apple Intelligence foundation models
+  kind = models
+  safe = caution
+  note = On-device generative models (several GB); removed by turning Apple Intelligence off in System Settings and downloaded again when it is turned on.
+  clean = System Settings > Apple Intelligence & Siri > turn off Apple Intelligence
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_Visual
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_CodeLM
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_Overrides
+  src = verified locally
+
+  @ Siri voices, speech recognition and translation models
+  kind = models
+  safe = caution
+  note = Downloaded TTS voices, dictation/ASR models and Translate languages; remove voices in System Settings > Accessibility > Spoken Content > System Voice > Manage Voices, languages in Translate settings.
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_Trial_Siri_SiriTextToSpeech
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_Trial_Siri_SiriUnderstandingAsrAssistant
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_Understanding
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_UnderstandingASRHammer
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_VoiceServices_GryphonVoice
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_VoiceServices_CustomVoice
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_VoiceServices_CombinedVocalizerVoices
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_VoiceServicesVocalizerVoice
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_MacinTalkVoiceAssets
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_SpeechTranslationAssets*
+  mac = /Library/Caches/SiriTTS
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Dictionaries, fonts and linguistic data
+  kind = downloads
+  safe = caution
+  note = Downloaded Dictionary.app dictionaries, on-demand system fonts and keyboard/linguistic data; re-downloaded when the feature is used.
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_DictionaryServices_dictionaryOSX
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_Font7
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_LinguisticData
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_LinguisticDataAuto
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-user Siri and intelligence databases
+  kind = state
+  safe = caution
+  note = Siri vocabulary and analytics, Biome streams, knowledge store, Suggestions and Trial experiment assets; the system rebuilds them but personalisation is lost.
+  mac = ~/Library/Assistant
+  mac = ~/Library/Biome
+  mac = ~/Library/Application Support/Knowledge
+  mac = ~/Library/IntelligencePlatform
+  mac = ~/Library/Suggestions
+  mac = ~/Library/Trial
+  mac = ~/Library/Group Containers/group.com.apple.CoreSpeech
+  mac = ~/Library/Group Containers/group.com.apple.private.translation
+  mac = /private/var/db/biome
+  mac = /Library/Trial
+  src = verified locally (all exist; all except Assistant and CoreSpeech are EPERM without Full Disk Access)
+
+[spotlight] Spotlight index
+cat = system
+about = The macOS search index; one index store per volume plus a per-user index of app content (mail, messages, notes).
+
+  @ Volume index
+  kind = index
+  safe = caution
+  note = Search stops working until the volume is fully re-indexed (hours on a full disk); never delete by hand, use mdutil.
+  clean = sudo mdutil -E /
+  mac = /System/Volumes/Data/.Spotlight-V100
+  mac = /Volumes/*/.Spotlight-V100
+  mac = /private/var/db/Spotlight-V100
+  src = verified locally (EPERM without Full Disk Access, root-owned); `man mdutil`
+
+  @ Per-user CoreSpotlight index
+  kind = index
+  safe = caution
+  note = Index of app-donated items (Mail, Messages, Notes); rebuilt by the apps, search results are incomplete meanwhile.
+  mac = ~/Library/Metadata/CoreSpotlight
+  src = verified locally (EPERM without Full Disk Access)
+
+[quicklook] Quick Look thumbnail cache
+cat = system
+about = Finder and Quick Look cache generated thumbnails of files in a per-user database.
+
+  @ Thumbnail cache
+  kind = cache
+  safe = yes
+  note = Finder regenerates thumbnails and icons as folders are opened.
+  clean = qlmanage -r cache
+  mac = /private/var/folders/*/*/C/com.apple.QuickLook.thumbnailcache
+  mac = /private/var/folders/*/*/C/com.apple.quicklook.ThumbnailsAgent
+  mac = /private/var/folders/*/*/C/com.apple.iconservices
+  mac = /Library/Caches/com.apple.iconservices.store
+  src = verified on macOS 15.6, 2026-12-22 ; com.apple.QuickLook.thumbnailcache is nested inside com.apple.quicklook.ThumbnailsAgent and is unreadable (TCC); `qlmanage -h` lists -r cache
+
+[trash] Trash
+cat = system
+about = Deleted files wait in the Trash until it is emptied; every volume has its own hidden trash folder.
+
+  @ User Trash
+  kind = temp
+  safe = caution
+  note = Permanently deletes everything in the Trash; nothing here is regenerated.
+  clean = Finder > Empty Trash   # or: osascript -e 'tell application "Finder" to empty trash'
+  mac = ~/.Trash
+  linux = {data}/Trash
+  win = C:\$Recycle.Bin
+  src = verified locally (~/.Trash is EPERM without Full Disk Access); https://specifications.freedesktop.org/trash-spec/latest/ ; Windows: one $Recycle.Bin\<SID> per user on every drive, `Clear-RecycleBin` in PowerShell
+
+  @ Per-volume Trash on other disks
+  kind = temp
+  safe = caution
+  note = Trash of external and secondary volumes, one subfolder per uid; emptied together with the user Trash while the volume is mounted.
+  mac = /Volumes/*/.Trashes
+  linux = /media/*/*/.Trash-*
+  linux = /mnt/*/.Trash-*
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ iCloud Drive Trash
+  kind = temp
+  safe = caution
+  note = Items deleted from iCloud Drive that are still stored locally until the Trash is emptied.
+  mac = ~/Library/Mobile Documents/.Trash
+  src = verified on macOS 15.6, 2026-12-22 ; folder exists, empty
+
+[mac-caches] User and system caches
+cat = system
+about = The standard cache folders that every macOS app and system service writes to.
+
+  @ User caches
+  kind = cache
+  safe = yes
+  note = Per-app caches keyed by bundle id; apps rebuild them, though some (browsers, package managers) will be slow or re-download on first use. Show children individually.
+  mac = ~/Library/Caches
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-user Darwin cache dir (confstr _CS_DARWIN_USER_CACHE_DIR)
+  kind = cache
+  safe = yes
+  note = Second per-user cache tree used by sandboxed helpers, Metal shader caches, clang modules and icon services (1000+ entries); recreated on demand, and cleared wholesale by a Safe Boot.
+  mac = /private/var/folders/*/*/C
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-user temp dir ($TMPDIR, _CS_DARWIN_USER_TEMP_DIR)
+  kind = temp
+  safe = caution
+  note = Temporary files of running apps; macOS removes entries untouched for 3 days and on reboot, deleting live files can crash apps.
+  mac = /private/var/folders/*/*/T
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ System temp
+  kind = temp
+  safe = caution
+  note = /tmp is cleared at boot and by periodic cleanup; /var/tmp survives reboots and collects sysdiagnose archives and installer leftovers.
+  mac = /private/tmp
+  mac = /private/var/tmp
+  linux = /tmp
+  linux = /var/tmp
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ System-wide caches
+  kind = cache
+  safe = caution
+  note = Caches shared by all users (icon store, ColorSync, Siri TTS, updater helpers); needs root, rebuilt on demand.
+  mac = /Library/Caches
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Saved application state
+  kind = state
+  safe = yes
+  note = Window-restoration snapshots ("Resume"); apps just reopen without their previous windows.
+  mac = ~/Library/Saved Application State
+  mac = ~/Library/Containers/*/Data/Library/Saved Application State
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ HTTP storages and URL session downloads
+  kind = cache
+  safe = caution
+  note = Per-app HTTP cookie/HSTS/alt-svc stores and background download staging of nsurlsessiond; deleting the cookie files signs some apps out.
+  mac = ~/Library/HTTPStorages
+  mac = ~/Library/Caches/com.apple.nsurlsessiond
+  src = verified on macOS 15.6, 2026-12-22 ; holds *.binarycookies files (login sessions), which are not recreated
+
+[mac-logs] Logs and diagnostics
+cat = system
+about = Text logs, the unified logging database, crash reports and diagnostic archives written by macOS and apps.
+
+  @ User logs
+  kind = logs
+  safe = yes
+  note = Per-app log files; nothing depends on them except troubleshooting.
+  mac = ~/Library/Logs
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Crash and diagnostic reports
+  kind = logs
+  safe = yes
+  note = Crash (.ips), hang, spin and panic reports shown in Console; only needed for bug reports.
+  mac = ~/Library/Logs/DiagnosticReports
+  mac = /Library/Logs/DiagnosticReports
+  mac = ~/Library/Application Support/CrashReporter
+  src = verified on macOS 15.6, 2026-12-22 (dropped /Library/Application Support/CrashReporter: it holds diagnostic-submission settings, not reports)
+
+  @ System logs
+  kind = logs
+  safe = caution
+  note = Classic text logs (system.log, install.log, wifi.log, asl, cups, apache2); rotated automatically, root needed to remove, keep install.log for update troubleshooting.
+  mac = /Library/Logs
+  mac = /private/var/log
+  linux = /var/log
+  src = verified on macOS 15.6, 2026-12-22; `man newsyslog`, `man logrotate`
+
+  @ Unified logging store
+  kind = logs
+  safe = caution
+  note = Binary tracev3 files behind `log show` (Persist, Special, Signpost, HighVolume); size-capped by logd (roughly 0.5-2 GB), erasing loses all system log history.
+  clean = sudo log erase --all
+  mac = /private/var/db/diagnostics
+  src = verified on macOS 15.6, 2026-12-22; `man log`
+
+  @ Unified logging string tables (uuidtext)
+  kind = logs
+  safe = caution
+  note = Format strings per binary UUID needed to decode the tracev3 logs; pruned by logd together with the logs, can reach several GB.
+  clean = sudo log erase --all
+  mac = /private/var/db/uuidtext
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ sysdiagnose archives and spindumps
+  kind = logs
+  safe = yes
+  note = Diagnostic bundles (often over 1 GB each) made by the sysdiagnose key chord or Feedback Assistant, plus spindump's symbol lookup data; only needed for bug reports.
+  mac = /private/var/tmp/sysdiagnose_*
+  mac = /private/var/db/spindump
+  src = verified on macOS 15.6, 2026-12-22 (sysdiagnose folder of 1.1 GB; spindump holds UUIDToBinaryLocations); `man sysdiagnose`
+
+  @ Power and diagnostic telemetry databases
+  kind = logs
+  safe = caution
+  note = Battery, power, performance and analytics history recorded by system daemons; root needed, deleting loses that history.
+  mac = /private/var/db/systemstats
+  mac = /private/var/db/powerlog
+  mac = /private/var/db/DiagnosticPipeline
+  mac = /private/var/db/analyticsd
+  src = verified on macOS 15.6, 2026-12-22 (split from the sysdiagnose entry: these are daemon databases, not archives; analyticsd unreadable)
+
+  @ Core dumps
+  kind = logs
+  safe = yes
+  note = Full process memory dumps, written only when core dumps are enabled (ulimit -c / kern.coredump); each can be many GB and nothing uses them automatically.
+  mac = /cores
+  mac = /private/var/dextcores
+  linux = /var/lib/systemd/coredump
+  linux = /var/crash
+  linux = /var/lib/apport/coredump
+  src = verified on macOS 15.6, 2026-12-22; https://www.freedesktop.org/software/systemd/man/latest/systemd-coredump.html ; see also the [coredumps-linux] block for cleanup
+
+[mac-vm] Swap, sleep image and virtual memory
+cat = system
+about = Files the kernel uses to page memory to disk and to save RAM for hibernation.
+
+  @ Swap files
+  kind = temp
+  safe = no
+  note = Managed by the kernel (dynamic_pager); size shrinks only by closing memory-hungry apps or rebooting. Lives on the separate APFS "VM" volume, so it counts against the container but not against the Data volume.
+  mac = /System/Volumes/VM
+  mac = /private/var/vm/swapfile*
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Sleep image
+  kind = temp
+  safe = no
+  note = RAM snapshot for hibernation/safe sleep; recreated by the kernel if removed, size controlled with `pmset hibernatemode`.
+  mac = /private/var/vm/sleepimage
+  src = verified on macOS 15.6, 2026-12-22; `man pmset`
+
+[macos-updates] macOS installers and update staging
+cat = system
+about = Full macOS installer apps and the areas where Software Update stages downloaded updates.
+
+  @ "Install macOS" apps
+  kind = downloads
+  safe = yes
+  note = Full OS installers (12-16 GB each) left in Applications after download; re-downloadable from the App Store or `softwareupdate --fetch-full-installer`.
+  mac = /Applications/Install macOS *.app
+  each = true
+  src = https://support.apple.com/en-us/102662
+
+  @ Software Update staging
+  kind = downloads
+  safe = caution
+  note = Downloaded-but-not-installed updates and update brain assets; system-owned and SIP-protected, cleared by installing the update. Report only.
+  mac = /Library/Updates
+  mac = /private/var/db/softwareupdate
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_MacSoftwareUpdate
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_MacSplatSoftwareUpdate
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_MacRecoveryOSUpdate
+  mac = /private/var/MobileSoftwareUpdate
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_MobileSoftwareUpdate_MacUpdateBrain
+  mac = /System/Volumes/Update
+  src = verified on macOS 15.6, 2026-12-22 (added the present MacUpdateBrain asset folder)
+
+  @ Installer sandboxes
+  kind = temp
+  safe = caution
+  note = Leftovers of interrupted .pkg installs; removing them while an installer runs breaks that install.
+  mac = /Library/InstallerSandboxes
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installer package receipts
+  kind = state
+  safe = no
+  note = Receipt and BOM database of installed .pkg packages; `pkgutil` and later updates need it and it cannot be rebuilt.
+  mac = /private/var/db/receipts
+  src = verified on macOS 15.6, 2026-12-22 (split from installer sandboxes: a permanent database, not temp files); `man pkgutil`
+
+  @ Preboot, Recovery and cryptex volumes
+  kind = state
+  safe = no
+  note = Boot-critical APFS volumes in the same container (Preboot ~7 GB with OS/App cryptexes, Recovery ~2 GB); explains part of "macOS"/"System Data" but must never be touched.
+  src = verified on macOS 15.6, 2026-12-22
+
+[time-machine] Time Machine and APFS snapshots
+cat = backups
+about = APFS keeps point-in-time snapshots of a volume for Time Machine and OS updates; blocks they hold stay allocated after files are deleted, which is the usual reason freed space does not appear.
+
+  @ Local Time Machine snapshots
+  kind = backups
+  safe = yes
+  note = Hourly snapshots kept ~24 h (com.apple.TimeMachine.<date>.local); deleting them only removes the ability to restore recent versions when the backup disk is absent. No path: enumerate with the command, there is no per-snapshot size in tmutil output.
+  mac = /Volumes/com.apple.TimeMachine.localsnapshots
+  src = `man tmutil` (listlocalsnapshots, deletelocalsnapshots, thinlocalsnapshots); the listed mac path is only the mount base used while Time Machine browses snapshots, not where the data lives
+
+  @ Time Machine backup bundles on local or network disks
+  kind = backups
+  safe = no
+  note = Backups.backupdb (HFS+) folders or <host>.sparsebundle / .backupbundle images on a destination disk; delete old backups only through Time Machine or `tmutil delete`.
+  mac = /Volumes/*/Backups.backupdb
+  mac = /Volumes/*/*.sparsebundle
+  mac = /Volumes/*/*.backupbundle
+  src = `man tmutil`
+
+  @ Document versions store
+  kind = backups
+  safe = caution
+  note = Auto-save versions of documents ("Browse All Versions"); root-only, pruned by the system, deleting loses all version history.
+  mac = /System/Volumes/Data/.DocumentRevisions-V100
+  mac = /Volumes/*/.DocumentRevisions-V100
+  src = verified locally (EPERM without Full Disk Access)
+
+[rosetta] Rosetta 2
+cat = system
+about = Apple's Intel-to-ARM translator; it stores ahead-of-time translated copies of every x86_64 binary that has been run.
+
+  @ AOT translation cache
+  kind = cache
+  safe = caution
+  note = Translated binaries (often 1-5 GB); Intel apps are re-translated on next launch. SIP-protected, cannot be removed while booted normally, so report only.
+  mac = /private/var/db/oah
+  src = verified locally (EPERM even for listing without Full Disk Access)
+
+[mac-system-caches] Kernel, dyld and system caches
+cat = system
+about = Boot-time caches macOS builds for the kernel, kernel extensions and shared libraries.
+
+  @ Kernel collections and kext staging
+  kind = cache
+  safe = no
+  note = Boot kernel collection and the auxiliary collection for third-party kexts; rebuilt by kmutil, never delete by hand.
+  mac = /Library/KernelCollections
+  mac = /private/var/db/KernelExtensionManagement
+  mac = /System/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22; `man kmutil`
+
+  @ dyld shared cache (OS cryptex)
+  kind = cache
+  safe = no
+  note = The shared library cache (several GB) ships inside the OS cryptex on the Preboot volume since macOS 13 and is part of the signed system.
+  mac = /System/Cryptexes/OS
+  src = verified on macOS 15.6, 2026-12-22
+
+[fonts] Fonts
+cat = system
+about = Installed font files for the user and for all users, plus fonts macOS downloads on demand.
+
+  @ Installed fonts
+  kind = data
+  safe = caution
+  note = User- and system-wide installed fonts (app suites such as Adobe or Microsoft Office add gigabytes here); documents using them fall back to other fonts.
+  mac = ~/Library/Fonts
+  mac = /Library/Fonts
+  linux = {data}/fonts
+  linux = ~/.fonts
+  linux = /usr/local/share/fonts
+  win = %LOCALAPPDATA%\Microsoft\Windows\Fonts
+  win = %SystemRoot%\Fonts
+  src = verified on macOS 15.6, 2026-12-22; fontconfig default dirs; on-demand macOS fonts live in /System/Library/AssetsV2/com_apple_MobileAsset_Font7
+
+[wallpaper-screensaver] Aerial wallpapers and screen savers
+cat = system
+about = macOS 14+ downloads 4K aerial videos for wallpapers and screen savers; each video is 0.5-1 GB and they accumulate when "shuffle" is on.
+
+  @ Aerial videos (system-wide store)
+  kind = downloads
+  safe = yes
+  note = Downloaded aerial videos (4KSDR240FPS and friends); re-downloaded when the wallpaper is selected again. Root-owned; remove from System Settings > Wallpaper or as root.
+  mac = /Library/Application Support/com.apple.idleassetsd/Customer
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Aerial videos (per-user store)
+  kind = downloads
+  safe = yes
+  note = Per-user aerial video downloads on newer macOS releases; re-downloaded on demand.
+  mac = ~/Library/Application Support/com.apple.wallpaper/aerials/videos
+  mac = ~/Library/Containers/com.apple.wallpaper.agent/Data/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22 (wallpaper.agent cache present but empty; aerials/videos absent)
+
+  @ Screen savers and downloaded desktop pictures
+  kind = data
+  safe = caution
+  note = Installed .saver bundles and downloaded desktop pictures.
+  mac = ~/Library/Screen Savers
+  mac = /Library/Screen Savers
+  mac = /Library/Desktop Pictures
+  mac = /Library/Caches/Desktop Pictures
+  mac = /System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture
+  src = verified on macOS 15.6, 2026-12-22
+
+[user-folders] User folders
+cat = misc
+about = The user's own folders, which usually hold the largest forgotten files: old installers, disk images, screen recordings and archives.
+
+  @ Downloads
+  kind = downloads
+  safe = no
+  note = User files; highlight obvious junk by extension (.dmg, .pkg, .zip, .iso, .ipsw, .xip) and age rather than offering to clean.
+  mac = ~/Downloads
+  linux = ~/Downloads
+  win = %USERPROFILE%\Downloads
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; Linux real path comes from `xdg-user-dir DOWNLOAD` (~/.config/user-dirs.dirs), Windows from the known-folder FOLDERID_Downloads
+
+  @ Desktop screenshots and screen recordings
+  kind = data
+  safe = no
+  note = Screenshots ("Screenshot *.png") and screen recordings ("Screen Recording *.mov", often GBs) land on the Desktop by default.
+  win = %USERPROFILE%\Pictures\Screenshots
+  win = %USERPROFILE%\Videos\Captures
+  linux = ~/Pictures/Screenshots
+  linux = ~/Videos/Screencasts
+  src = verified locally; custom location is `defaults read com.apple.screencapture location`; Windows Captures = Xbox Game Bar; Linux = GNOME defaults
+
+  @ Sparse bundle disk images
+  kind = downloads
+  safe = caution
+  note = .sparsebundle images in the home and Documents folders, which may hold the only copy of their files; sparse bundles grow and never shrink without `hdiutil compact`.
+  mac = ~/*.sparsebundle
+  mac = ~/Documents/*.sparsebundle
+  src = `man hdiutil`; no fixed location, search by extension; title matched to the paths 2026-12-22
+
+[mac-app-leftovers] App containers and leftovers
+cat = app
+about = Per-app data folders in the user Library; sandboxed apps get a container, and data stays behind when an app is dragged to the Trash.
+
+  @ App sandbox containers
+  kind = data
+  safe = no
+  note = Each sandboxed app's private home (documents, caches, databases); list children by size, and treat a container as a leftover only when no installed app has that bundle id (check `mdfind "kMDItemCFBundleIdentifier == '<id>'"` and that the id is not com.apple.*).
+  mac = ~/Library/Containers
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; container metadata (owning bundle id) is in <container>/.com.apple.containermanagerd.metadata.plist
+
+  @ Group containers
+  kind = data
+  safe = no
+  note = Data shared between an app and its extensions/helpers (Office, Docker, Messages-like apps keep their biggest data here); names are <TeamID>.<group> or group.<id>.
+  mac = ~/Library/Group Containers
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Application Support
+  kind = data
+  safe = no
+  note = Non-sandboxed apps' data; folders whose app is gone are the main source of leftovers, but there is no reliable owner mapping, so present largest children only.
+  mac = ~/Library/Application Support
+  mac = /Library/Application Support
+  linux = {data}
+  linux = {config}
+  win = %APPDATA%
+  win = %LOCALAPPDATA%
+  win = %PROGRAMDATA%
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Container caches of sandboxed apps
+  kind = cache
+  safe = yes
+  note = The Caches folder inside each sandbox container; regenerated by the app like ~/Library/Caches.
+  mac = ~/Library/Containers/*/Data/Library/Caches
+  mac = ~/Library/Group Containers/*/Library/Caches
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Daemon containers
+  kind = state
+  safe = no
+  note = Containers of per-user system daemons; system-managed.
+  mac = ~/Library/Daemon Containers
+  src = verified locally (EPERM without Full Disk Access)
+
+[mac-content-caching] Content Caching and App Store
+cat = system
+about = Optional macOS service that caches Apple software downloads and iCloud data for other devices on the network, plus App Store download staging.
+
+  @ Content cache
+  kind = cache
+  safe = yes
+  note = Cached Apple downloads for the local network; clients fetch from Apple again. Size limit is set in System Settings > General > Sharing > Content Caching.
+  clean = sudo AssetCacheManagerUtil flushCache
+  mac = /Library/Application Support/Apple/AssetCache/Data
+  src = verified locally (path); `man AssetCacheManagerUtil`
+
+  @ App Store caches and download staging
+  kind = cache
+  safe = yes
+  note = App Store agent caches and any partially downloaded apps; rebuilt or downloaded again by the App Store.
+  mac = ~/Library/Caches/com.apple.appstoreagent
+  mac = /private/var/folders/*/*/C/com.apple.appstore
+  mac = /System/Library/Caches/com.apple.appstored
+  mac = /System/Library/Caches/OnDemandResources
+  src = verified on macOS 15.6, 2026-12-22 (retitled: contents are caches and HTTP/store databases, not partial downloads; appstored unreadable)
+
+[maps-geo] Maps
+cat = app
+about = Apple Maps caches map tiles and stores offline maps the user downloaded.
+
+  @ Map tile cache and offline maps
+  kind = cache
+  safe = caution
+  note = Tile cache is refetched; offline maps (macOS 15+) must be downloaded again from Maps > Offline Maps.
+  mac = ~/Library/Caches/GeoServices
+  mac = ~/Library/Containers/com.apple.Maps/Data/Library/Caches
+  mac = ~/Library/Containers/com.apple.Maps/Data/Library/Maps
+  mac = ~/Library/Containers/com.apple.geod/Data/tmp
+  src = verified on macOS 15.6, 2026-12-22 (added geod Data/tmp, 277 MB of temporary downloads; offline-map sub-path not confirmed)
+
+[journald] systemd journal
+cat = system
+about = The binary system log of systemd-based Linux distributions.
+
+  @ Persistent journal
+  kind = logs
+  safe = yes
+  note = Loses old system logs; journald caps itself at 10% of the filesystem (max 4 GB) unless SystemMaxUse is set.
+  clean = sudo journalctl --vacuum-size=200M      # or --vacuum-time=2weeks; usage: journalctl --disk-usage
+  linux = /var/log/journal
+  linux = /run/log/journal
+  src = https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html ; /run/log/journal is the volatile (tmpfs) store
+
+[apt] APT / dpkg
+cat = system
+about = Debian and Ubuntu's package manager; keeps downloaded .deb files and package index lists.
+
+  @ Downloaded package archives
+  kind = cache
+  safe = yes
+  note = Cached .deb files; re-downloaded if a package is reinstalled.
+  clean = sudo apt-get clean
+  linux = /var/cache/apt/archives
+  src = `man apt-get` (clean, autoclean)
+
+  @ Package lists
+  kind = cache
+  safe = yes
+  note = Repository index files; restored by `apt-get update`.
+  clean = sudo rm -rf /var/lib/apt/lists/* && sudo apt-get update
+  linux = /var/lib/apt/lists
+  src = `man apt-get`
+
+  @ Old kernels and orphaned dependencies
+  kind = versions
+  safe = caution
+  note = Previous kernel images, modules and headers (300-800 MB per version); autoremove keeps the running and the newest kernel.
+  clean = sudo apt-get autoremove --purge
+  linux = /usr/lib/modules
+  linux = /lib/modules
+  linux = /boot
+  linux = /usr/src
+  each = true
+  src = `man apt-get` (autoremove); /lib is a symlink to /usr/lib on merged-usr systems, never delete the directory matching `uname -r`; /usr/src also holds DKMS sources
+
+[dnf] DNF / YUM
+cat = system
+about = Package manager of Fedora, RHEL and derivatives; caches repository metadata and downloaded RPMs.
+
+  @ Package and metadata cache
+  kind = cache
+  safe = yes
+  note = Metadata is re-downloaded on next dnf run; RPMs only on reinstall.
+  clean = sudo dnf clean all
+  linux = /var/cache/dnf
+  linux = /var/cache/libdnf5
+  linux = /var/cache/yum
+  linux = /var/cache/PackageKit
+  linux = ~/.cache/dnf
+  src = `man dnf` (clean); dnf5 (Fedora 41+) uses /var/cache/libdnf5; old kernels are limited by installonly_limit (default 3) and removed with `dnf remove --oldinstallonly`
+
+[pacman] pacman
+cat = system
+about = Arch Linux's package manager; keeps every downloaded package version forever unless cleaned.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = All previously downloaded packages; removing them only removes the ability to downgrade offline.
+  clean = sudo paccache -r          # keep 3 versions (pacman-contrib); everything not installed: sudo pacman -Sc; all: sudo pacman -Scc
+  linux = /var/cache/pacman/pkg
+  src = https://wiki.archlinux.org/title/Pacman#Cleaning_the_package_cache ; CacheDir in /etc/pacman.conf overrides
+
+  @ AUR helper build caches
+  kind = cache
+  safe = yes
+  note = Cloned PKGBUILDs and built packages of yay/paru; rebuilt on next install.
+  clean = yay -Sc
+  linux = {cache}/yay
+  linux = {cache}/paru
+  src = yay and paru man pages
+
+[zypper] Zypper
+cat = system
+about = openSUSE/SLES package manager; caches repository metadata and optionally RPMs.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = Downloaded RPMs and repo metadata; refetched as needed.
+  clean = sudo zypper clean --all
+  linux = /var/cache/zypp
+  linux = /var/cache/zypper
+  src = `man zypper` (clean); /var/cache/zypp/packages holds RPMs when keeppackages=1
+
+  @ Snapper (Btrfs) snapshots
+  kind = backups
+  safe = caution
+  note = Automatic pre/post snapshots of every zypper transaction on Btrfs root; deleting removes rollback points.
+  linux = /.snapshots
+  each = true
+  src = https://doc.opensuse.org/documentation/leap/reference/html/book-reference/cha-snapper.html
+
+[snap] Snap
+cat = system
+about = Canonical's sandboxed package format; snapd keeps old revisions of every snap as squashfs images.
+
+  @ Snap revisions (including disabled old ones)
+  kind = versions
+  safe = caution
+  note = snapd retains 2 revisions per snap by default (refresh.retain); removing disabled revisions only removes the ability to `snap revert`.
+  linux = /var/lib/snapd/snaps
+  src = https://snapcraft.io/docs/managing-updates (refresh.retain)
+
+  @ snapd download cache and removal snapshots
+  kind = cache
+  safe = yes
+  note = Cache of downloaded snap blobs, plus automatic data snapshots taken when a snap is removed (kept 31 days).
+  linux = /var/lib/snapd/cache
+  linux = /var/lib/snapd/snapshots
+  src = https://snapcraft.io/docs/snapshots
+
+  @ Per-user snap data
+  kind = data
+  safe = no
+  note = Each snap's home data, one folder per revision plus `common`; old revision folders are removed together with the revision.
+  linux = ~/snap
+  each = true
+  src = https://snapcraft.io/docs/data-locations
+
+[flatpak] Flatpak
+cat = system
+about = Desktop app sandboxing system for Linux; apps share large runtimes stored in an OSTree repository.
+
+  @ System and user installations (apps + runtimes)
+  kind = versions
+  safe = caution
+  note = Installed apps and runtimes; `uninstall --unused` only removes runtimes no installed app needs, `repair` prunes orphaned objects.
+  clean = flatpak uninstall --unused
+  linux = /var/lib/flatpak
+  linux = {data}/flatpak
+  linux = $FLATPAK_USER_DIR
+  src = https://docs.flatpak.org/en/latest/flatpak-command-reference.html
+
+  @ Per-app data and caches
+  kind = data
+  safe = no
+  note = Each app's private config, data and cache; stays behind after uninstall unless `--delete-data` is used; the `cache` subfolder of each app is safe to clear.
+  linux = ~/.var/app
+  each = true
+  src = https://docs.flatpak.org/en/latest/sandbox-permissions.html
+
+  @ Flatpak temp and builder caches
+  kind = cache
+  safe = yes
+  note = Download temp repo and flatpak-builder state; rebuilt.
+  linux = /var/tmp/flatpak-cache-*
+  linux = {cache}/flatpak
+  src = flatpak source (system-cache dirs in /var/tmp)
+
+[coredumps-linux] systemd-coredump
+cat = system
+about = systemd service that stores compressed core dumps of crashed processes.
+
+  @ Stored core dumps
+  kind = logs
+  safe = yes
+  note = Crash dumps for debugging; capped by MaxUse (default 10% of the filesystem) and deleted after 3 days by tmpfiles.
+  clean = sudo rm /var/lib/systemd/coredump/*      # list: coredumpctl list
+  linux = /var/lib/systemd/coredump
+  linux = /var/crash
+  linux = /var/lib/apport/coredump
+  linux = /var/spool/abrt
+  src = https://www.freedesktop.org/software/systemd/man/latest/coredump.conf.html ; /var/crash = Ubuntu apport reports, /var/spool/abrt = Fedora/RHEL ABRT
+
+[linux-user-cache] User cache, thumbnails and indexes
+cat = system
+about = The XDG cache directory and the desktop services (thumbnailers, file indexers) that fill it.
+
+  @ XDG cache home
+  kind = cache
+  safe = yes
+  note = Per-app caches; everything here is defined as non-essential by the XDG spec. List children individually.
+  linux = {cache}
+  linux = $XDG_CACHE_HOME
+  each = true
+  src = https://specifications.freedesktop.org/basedir-spec/latest/
+
+  @ Thumbnails
+  kind = cache
+  safe = yes
+  note = File-manager thumbnails (normal, large, x-large, xx-large, fail); regenerated when folders are viewed.
+  linux = {cache}/thumbnails
+  linux = ~/.thumbnails
+  src = https://specifications.freedesktop.org/thumbnail-spec/latest/
+
+  @ GNOME Tracker / LocalSearch index
+  kind = index
+  safe = yes
+  note = Full-text file index of GNOME; rebuilt in the background after a reset.
+  clean = tracker3 reset -s -r        # GNOME 47+: localsearch reset -s
+  linux = {cache}/tracker3
+  linux = {cache}/tracker
+  linux = {data}/tracker
+  src = `man tracker3-reset`
+
+  @ KDE Baloo index
+  kind = index
+  safe = yes
+  note = KDE file-search index (an LMDB file that can reach many GB); rebuilt after purge.
+  clean = balooctl6 purge             # Plasma 5: balooctl purge
+  linux = {data}/baloo
+  src = https://community.kde.org/Baloo/Configuration
+
+  @ Recently-used and misc state
+  kind = state
+  safe = yes
+  note = Wayland/X session logs and crash state that can grow unbounded (~/.xsession-errors, {state}); safe to truncate.
+  linux = ~/.xsession-errors
+  linux = {cache}/gstreamer-1.0
+  linux = {cache}/mesa_shader_cache
+  linux = {cache}/mesa_shader_cache_db
+  linux = {cache}/fontconfig
+  src = Mesa docs (MESA_SHADER_CACHE_DIR overrides), fontconfig docs
+
+[timeshift] Timeshift
+cat = backups
+about = Linux system-restore tool (default on Linux Mint) that keeps rsync or Btrfs snapshots of the root filesystem.
+
+  @ Snapshots
+  kind = backups
+  safe = caution
+  note = System restore points; first rsync snapshot is a full copy, later ones hard-link unchanged files, so size them with hard links counted once.
+  linux = /timeshift/snapshots
+  linux = /run/timeshift/backup/timeshift/snapshots
+  linux = /timeshift-btrfs/snapshots
+  each = true
+  src = https://github.com/linuxmint/timeshift
+
+[linux-swap] Linux swap and hibernation
+cat = system
+about = Swap files used for paging and hibernation on Linux.
+
+  @ Swap file
+  kind = temp
+  safe = no
+  note = Active swap; resize or remove only with swapoff and an /etc/fstab edit.
+  linux = /swapfile
+  linux = /swap.img
+  linux = /swap/swapfile
+  linux = /var/swap
+  src = `swapon --show` (or /proc/swaps) lists the real files; /swap.img = Ubuntu Server, /swap/swapfile = Btrfs layouts, /var/swap = Raspberry Pi OS dphys-swapfile
+
+[windows-temp] Windows temporary files
+cat = system
+about = Per-user and system temp folders that Windows and installers rarely clean up.
+
+  @ Temp folders
+  kind = temp
+  safe = caution
+  note = Leftover installer and app temp files; files in use by running programs cannot be removed and should be skipped.
+  clean = cleanmgr /sagerun   # or Settings > System > Storage > Temporary files
+  win = %TEMP%
+  win = %LOCALAPPDATA%\Temp
+  win = %SystemRoot%\Temp
+  src = https://support.microsoft.com/en-us/windows/free-up-drive-space-in-windows-a18fc713-db2d-44b2-80a1-4b2c0ba2c7c1
+
+  @ Prefetch
+  kind = cache
+  safe = yes
+  note = Application launch traces; rebuilt automatically, first launches are slightly slower.
+  win = %SystemRoot%\Prefetch
+  src = https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-vista/cc765944(v=ws.10)
+
+  @ Thumbnail and icon cache
+  kind = cache
+  safe = yes
+  note = Explorer thumbnail/icon databases (thumbcache_*.db, iconcache_*.db); rebuilt on browse.
+  clean = cleanmgr (Thumbnails)
+  win = %LOCALAPPDATA%\Microsoft\Windows\Explorer
+  src = Disk Cleanup "Thumbnails" handler
+
+  @ Internet and app caches
+  kind = cache
+  safe = yes
+  note = WinINet/Edge legacy cache and DirectX shader cache; refetched or recompiled.
+  win = %LOCALAPPDATA%\Microsoft\Windows\INetCache
+  win = %LOCALAPPDATA%\D3DSCache
+  win = %LOCALAPPDATA%\Microsoft\Windows\WebCache
+  src = Disk Cleanup "Temporary Internet Files" and "DirectX Shader Cache" handlers
+
+[windows-update] Windows Update and servicing
+cat = system
+about = Windows' update machinery: downloaded updates, the component store and peer-to-peer delivery cache.
+
+  @ SoftwareDistribution download cache
+  kind = cache
+  safe = caution
+  note = Downloaded update payloads; safe to clear with the wuauserv and bits services stopped, pending updates are downloaded again.
+  clean = cleanmgr (Windows Update Cleanup)   # manual: net stop wuauserv & net stop bits, then empty the Download folder
+  win = %SystemRoot%\SoftwareDistribution\Download
+  src = https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update
+
+  @ WinSxS component store
+  kind = versions
+  safe = no
+  note = Holds every Windows component and superseded versions; never delete files directly, only DISM may shrink it, and Explorer overstates its size because of hard links.
+  clean = Dism.exe /Online /Cleanup-Image /StartComponentCleanup      # analyze: /AnalyzeComponentStore; add /ResetBase to drop all superseded versions
+  win = %SystemRoot%\WinSxS
+  src = https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder
+
+  @ Delivery Optimization cache
+  kind = cache
+  safe = yes
+  note = Update files cached for sharing with other PCs; cleared automatically after a few days.
+  clean = Delete-DeliveryOptimizationCache        # PowerShell, or cleanmgr "Delivery Optimization Files"
+  win = %SystemRoot%\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache
+  src = https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference
+
+  @ Previous Windows installation and upgrade leftovers
+  kind = backups
+  safe = caution
+  note = The old Windows after a feature upgrade (10-30 GB); removing it makes "Go back" impossible, and Windows deletes it itself after 10 days.
+  clean = cleanmgr (Previous Windows installation(s))   # or Settings > System > Storage > Temporary files
+  win = C:\Windows.old
+  win = C:\$Windows.~BT
+  win = C:\$Windows.~WS
+  win = C:\$WinREAgent
+  win = C:\$GetCurrent
+  src = https://support.microsoft.com/en-us/windows/delete-your-previous-version-of-windows-f8b26680-e083-c710-b757-7567d69dbb74
+
+  @ Windows Installer cache
+  kind = data
+  safe = no
+  note = Cached .msi/.msp files needed to repair, patch or uninstall installed programs; deleting breaks future updates/uninstalls. Only orphaned patches are removable, with tools like PatchCleaner.
+  win = %SystemRoot%\Installer
+  src = https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/missing-windows-installer-cache-requires-computer-rebuild
+
+  @ Package Cache (Visual Studio / burn bundles)
+  kind = data
+  safe = caution
+  note = Installer payloads of Visual Studio, .NET and other WiX-bundled apps kept for repair/uninstall; removing forces a re-download on repair.
+  win = %PROGRAMDATA%\Package Cache
+  src = https://learn.microsoft.com/en-us/visualstudio/install/disable-or-move-the-package-cache
+
+  @ Driver store
+  kind = versions
+  safe = caution
+  note = Every driver package ever installed, including old GPU driver versions (1 GB+ each); remove old ones only through pnputil.
+  clean = pnputil /enum-drivers   then   pnputil /delete-driver oemNN.inf /uninstall
+  win = %SystemRoot%\System32\DriverStore\FileRepository
+  each = true
+  src = https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax
+
+[windows-vm-files] Windows page file and hibernation
+cat = system
+about = Root-level system files Windows uses for virtual memory and hibernation/fast startup.
+
+  @ Hibernation file
+  kind = temp
+  safe = caution
+  note = RAM image for hibernate and Fast Startup (40-75% of RAM); removed only by disabling hibernation.
+  clean = powercfg /hibernate off      # shrink instead: powercfg /h /type reduced
+  win = C:\hiberfil.sys
+  src = https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/disable-and-re-enable-hibernation
+
+  @ Page and swap files
+  kind = temp
+  safe = no
+  note = Virtual memory backing files managed by Windows; size is changed in System Properties > Performance > Virtual memory, not by deleting.
+  win = C:\pagefile.sys
+  win = C:\swapfile.sys
+  src = https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file
+
+  @ System Restore / shadow copies
+  kind = backups
+  safe = caution
+  note = Volume shadow copies used by System Restore and File History; deleting removes restore points. Not readable as files: query with vssadmin.
+  clean = vssadmin delete shadows /for=C: /oldest      # usage: vssadmin list shadowstorage
+  win = C:\System Volume Information
+  src = https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin
+
+[windows-crash-dumps] Windows crash dumps and error reports
+cat = system
+about = Memory dumps written on blue screens and app crashes, plus Windows Error Reporting queues.
+
+  @ Kernel and minidumps
+  kind = logs
+  safe = yes
+  note = MEMORY.DMP can equal installed RAM; only needed to debug a bug check.
+  clean = cleanmgr (System error memory dump files)
+  win = %SystemRoot%\MEMORY.DMP
+  win = %SystemRoot%\Minidump
+  win = %SystemRoot%\LiveKernelReports
+  src = https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/memory-dump-file-options
+
+  @ Application crash dumps and WER reports
+  kind = logs
+  safe = yes
+  note = Per-user app crash dumps and queued error reports.
+  win = %LOCALAPPDATA%\CrashDumps
+  win = %LOCALAPPDATA%\Microsoft\Windows\WER
+  win = %PROGRAMDATA%\Microsoft\Windows\WER
+  src = https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps (DumpFolder default %LOCALAPPDATA%\CrashDumps)
+
+  @ Servicing and setup logs
+  kind = logs
+  safe = yes
+  note = CBS/DISM logs (CBS.log and CbsPersist_*.cab can reach GBs) and upgrade logs.
+  win = %SystemRoot%\Logs\CBS
+  win = %SystemRoot%\Logs\DISM
+  win = %SystemRoot%\Panther
+  win = %SystemRoot%\System32\LogFiles
+  src = https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/deployment-troubleshooting-and-log-files
+
+[wsl] Windows Subsystem for Linux
+cat = vm
+about = Runs Linux distributions on Windows inside a lightweight VM; each distro's filesystem is a dynamically growing ext4.vhdx that never shrinks by itself.
+
+  @ Distro virtual disks
+  kind = images
+  safe = no
+  note = The entire Linux filesystem of each distro; freeing space inside Linux does not shrink the file until it is compacted or sparse mode is enabled.
+  win = %LOCALAPPDATA%\Packages\*\LocalState\ext4.vhdx
+  win = %LOCALAPPDATA%\wsl\*\ext4.vhdx
+  win = %LOCALAPPDATA%\Docker\wsl\disk\docker_data.vhdx
+  win = %LOCALAPPDATA%\Docker\wsl\data\ext4.vhdx
+  each = true
+  src = https://learn.microsoft.com/en-us/windows/wsl/disk-space ; exact path per distro is in registry HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss\<guid>\BasePath; %LOCALAPPDATA%\wsl\<guid> is used by `wsl --install` on WSL 2.4+; Docker paths listed for size attribution only
+
+  @ WSL swap
+  kind = temp
+  safe = yes
+  note = Swap file of the WSL VM, recreated at next start; size is set by `swap=` in %USERPROFILE%\.wslconfig.
+  win = %TEMP%\swap.vhdx
+  win = %USERPROFILE%\AppData\Local\Temp\*\swap.vhdx
+  src = https://learn.microsoft.com/en-us/windows/wsl/wsl-config (swapFile default %USERPROFILE%\AppData\Local\Temp\swap.vhdx)
+
+[winget] WinGet
+cat = system
+about = Microsoft's command-line package manager for Windows.
+
+  @ Installer download cache and logs
+  kind = cache
+  safe = yes
+  note = Downloaded installers and diagnostic logs; re-downloaded on next install.
+  win = %TEMP%\WinGet
+  win = %LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir
+  win = %LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalCache
+  src = https://learn.microsoft.com/en-us/windows/package-manager/winget/troubleshooting ; `winget --info` prints the log and portable-package directories
+
+  @ Portable packages
+  kind = versions
+  safe = caution
+  note = Apps installed as "portable" packages; remove with `winget uninstall`.
+  win = %LOCALAPPDATA%\Microsoft\WinGet\Packages
+  src = `winget --info` (Portable Package Root (User))
+
+[scoop] Scoop
+cat = system
+about = Command-line installer for Windows that installs apps into the user profile and keeps old versions.
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Downloaded installers/archives; re-downloaded when an app is reinstalled.
+  clean = scoop cache rm *
+  win = %USERPROFILE%\scoop\cache
+  win = %SCOOP%\cache
+  win = %SCOOP_CACHE%
+  src = https://github.com/ScoopInstaller/Scoop/wiki/Commands ; https://github.com/ScoopInstaller/Scoop/wiki/Quick-Start
+
+  @ Installed apps and old versions
+  kind = versions
+  safe = caution
+  note = Every installed version stays until cleaned; cleanup keeps only the current one.
+  clean = scoop cleanup *
+  win = %USERPROFILE%\scoop\apps
+  win = %SCOOP%\apps
+  win = %SCOOP_GLOBAL%\apps
+  win = %PROGRAMDATA%\scoop\apps
+  each = true
+  src = https://github.com/ScoopInstaller/Scoop/wiki/Commands
+
+[chocolatey] Chocolatey
+cat = system
+about = Package manager for Windows built on NuGet packages and PowerShell install scripts.
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Installer downloads cached during installs; not needed afterwards.
+  clean = choco cache remove            # Chocolatey 2.1+; older: empty the folder
+  win = %TEMP%\chocolatey
+  win = %LOCALAPPDATA%\Temp\chocolatey
+  src = https://docs.chocolatey.org/en-us/choco/commands/cache/ ; `cacheLocation` in chocolatey.config overrides
+
+  @ Installed packages and backups
+  kind = versions
+  safe = caution
+  note = Package payloads (lib), upgrade backups (lib-bkp) and bad-install quarantine (lib-bad); lib-bkp and lib-bad are safe to empty.
+  win = %ChocolateyInstall%\lib
+  win = %ChocolateyInstall%\lib-bkp
+  win = %ChocolateyInstall%\lib-bad
+  win = %PROGRAMDATA%\chocolatey\lib
+  src = https://docs.chocolatey.org/en-us/choco/setup/
+

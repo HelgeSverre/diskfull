@@ -1,0 +1,60 @@
+# Directories the project search never enters. One name per line; `*` is a wildcard.
+
+# Version control
+.git
+.svn
+.hg
+.jj
+.fossil
+
+# Editor and IDE settings
+.idea
+.vscode
+.vscode-server
+.fleet
+.settings
+xcuserdata
+
+# Toolchain homes
+.nvm
+.rvm
+.rustup
+.pyenv
+.rbenv
+.asdf
+.deno
+.volta
+.bun
+.cargo
+.sdkman
+.m2
+.ivy2
+.npm
+.docker
+.containerd
+.Homebrew
+.cache
+.local
+
+# Operating system
+Library
+Applications
+.Trash
+.Trashes
+$RECYCLE.BIN
+System Volume Information
+.Spotlight-V100
+.fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+__MACOSX
+
+# macOS bundles
+*.app
+*.framework
+*.xcodeproj
+*.xcworkspace
+*.photoslibrary
+*.xcassets
+*.bundle
+*.playground

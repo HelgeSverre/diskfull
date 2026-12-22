@@ -1,0 +1,3583 @@
+[npm] npm
+cat = js
+about = The default Node.js package manager.
+
+  @ Download cache (_cacache)
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next install.
+  clean = npm cache clean --force
+  mac = ~/.npm/_cacache
+  mac = $npm_config_cache/_cacache
+  linux = ~/.npm/_cacache
+  win = %LOCALAPPDATA%\npm-cache\_cacache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ npx package cache
+  kind = cache
+  safe = yes
+  note = Packages run with npx are installed again the next time they are used.
+  mac = ~/.npm/_npx
+  linux = ~/.npm/_npx
+  win = %LOCALAPPDATA%\npm-cache\_npx
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Debug logs
+  kind = logs
+  safe = yes
+  note = Only old npm debug logs and dependency-conflict reports are lost; npm keeps the last 10 debug logs by itself (logs-max).
+  mac = ~/.npm/_logs
+  linux = ~/.npm/_logs
+  win = %LOCALAPPDATA%\npm-cache\_logs
+  src = verified on macOS 15.6, 2026-12-22 (note also covers eresolve reports)
+
+  @ Prebuilt native addon cache (prebuild-install)
+  kind = cache
+  safe = yes
+  note = Prebuilt binaries for native modules are downloaded again when a package needs them.
+  mac = ~/.npm/_prebuilds
+  linux = ~/.npm/_prebuilds
+  win = %LOCALAPPDATA%\npm-cache\_prebuilds
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Globally installed packages
+  kind = data
+  safe = caution
+  note = Removes every `npm install -g` tool, and npm itself where it lives here; each has to be installed again.
+  mac = /opt/homebrew/lib/node_modules
+  mac = /usr/local/lib/node_modules
+  mac = $NPM_CONFIG_PREFIX/lib/node_modules
+  linux = /usr/local/lib/node_modules
+  linux = /usr/lib/node_modules
+  win = %APPDATA%\npm\node_modules
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (folder also holds npm itself)
+
+[sharp-libvips] sharp / libvips binaries
+cat = js
+about = Image library for Node.js; versions before 0.33 cached libvips tarballs in the npm cache folder.
+
+  @ libvips tarball cache
+  kind = cache
+  safe = yes
+  note = The libvips archive is downloaded again when an old sharp version is installed.
+  mac = ~/.npm/_libvips
+  linux = ~/.npm/_libvips
+  win = %LOCALAPPDATA%\npm-cache\_libvips
+  src = verified on macOS 15.6, 2026-12-22
+
+[yarn-classic] Yarn 1 (classic)
+cat = js
+about = The first-generation Yarn package manager for Node.js.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next install.
+  clean = yarn cache clean
+  mac = ~/Library/Caches/Yarn
+  mac = $YARN_CACHE_FOLDER
+  linux = {cache}/yarn
+  win = %LOCALAPPDATA%\Yarn\Cache
+  src = verified on macOS 15.6, 2026-12-22 (folder empty here)
+
+  @ Global packages
+  kind = data
+  safe = caution
+  note = Removes tools installed with `yarn global add`.
+  mac = ~/.config/yarn/global
+  linux = {config}/yarn/global
+  win = %LOCALAPPDATA%\Yarn\Data\global
+  src = verified on macOS 15.6, 2026-12-22 (folder empty here)
+
+[yarn-berry] Yarn 2+ (berry)
+cat = js
+about = Modern Yarn; keeps a shared global package cache and per-project `.yarn` folders.
+
+  @ Global cache
+  kind = cache
+  safe = yes
+  note = Archives are downloaded again on the next install.
+  clean = yarn cache clean --mirror
+  mac = ~/.yarn/berry/cache
+  mac = $YARN_GLOBAL_FOLDER/cache
+  linux = ~/.yarn/berry/cache
+  win = %LOCALAPPDATA%\Yarn\Berry\cache
+  src = https://yarnpkg.com/configuration/yarnrc#globalFolder
+
+  @ Registry metadata cache
+  kind = cache
+  safe = yes
+  note = Package metadata is fetched again.
+  mac = ~/.yarn/berry/metadata
+  linux = ~/.yarn/berry/metadata
+  win = %LOCALAPPDATA%\Yarn\Berry\metadata
+  src = https://yarnpkg.com/configuration/yarnrc#globalFolder
+
+[pnpm] pnpm
+cat = js
+about = Node.js package manager that hard-links packages from one content-addressable store.
+
+  @ Content-addressable store
+  kind = cache
+  safe = caution
+  note = Global tools, including a self-installed pnpm, link into the store and stop working; project installs keep working, and packages are downloaded again on the next install.
+  clean = pnpm store prune
+  mac = ~/Library/pnpm/store
+  mac = $PNPM_HOME/store
+  mac = $XDG_DATA_HOME/pnpm/store
+  linux = {data}/pnpm/store
+  win = %LOCALAPPDATA%\pnpm\store
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (global installs symlink into the store; macOS clones rather than hard-links)
+
+  @ Per-volume store on other disks
+  kind = cache
+  safe = yes
+  note = pnpm creates a store at the root of every other volume that holds projects; same effect as the main store.
+  clean = pnpm store prune
+  mac = /Volumes/*/.pnpm-store
+  linux = /mnt/*/.pnpm-store
+  win = D:\.pnpm-store
+  src = https://pnpm.io/settings#storedir
+
+  @ Metadata and dlx cache
+  kind = cache
+  safe = yes
+  note = Registry metadata and `pnpm dlx` installs are fetched again.
+  clean = pnpm cache delete
+  mac = ~/Library/Caches/pnpm
+  mac = $XDG_CACHE_HOME/pnpm
+  linux = {cache}/pnpm
+  win = %LOCALAPPDATA%\pnpm-cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ pnpm's own versions (package-manager-store)
+  kind = versions
+  safe = caution
+  note = Holds pnpm versions installed by `pnpm self-update` and the packageManager field; they are downloaded again on demand.
+  mac = ~/Library/pnpm/package-manager-store
+  linux = {data}/pnpm/package-manager-store
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Global packages
+  kind = data
+  safe = caution
+  note = Removes tools installed with `pnpm add -g`.
+  mac = ~/Library/pnpm/global
+  linux = {data}/pnpm/global
+  win = %LOCALAPPDATA%\pnpm\global
+  src = verified on macOS 15.6, 2026-12-22
+
+[bun] Bun
+cat = js
+about = JavaScript runtime, bundler and package manager in one binary.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next `bun install`.
+  clean = bun pm cache rm
+  mac = ~/.bun/install/cache
+  mac = $BUN_INSTALL_CACHE_DIR
+  mac = $BUN_INSTALL/install/cache
+  linux = ~/.bun/install/cache
+  win = %USERPROFILE%\.bun\install\cache
+  src = https://bun.sh/docs/install/cache
+
+  @ Global packages
+  kind = data
+  safe = caution
+  note = Removes tools installed with `bun add -g`.
+  mac = ~/.bun/install/global
+  linux = ~/.bun/install/global
+  win = %USERPROFILE%\.bun\install\global
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Bun binary and global bin links
+  kind = versions
+  safe = caution
+  note = Removes the command links of `bun add -g` tools, and Bun itself when it was installed with the install script.
+  mac = ~/.bun/bin
+  linux = ~/.bun/bin
+  win = %USERPROFILE%\.bun\bin
+  src = verified on macOS 15.6, 2026-12-22 (also holds the command links of global packages)
+
+  @ Runtime cache
+  kind = cache
+  safe = yes
+  note = Rebuilt by Bun when needed.
+  mac = ~/Library/Caches/bun
+  src = verified on macOS 15.6, 2026-12-22
+
+[deno] Deno
+cat = js
+about = JavaScript/TypeScript runtime that caches remote modules and npm packages in DENO_DIR.
+
+  @ DENO_DIR (remote modules, npm packages, compiled output)
+  kind = cache
+  safe = yes
+  note = Dependencies are downloaded and type-checked again on the next run.
+  clean = deno clean
+  mac = ~/Library/Caches/deno
+  mac = $DENO_DIR
+  linux = {cache}/deno
+  win = %LOCALAPPDATA%\deno
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed scripts and deno binary
+  kind = data
+  safe = caution
+  note = Removes commands installed with `deno install -g` and a script-installed deno binary.
+  mac = ~/.deno/bin
+  mac = $DENO_INSTALL_ROOT/bin
+  linux = ~/.deno/bin
+  win = %USERPROFILE%\.deno\bin
+  src = https://docs.deno.com/runtime/reference/cli/install/
+
+[corepack] Corepack
+cat = js
+about = Node.js shim that downloads the yarn/pnpm version named in a project's packageManager field.
+
+  @ Downloaded package manager versions
+  kind = versions
+  safe = yes
+  note = The pinned yarn/pnpm releases are downloaded again when a project asks for them.
+  clean = corepack cache clean
+  mac = ~/.cache/node/corepack
+  mac = ~/Library/Caches/node/corepack
+  mac = $COREPACK_HOME
+  linux = {cache}/node/corepack
+  win = %LOCALAPPDATA%\node\corepack
+  src = verified on macOS 15.6, 2026-12-22
+
+[node-gyp] node-gyp
+cat = js
+about = Build tool for native Node.js addons; downloads Node headers per Node version.
+
+  @ Node headers / dev dir
+  kind = cache
+  safe = yes
+  note = Headers are downloaded again the next time a native addon is compiled.
+  mac = ~/Library/Caches/node-gyp
+  mac = ~/.node-gyp
+  mac = $npm_config_devdir
+  linux = {cache}/node-gyp
+  linux = ~/.node-gyp
+  win = %LOCALAPPDATA%\node-gyp\Cache
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Electron headers (electron-rebuild)
+  kind = cache
+  safe = yes
+  note = Electron headers are downloaded again on the next native rebuild.
+  mac = ~/.electron-gyp
+  linux = ~/.electron-gyp
+  win = %USERPROFILE%\.electron-gyp
+  src = https://github.com/electron/rebuild
+
+[playwright] Playwright browsers
+cat = js
+about = Browser automation library that downloads its own Chromium, Firefox and WebKit builds.
+
+  @ Browser binaries
+  kind = downloads
+  safe = yes
+  note = Browsers are downloaded again with `npx playwright install`; each revision is used by particular Playwright versions.
+  clean = npx playwright uninstall --all
+  mac = ~/Library/Caches/ms-playwright
+  mac = $PLAYWRIGHT_BROWSERS_PATH
+  linux = {cache}/ms-playwright
+  win = %LOCALAPPDATA%\ms-playwright
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (old revisions can still be in use by older Playwright installs)
+
+  @ Playwright MCP browser profiles
+  kind = data
+  safe = caution
+  note = Removes the persistent browser profile (logins, cookies) used by the Playwright MCP server.
+  mac = ~/Library/Caches/ms-playwright-mcp
+  linux = {cache}/ms-playwright-mcp
+  win = %LOCALAPPDATA%\ms-playwright-mcp
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (profiles are browser data, not a cache; listed per profile)
+
+[puppeteer] Puppeteer browsers
+cat = js
+about = Browser automation library that downloads Chrome for Testing builds.
+
+  @ Browser binaries
+  kind = downloads
+  safe = yes
+  note = Chrome is downloaded again on the next `npm install puppeteer` or `npx puppeteer browsers install`.
+  mac = ~/.cache/puppeteer
+  mac = $PUPPETEER_CACHE_DIR
+  linux = ~/.cache/puppeteer
+  win = %USERPROFILE%\.cache\puppeteer
+  each = true
+  src = https://pptr.dev/guides/configuration
+
+[cypress] Cypress binary cache
+cat = js
+about = End-to-end test runner that stores one full Electron app per installed version.
+
+  @ Cypress app versions
+  kind = versions
+  safe = yes
+  note = The Cypress binary is downloaded again on the next `cypress install`.
+  clean = npx cypress cache clear
+  mac = ~/Library/Caches/Cypress
+  mac = $CYPRESS_CACHE_FOLDER
+  linux = {cache}/Cypress
+  win = %LOCALAPPDATA%\Cypress\Cache
+  each = true
+  src = https://docs.cypress.io/app/references/advanced-installation#Binary-cache
+
+[electron-download] Electron download cache
+cat = js
+about = Zip archives of Electron releases cached by @electron/get when `electron` is npm-installed.
+
+  @ Electron zips
+  kind = cache
+  safe = yes
+  note = Electron is downloaded again on the next install of the `electron` package.
+  mac = ~/Library/Caches/electron
+  mac = $electron_config_cache
+  linux = {cache}/electron
+  win = %LOCALAPPDATA%\electron\Cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[electron-builder] electron-builder
+cat = js
+about = Packager for Electron apps; caches signing tools, NSIS, wine and AppImage helpers.
+
+  @ Tool cache
+  kind = cache
+  safe = yes
+  note = Packaging tools are downloaded again on the next build.
+  mac = ~/Library/Caches/electron-builder
+  mac = $ELECTRON_BUILDER_CACHE
+  linux = {cache}/electron-builder
+  win = %LOCALAPPDATA%\electron-builder\Cache
+  src = https://www.electron.build/
+
+[typescript-ata] TypeScript automatic type acquisition
+cat = js
+about = Editors' TypeScript server downloads @types packages for plain JavaScript projects here.
+
+  @ Type acquisition cache
+  kind = cache
+  safe = yes
+  note = Type definitions are downloaded again when an editor opens a JavaScript project.
+  mac = ~/Library/Caches/typescript
+  linux = {cache}/typescript
+  win = %LOCALAPPDATA%\Microsoft\TypeScript
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[prisma] Prisma engines
+cat = js
+about = ORM for Node.js that downloads query-engine and schema-engine binaries per version.
+
+  @ Engine binaries
+  kind = cache
+  safe = yes
+  note = Engines are downloaded again on the next `prisma generate` or install.
+  mac = ~/Library/Caches/prisma
+  mac = ~/.cache/prisma
+  linux = {cache}/prisma
+  win = %APPDATA%\Prisma
+  src = https://github.com/prisma/prisma/blob/main/packages/fetch-engine/src/utils.ts
+
+[biome] Biome
+cat = js
+about = Formatter and linter for web projects; its daemon writes logs to a cache folder.
+
+  @ Daemon logs
+  kind = logs
+  safe = yes
+  note = Only old daemon logs are lost.
+  clean = biome clean
+  mac = ~/Library/Caches/dev.biomejs.biome
+  linux = {cache}/biome
+  win = %LOCALAPPDATA%\biomejs\biome\cache
+  src = verified on macOS 15.6, 2026-12-22 (folder empty here)
+
+[turborepo] Turborepo
+cat = build
+about = Monorepo task runner that caches task outputs per project.
+
+  @ Global config and daemon logs
+  kind = state
+  safe = caution
+  note = Holds the remote-cache login token and daemon logs; deleting logs you out.
+  mac = ~/Library/Application Support/turborepo
+  linux = {config}/turborepo
+  win = %APPDATA%\turborepo
+  src = verified on macOS 15.6, 2026-12-22
+
+[nx] Nx
+cat = build
+about = Monorepo build system with a per-workspace computation cache.
+
+  @ Workspace cache
+  kind = cache
+  safe = yes
+  note = Tasks run in full on the next build; the project graph is recomputed.
+  clean = nx reset
+  mac = $NX_CACHE_DIRECTORY
+  src = https://nx.dev/reference/nx-json#task-options
+
+[nextjs] Next.js
+cat = build
+about = React framework; keeps build output and a large webpack/Turbopack cache per project.
+
+  @ SWC binary fallback download
+  kind = cache
+  safe = yes
+  note = The SWC compiler binary is downloaded again if a project needs the fallback.
+  mac = ~/Library/Caches/next-swc
+  linux = {cache}/next-swc
+  win = %LOCALAPPDATA%\next-swc
+  src = https://github.com/vercel/next.js/blob/canary/packages/next/src/lib/download-swc.ts
+
+[n] n (Node version manager)
+cat = runtime
+about = Simple Node.js version manager that keeps downloaded versions under one prefix.
+
+  @ Downloaded Node versions
+  kind = versions
+  safe = caution
+  note = Cached Node versions are removed; the active one stays installed in the prefix.
+  clean = n prune
+  mac = /usr/local/n/versions
+  mac = $N_PREFIX/n/versions
+  linux = /usr/local/n/versions
+  each = true
+  src = https://github.com/tj/n#optional-environment-variables
+
+[fnm] fnm
+cat = runtime
+about = Fast Node.js version manager written in Rust.
+
+  @ Installed Node versions
+  kind = versions
+  safe = caution
+  note = Each removed version must be installed again before projects pinned to it run.
+  mac = ~/.local/share/fnm/node-versions
+  mac = ~/Library/Application Support/fnm/node-versions
+  mac = ~/.fnm/node-versions
+  mac = $FNM_DIR/node-versions
+  linux = {data}/fnm/node-versions
+  linux = ~/.fnm/node-versions
+  win = %APPDATA%\fnm\node-versions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-shell symlinks (multishells)
+  kind = temp
+  safe = yes
+  note = Stale symlinks from closed shells; open shells need `fnm use` again.
+  mac = ~/.local/state/fnm_multishells
+  mac = ~/Library/Caches/fnm_multishells
+  linux = {state}/fnm_multishells
+  win = %LOCALAPPDATA%\fnm_multishells
+  src = https://github.com/Schniz/fnm/blob/master/src/directories.rs
+
+[nvm] nvm
+cat = runtime
+about = The classic shell-based Node.js version manager.
+
+  @ Installed Node versions
+  kind = versions
+  safe = caution
+  note = Each removed version, with its global npm packages, must be installed again.
+  mac = ~/.nvm/versions/node
+  mac = $NVM_DIR/versions/node
+  linux = ~/.nvm/versions/node
+  linux = {config}/nvm/versions/node
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Node tarballs are downloaded again on the next `nvm install`.
+  clean = nvm cache clear
+  mac = ~/.nvm/.cache
+  mac = $NVM_DIR/.cache
+  linux = ~/.nvm/.cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[nvm-windows] nvm-windows
+cat = runtime
+about = Node.js version manager for Windows (a separate project from nvm).
+
+  @ Installed Node versions
+  kind = versions
+  safe = caution
+  note = Each removed version must be installed again.
+  win = %APPDATA%\nvm
+  win = %NVM_HOME%
+  each = true
+  src = https://github.com/coreybutler/nvm-windows
+
+[volta] Volta
+cat = runtime
+about = JavaScript toolchain manager that pins Node and package manager versions per project.
+
+  @ Unpacked tool versions
+  kind = versions
+  safe = caution
+  note = Node/npm/yarn versions are fetched again on demand; global packages installed through Volta are lost.
+  mac = ~/.volta/tools/image
+  mac = $VOLTA_HOME/tools/image
+  linux = ~/.volta/tools/image
+  win = %LOCALAPPDATA%\Volta\tools\image
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (folders empty here)
+
+  @ Downloaded archives (inventory)
+  kind = cache
+  safe = yes
+  note = Tarballs are downloaded again when a version is reinstalled.
+  mac = ~/.volta/tools/inventory
+  linux = ~/.volta/tools/inventory
+  win = %LOCALAPPDATA%\Volta\tools\inventory
+  src = verified on macOS 15.6, 2026-12-22 (folders empty here)
+
+  @ Cache and temp
+  kind = cache
+  safe = yes
+  note = Version index and temp files are recreated.
+  mac = ~/.volta/cache
+  mac = ~/.volta/tmp
+  linux = ~/.volta/cache
+  win = %LOCALAPPDATA%\Volta\cache
+  src = verified on macOS 15.6, 2026-12-22 (folders empty here)
+
+[nodenv] nodenv
+cat = runtime
+about = rbenv-style Node.js version manager.
+
+  @ Installed Node versions
+  kind = versions
+  safe = caution
+  note = Each removed version must be built or downloaded again.
+  mac = ~/.nodenv/versions
+  mac = $NODENV_ROOT/versions
+  linux = ~/.nodenv/versions
+  each = true
+  src = https://github.com/nodenv/nodenv#environment-variables
+
+  @ node-build download cache
+  kind = cache
+  safe = yes
+  note = Source/binary archives are downloaded again.
+  mac = ~/.nodenv/cache
+  linux = ~/.nodenv/cache
+  src = https://github.com/nodenv/node-build#package-download-caching
+
+[pip] pip
+cat = lang
+about = The standard Python package installer.
+
+  @ HTTP and wheel cache
+  kind = cache
+  safe = yes
+  note = Packages are downloaded and wheels rebuilt on the next install.
+  clean = pip cache purge
+  mac = ~/Library/Caches/pip
+  mac = $PIP_CACHE_DIR
+  mac = $XDG_CACHE_HOME/pip
+  linux = {cache}/pip
+  win = %LOCALAPPDATA%\pip\Cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ User site-packages (pip install --user)
+  kind = data
+  safe = caution
+  note = Removes every package installed with `pip install --user`, including their command-line tools.
+  mac = ~/Library/Python/*
+  mac = $PYTHONUSERBASE
+  linux = ~/.local/lib/python*/site-packages
+  win = %APPDATA%\Python
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (widened to the per-version folder so bin/ tools are counted)
+
+[python-org] python.org / system Python installs
+cat = runtime
+about = Python versions installed by the python.org installer, each a full framework.
+
+  @ Installed Python versions
+  kind = versions
+  safe = caution
+  note = Removes that Python and every package installed into it.
+  mac = /Library/Frameworks/Python.framework/Versions
+  win = %LOCALAPPDATA%\Programs\Python
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[uv] uv
+cat = lang
+about = Fast Python package and project manager that can also install Python itself and tools.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = Wheels and source builds are fetched again; existing virtualenvs keep working (files are cloned or hard-linked).
+  clean = uv cache clean
+  mac = ~/.cache/uv
+  mac = $UV_CACHE_DIR
+  mac = $XDG_CACHE_HOME/uv
+  linux = {cache}/uv
+  win = %LOCALAPPDATA%\uv\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Managed Python versions
+  kind = versions
+  safe = caution
+  note = Virtualenvs and tools built on a removed interpreter break until it is installed again.
+  mac = ~/.local/share/uv/python
+  mac = $UV_PYTHON_INSTALL_DIR
+  mac = $XDG_DATA_HOME/uv/python
+  linux = {data}/uv/python
+  win = %APPDATA%\uv\python
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed tools (uv tool install)
+  kind = data
+  safe = caution
+  note = Each removed tool environment must be installed again with `uv tool install`.
+  mac = ~/.local/share/uv/tools
+  mac = $UV_TOOL_DIR
+  mac = $XDG_DATA_HOME/uv/tools
+  linux = {data}/uv/tools
+  win = %APPDATA%\uv\tools
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[poetry] Poetry
+cat = lang
+about = Python dependency manager and packaging tool.
+
+  @ Package cache and artifacts
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next install.
+  clean = poetry cache clear --all .
+  mac = ~/Library/Caches/pypoetry/cache
+  mac = ~/Library/Caches/pypoetry/artifacts
+  mac = $POETRY_CACHE_DIR/cache
+  linux = {cache}/pypoetry/cache
+  linux = {cache}/pypoetry/artifacts
+  win = %LOCALAPPDATA%\pypoetry\Cache\cache
+  win = %LOCALAPPDATA%\pypoetry\Cache\artifacts
+  src = https://python-poetry.org/docs/configuration/#cache-dir
+
+  @ Project virtualenvs
+  kind = data
+  safe = caution
+  note = Each project's environment has to be recreated with `poetry install`.
+  clean = poetry env remove --all
+  mac = ~/Library/Caches/pypoetry/virtualenvs
+  mac = $POETRY_VIRTUALENVS_PATH
+  linux = {cache}/pypoetry/virtualenvs
+  win = %LOCALAPPDATA%\pypoetry\Cache\virtualenvs
+  each = true
+  src = https://python-poetry.org/docs/configuration/#virtualenvspath
+
+[pipx] pipx
+cat = lang
+about = Installs Python command-line applications in isolated environments.
+
+  @ Installed applications
+  kind = data
+  safe = caution
+  note = Each removed app must be installed again with `pipx install`.
+  clean = pipx uninstall-all
+  mac = ~/.local/pipx/venvs
+  mac = ~/Library/Application Support/pipx/venvs
+  mac = $PIPX_HOME/venvs
+  linux = {data}/pipx/venvs
+  linux = ~/.local/pipx/venvs
+  win = %USERPROFILE%\pipx\venvs
+  win = %LOCALAPPDATA%\pipx\pipx\venvs
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Shared libraries, run cache and logs
+  kind = cache
+  safe = yes
+  note = `pipx run` environments, logs and the shared pip are recreated.
+  mac = ~/.local/pipx/.cache
+  mac = ~/.local/pipx/logs
+  mac = ~/.local/pipx/shared
+  mac = ~/Library/Logs/pipx
+  linux = {data}/pipx/.cache
+  linux = {data}/pipx/logs
+  win = %USERPROFILE%\pipx\.cache
+  src = verified on macOS 15.6, 2026-12-22 (added shared/ and ~/Library/Logs/pipx; py/ moved to its own location)
+
+  @ Standalone Pythons
+  kind = versions
+  safe = caution
+  note = Apps installed on a downloaded interpreter break until it is fetched and they are reinstalled.
+  mac = ~/.local/pipx/py
+  src = verified on macOS 15.6, 2026-12-22 (split from the cache location; only a CACHEDIR.TAG here)
+
+[pipenv] Pipenv
+cat = lang
+about = Python virtualenv and Pipfile manager.
+
+  @ Project virtualenvs
+  kind = data
+  safe = caution
+  note = Each project's environment has to be recreated with `pipenv install`. The folder is shared with virtualenvwrapper.
+  clean = pipenv --rm
+  mac = ~/.local/share/virtualenvs
+  mac = $WORKON_HOME
+  linux = {data}/virtualenvs
+  win = %USERPROFILE%\.virtualenvs
+  each = true
+  src = https://pipenv.pypa.io/en/latest/virtualenv.html
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again.
+  clean = pipenv --clear
+  mac = ~/Library/Caches/pipenv
+  mac = $PIPENV_CACHE_DIR
+  linux = {cache}/pipenv
+  win = %LOCALAPPDATA%\pipenv\pipenv\Cache
+  src = https://pipenv.pypa.io/en/latest/configuration.html
+
+[pdm] PDM
+cat = lang
+about = Python package and dependency manager following modern packaging standards.
+
+  @ Package cache
+  kind = cache
+  safe = caution
+  note = Packages are downloaded again; with `install.cache` enabled, project environments link into this cache and break if it is removed.
+  clean = pdm cache clear
+  mac = ~/Library/Caches/pdm
+  mac = $PDM_CACHE_DIR
+  linux = {cache}/pdm
+  win = %LOCALAPPDATA%\pdm\pdm\Cache
+  src = https://pdm-project.org/en/latest/reference/configuration/
+
+  @ Managed Pythons and central virtualenvs
+  kind = versions
+  safe = caution
+  note = Interpreters installed with `pdm python install` and centrally stored venvs must be recreated.
+  mac = ~/Library/Application Support/pdm/python
+  mac = ~/Library/Application Support/pdm/venvs
+  linux = {data}/pdm/python
+  linux = {data}/pdm/venvs
+  win = %LOCALAPPDATA%\pdm\pdm\python
+  win = %LOCALAPPDATA%\pdm\pdm\venvs
+  each = true
+  src = https://pdm-project.org/en/latest/reference/configuration/
+
+[hatch] Hatch
+cat = lang
+about = Python project manager with managed environments and Python distributions.
+
+  @ Environments and Python distributions
+  kind = data
+  safe = caution
+  note = Project environments and Hatch-installed Pythons must be recreated.
+  clean = hatch env prune
+  mac = ~/Library/Application Support/hatch
+  mac = $HATCH_DATA_DIR
+  linux = {data}/hatch
+  win = %LOCALAPPDATA%\hatch
+  each = true
+  src = https://hatch.pypa.io/latest/config/hatch/#directories
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Downloaded distributions are fetched again.
+  mac = ~/Library/Caches/hatch
+  mac = $HATCH_CACHE_DIR
+  linux = {cache}/hatch
+  win = %LOCALAPPDATA%\hatch\Cache
+  src = https://hatch.pypa.io/latest/config/hatch/#directories
+
+[rye] Rye
+cat = lang
+about = Python project manager (predecessor of uv) with its own toolchains.
+
+  @ Python toolchains
+  kind = versions
+  safe = caution
+  note = Projects pinned to a removed toolchain fetch it again on the next sync.
+  mac = ~/.rye/py
+  mac = $RYE_HOME/py
+  linux = ~/.rye/py
+  win = %USERPROFILE%\.rye\py
+  each = true
+  src = https://rye.astral.sh/guide/installation/
+
+  @ Global tools
+  kind = data
+  safe = caution
+  note = Tools installed with `rye install` must be installed again.
+  mac = ~/.rye/tools
+  linux = ~/.rye/tools
+  win = %USERPROFILE%\.rye\tools
+  each = true
+  src = https://rye.astral.sh/guide/tools/
+
+[pixi] Pixi
+cat = lang
+about = Conda-ecosystem package and environment manager written in Rust.
+
+  @ Package cache (rattler)
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next install.
+  clean = pixi clean cache
+  mac = ~/Library/Caches/rattler/cache
+  mac = $PIXI_CACHE_DIR
+  mac = $RATTLER_CACHE_DIR
+  linux = {cache}/rattler/cache
+  win = %LOCALAPPDATA%\rattler\cache
+  src = https://pixi.sh/latest/reference/environment_variables/
+
+  @ Global environments
+  kind = data
+  safe = caution
+  note = Tools installed with `pixi global install` must be installed again.
+  mac = ~/.pixi/envs
+  mac = $PIXI_HOME/envs
+  linux = ~/.pixi/envs
+  win = %USERPROFILE%\.pixi\envs
+  each = true
+  src = https://pixi.sh/latest/global_tools/introduction/
+
+[conda] Conda / Miniconda / Anaconda / Miniforge
+cat = lang
+about = Cross-language package and environment manager popular in data science.
+
+  @ Package cache (pkgs)
+  kind = cache
+  safe = yes
+  note = Tarballs and extracted packages are downloaded again; environments keep working because files are hard-linked. Prefer the clean command.
+  clean = conda clean --all
+  mac = ~/miniconda3/pkgs
+  mac = ~/anaconda3/pkgs
+  mac = ~/miniforge3/pkgs
+  mac = ~/mambaforge/pkgs
+  mac = /opt/miniconda3/pkgs
+  mac = /opt/anaconda3/pkgs
+  mac = /opt/homebrew/Caskroom/miniconda/base/pkgs
+  mac = /opt/homebrew/Caskroom/miniforge/base/pkgs
+  mac = ~/.conda/pkgs
+  mac = $CONDA_PKGS_DIRS
+  linux = ~/miniconda3/pkgs
+  linux = ~/anaconda3/pkgs
+  linux = ~/miniforge3/pkgs
+  linux = ~/.conda/pkgs
+  win = %USERPROFILE%\miniconda3\pkgs
+  win = %USERPROFILE%\anaconda3\pkgs
+  win = C:\ProgramData\miniconda3\pkgs
+  win = C:\ProgramData\anaconda3\pkgs
+  win = %USERPROFILE%\.conda\pkgs
+  src = https://docs.conda.io/projects/conda/en/stable/commands/clean.html
+
+  @ Environments
+  kind = data
+  safe = caution
+  note = Each removed environment must be recreated from its environment file or by hand.
+  mac = ~/miniconda3/envs
+  mac = ~/anaconda3/envs
+  mac = ~/miniforge3/envs
+  mac = ~/mambaforge/envs
+  mac = /opt/miniconda3/envs
+  mac = /opt/anaconda3/envs
+  mac = /opt/homebrew/Caskroom/miniconda/base/envs
+  mac = /opt/homebrew/Caskroom/miniforge/base/envs
+  mac = ~/.conda/envs
+  mac = $CONDA_ENVS_PATH
+  linux = ~/miniconda3/envs
+  linux = ~/anaconda3/envs
+  linux = ~/miniforge3/envs
+  linux = ~/.conda/envs
+  win = %USERPROFILE%\miniconda3\envs
+  win = %USERPROFILE%\anaconda3\envs
+  win = %USERPROFILE%\.conda\envs
+  each = true
+  src = https://docs.conda.io/projects/conda/en/stable/user-guide/configuration/settings.html
+
+[micromamba] Mamba / micromamba
+cat = lang
+about = Fast drop-in replacement for conda with its own root prefix.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again; existing environments keep working.
+  clean = micromamba clean --all
+  mac = ~/micromamba/pkgs
+  mac = ~/.local/share/mamba/pkgs
+  mac = $MAMBA_ROOT_PREFIX/pkgs
+  linux = ~/micromamba/pkgs
+  linux = {data}/mamba/pkgs
+  win = %USERPROFILE%\micromamba\pkgs
+  win = %APPDATA%\mamba\pkgs
+  src = https://mamba.readthedocs.io/en/latest/user_guide/concepts.html#root-prefix
+
+  @ Environments
+  kind = data
+  safe = caution
+  note = Each removed environment must be recreated.
+  mac = ~/micromamba/envs
+  mac = ~/.local/share/mamba/envs
+  mac = $MAMBA_ROOT_PREFIX/envs
+  linux = ~/micromamba/envs
+  linux = {data}/mamba/envs
+  win = %USERPROFILE%\micromamba\envs
+  each = true
+  src = https://mamba.readthedocs.io/en/latest/user_guide/concepts.html#root-prefix
+
+[pyenv] pyenv
+cat = runtime
+about = Python version manager that compiles each version from source.
+
+  @ Installed Python versions
+  kind = versions
+  safe = caution
+  note = Each removed version (and its virtualenvs and packages) must be compiled again.
+  mac = ~/.pyenv/versions
+  mac = $PYENV_ROOT/versions
+  linux = ~/.pyenv/versions
+  win = %USERPROFILE%\.pyenv\pyenv-win\versions
+  each = true
+  src = https://github.com/pyenv/pyenv#environment-variables
+
+  @ Source download cache
+  kind = cache
+  safe = yes
+  note = Source tarballs are downloaded again on the next install; the folder only exists if the user created it.
+  mac = ~/.pyenv/cache
+  mac = ~/.pyenv/sources
+  linux = ~/.pyenv/cache
+  win = %USERPROFILE%\.pyenv\pyenv-win\install_cache
+  src = https://github.com/pyenv/pyenv/tree/master/plugins/python-build#package-download-caching
+
+[virtualenv] virtualenv / virtualenvwrapper
+cat = lang
+about = Tools for creating isolated Python environments.
+
+  @ virtualenv app-data (seed wheels)
+  kind = cache
+  safe = yes
+  note = Seed pip/setuptools wheels are extracted again when the next environment is created.
+  clean = virtualenv --reset-app-data
+  mac = ~/Library/Application Support/virtualenv
+  mac = $VIRTUALENV_OVERRIDE_APP_DATA
+  linux = {data}/virtualenv
+  win = %LOCALAPPDATA%\pypa\virtualenv
+  src = https://virtualenv.pypa.io/en/latest/cli_interface.html#app-data
+
+  @ virtualenvwrapper environments
+  kind = data
+  safe = caution
+  note = Each removed environment must be recreated and its packages reinstalled.
+  mac = ~/.virtualenvs
+  mac = $WORKON_HOME
+  linux = ~/.virtualenvs
+  win = %USERPROFILE%\Envs
+  each = true
+  src = https://virtualenvwrapper.readthedocs.io/en/latest/install.html#location-of-environments
+
+[pre-commit] pre-commit
+cat = devops
+about = Git hook framework that clones each hook repository and builds an environment for it.
+
+  @ Hook repositories and environments
+  kind = cache
+  safe = yes
+  note = Hook environments are cloned and built again on the next commit, which takes a while.
+  clean = pre-commit clean
+  mac = ~/.cache/pre-commit
+  mac = $PRE_COMMIT_HOME
+  mac = $XDG_CACHE_HOME/pre-commit
+  linux = {cache}/pre-commit
+  win = %USERPROFILE%\.cache\pre-commit
+  src = https://pre-commit.com/#managing-ci-caches
+
+[ruff] Ruff
+cat = lang
+about = Python linter and formatter with a per-project cache.
+
+  @ Lint cache
+  kind = cache
+  safe = yes
+  note = The next run lints every file again.
+  clean = ruff clean
+  mac = $RUFF_CACHE_DIR
+  src = https://docs.astral.sh/ruff/settings/#cache-dir
+
+[mypy] mypy
+cat = lang
+about = Python static type checker with a per-project incremental cache.
+
+  @ Incremental cache
+  kind = cache
+  safe = yes
+  note = The next run type-checks everything from scratch.
+  mac = $MYPY_CACHE_DIR
+  src = https://mypy.readthedocs.io/en/stable/config_file.html#incremental-mode
+
+[python-project-caches] Python bytecode, pytest and tox caches
+cat = lang
+about = Per-project caches written by the Python interpreter and test tools.
+
+  @ Bytecode and test caches
+  kind = cache
+  safe = yes
+  note = Bytecode is recompiled on import; pytest forgets last-failed state; tox/nox rebuild their environments.
+  mac = $PYTHONPYCACHEPREFIX
+  src = https://docs.python.org/3/using/cmdline.html#envvar-PYTHONPYCACHEPREFIX
+
+[black] Black
+cat = lang
+about = Python code formatter that remembers which files are already formatted.
+
+  @ Formatting cache
+  kind = cache
+  safe = yes
+  note = The next run re-checks every file.
+  mac = ~/Library/Caches/black
+  mac = $BLACK_CACHE_DIR
+  linux = {cache}/black
+  win = %LOCALAPPDATA%\black\black\Cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[jupyter] Jupyter
+cat = lang
+about = Notebook environment; stores kernels, extensions and runtime files in a data directory.
+
+  @ Data directory (kernelspecs, extensions, lab build)
+  kind = data
+  safe = caution
+  note = Removes user-installed kernels and extensions; they must be registered again.
+  mac = ~/Library/Jupyter
+  mac = $JUPYTER_DATA_DIR
+  linux = {data}/jupyter
+  win = %APPDATA%\jupyter
+  src = https://docs.jupyter.org/en/latest/use/jupyter-directories.html
+
+  @ Runtime files
+  kind = temp
+  safe = yes
+  note = Connection files of dead kernels; running kernels lose their connection info.
+  mac = ~/Library/Jupyter/runtime
+  mac = $JUPYTER_RUNTIME_DIR
+  linux = {data}/jupyter/runtime
+  win = %APPDATA%\jupyter\runtime
+  src = https://docs.jupyter.org/en/latest/use/jupyter-directories.html
+
+  @ IPython profile and history
+  kind = data
+  safe = no
+  note = Holds the IPython command history database and profile settings.
+  mac = ~/.ipython
+  mac = $IPYTHONDIR
+  linux = ~/.ipython
+  win = %USERPROFILE%\.ipython
+  src = verified on macOS 15.6, 2026-12-22
+
+[matplotlib] Matplotlib
+cat = lang
+about = Python plotting library that caches a font list and TeX output.
+
+  @ Font and TeX cache
+  kind = cache
+  safe = yes
+  note = The font list is rebuilt on the next import (a few seconds). On macOS the folder also holds a user matplotlibrc if one was created.
+  mac = ~/.matplotlib
+  mac = $MPLCONFIGDIR
+  linux = {cache}/matplotlib
+  win = %USERPROFILE%\.matplotlib
+  src = verified on macOS 15.6, 2026-12-22
+
+[nltk] NLTK data
+cat = ai
+about = Corpora, tokenizers and models downloaded by the Python NLTK library.
+
+  @ Downloaded corpora and models
+  kind = models
+  safe = caution
+  note = Each data package must be downloaded again with `nltk.download()`.
+  mac = ~/nltk_data
+  mac = $NLTK_DATA
+  mac = /usr/local/share/nltk_data
+  linux = ~/nltk_data
+  linux = /usr/share/nltk_data
+  linux = /usr/local/share/nltk_data
+  win = %APPDATA%\nltk_data
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[cargo] Cargo
+cat = lang
+about = Rust's package manager and build tool.
+
+  @ Registry: downloaded .crate archives
+  kind = cache
+  safe = yes
+  note = Crates are downloaded again on the next build.
+  mac = ~/.cargo/registry/cache
+  mac = $CARGO_HOME/registry/cache
+  linux = ~/.cargo/registry/cache
+  win = %USERPROFILE%\.cargo\registry\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Registry: extracted crate sources
+  kind = cache
+  safe = yes
+  note = Sources are re-extracted from the .crate archives (no download if the archive cache is kept).
+  mac = ~/.cargo/registry/src
+  mac = $CARGO_HOME/registry/src
+  linux = ~/.cargo/registry/src
+  win = %USERPROFILE%\.cargo\registry\src
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Registry index
+  kind = index
+  safe = yes
+  note = The crates.io index is fetched again on the next build.
+  mac = ~/.cargo/registry/index
+  mac = $CARGO_HOME/registry/index
+  linux = ~/.cargo/registry/index
+  win = %USERPROFILE%\.cargo\registry\index
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Git dependencies (db and checkouts)
+  kind = cache
+  safe = yes
+  note = Git dependencies are cloned again on the next build.
+  mac = ~/.cargo/git
+  mac = $CARGO_HOME/git
+  linux = ~/.cargo/git
+  win = %USERPROFILE%\.cargo\git
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed binaries (cargo install)
+  kind = data
+  safe = caution
+  note = Removes every `cargo install`ed tool and, with rustup, the cargo/rustc proxy binaries; each tool must be compiled again.
+  mac = ~/.cargo/bin
+  mac = $CARGO_HOME/bin
+  mac = $CARGO_INSTALL_ROOT/bin
+  linux = ~/.cargo/bin
+  win = %USERPROFILE%\.cargo\bin
+  src = verified on macOS 15.6, 2026-12-22 (each removed: only files, no child folders)
+
+  @ Project build output (target)
+  kind = cache
+  safe = yes
+  note = The project is compiled from scratch on the next build; these folders are often several GB each.
+  clean = cargo clean
+  mac = $CARGO_TARGET_DIR
+  src = https://doc.rust-lang.org/cargo/guide/build-cache.html
+
+  @ cargo-audit advisory database
+  kind = cache
+  safe = yes
+  note = The RustSec advisory database is cloned again on the next `cargo audit`.
+  mac = ~/.cargo/advisory-db
+  linux = ~/.cargo/advisory-db
+  win = %USERPROFILE%\.cargo\advisory-db
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ cargo-deny advisory databases
+  kind = cache
+  safe = yes
+  note = The advisory databases are cloned again on the next `cargo deny check`.
+  mac = ~/.cargo/advisory-dbs
+  mac = $CARGO_HOME/advisory-dbs
+  src = verified on macOS 15.6, 2026-12-22 (location added)
+
+[rustup] rustup
+cat = runtime
+about = Installer and version manager for Rust toolchains.
+
+  @ Installed toolchains
+  kind = versions
+  safe = caution
+  note = Each removed toolchain (1-2 GB with docs and targets) must be downloaded again; old dated nightlies are common leftovers.
+  mac = ~/.rustup/toolchains
+  mac = $RUSTUP_HOME/toolchains
+  linux = ~/.rustup/toolchains
+  win = %USERPROFILE%\.rustup\toolchains
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Download and temp folders
+  kind = temp
+  safe = yes
+  note = Leftovers from interrupted toolchain downloads.
+  mac = ~/.rustup/downloads
+  mac = ~/.rustup/tmp
+  linux = ~/.rustup/downloads
+  linux = ~/.rustup/tmp
+  win = %USERPROFILE%\.rustup\downloads
+  win = %USERPROFILE%\.rustup\tmp
+  src = verified on macOS 15.6, 2026-12-22
+
+[sccache] sccache
+cat = build
+about = Shared compilation cache for Rust and C/C++.
+
+  @ Local disk cache
+  kind = cache
+  safe = yes
+  note = Compilations are no longer served from cache until it fills again.
+  mac = ~/Library/Caches/Mozilla.sccache
+  mac = $SCCACHE_DIR
+  linux = {cache}/sccache
+  win = %LOCALAPPDATA%\Mozilla\sccache\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[cargo-binstall] cargo-binstall
+cat = lang
+about = Installs prebuilt Rust binaries into Cargo's bin folder instead of compiling them.
+
+  @ Install metadata
+  kind = state
+  safe = caution
+  note = Small manifest of what binstall installed; binaries themselves live in ~/.cargo/bin.
+  mac = ~/.cargo/binstall
+  mac = $CARGO_HOME/binstall
+  linux = ~/.cargo/binstall
+  win = %USERPROFILE%\.cargo\binstall
+  src = https://github.com/cargo-bins/cargo-binstall
+
+[cargo-xwin] cargo-xwin / cargo-zigbuild
+cat = build
+about = Cargo helpers for cross-compiling; cargo-xwin downloads the MSVC CRT and Windows SDK.
+
+  @ cargo-xwin Windows SDK cache
+  kind = cache
+  safe = yes
+  note = The Windows SDK and CRT are downloaded again on the next cross build.
+  mac = ~/Library/Caches/cargo-xwin
+  mac = $XWIN_CACHE_DIR
+  linux = {cache}/cargo-xwin
+  win = %LOCALAPPDATA%\cargo-xwin
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ cargo-zigbuild wrapper cache
+  kind = cache
+  safe = yes
+  note = Zig wrapper scripts are regenerated.
+  mac = ~/Library/Caches/cargo-zigbuild
+  linux = {cache}/cargo-zigbuild
+  win = %LOCALAPPDATA%\cargo-zigbuild
+  src = verified on macOS 15.6, 2026-12-22
+
+[go] Go
+cat = lang
+about = The Go toolchain: module cache, build cache and installed binaries.
+
+  @ Module cache (GOMODCACHE)
+  kind = cache
+  safe = yes
+  note = Modules are downloaded again; files are read-only, so use the clean command instead of plain rm.
+  clean = go clean -modcache
+  mac = ~/go/pkg/mod
+  mac = $GOMODCACHE
+  mac = $GOPATH/pkg/mod
+  linux = ~/go/pkg/mod
+  win = %USERPROFILE%\go\pkg\mod
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Auto-downloaded Go toolchains
+  kind = versions
+  safe = yes
+  note = Toolchains selected by go.mod `toolchain` lines are downloaded again when needed; they live inside the module cache.
+  mac = ~/go/pkg/mod/golang.org/toolchain@*
+  mac = $GOMODCACHE/golang.org/toolchain@*
+  linux = ~/go/pkg/mod/golang.org
+  win = %USERPROFILE%\go\pkg\mod\golang.org
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (mac path narrowed: golang.org also holds golang.org/x modules)
+
+  @ Build and test cache (GOCACHE)
+  kind = cache
+  safe = yes
+  note = Packages are recompiled and test results re-run; Go trims this cache itself after 5 days of non-use.
+  clean = go clean -cache
+  mac = ~/Library/Caches/go-build
+  mac = $GOCACHE
+  linux = {cache}/go-build
+  win = %LOCALAPPDATA%\go-build
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed binaries (go install)
+  kind = data
+  safe = caution
+  note = Removes every tool installed with `go install`; each must be built again.
+  mac = ~/go/bin
+  mac = $GOBIN
+  mac = $GOPATH/bin
+  linux = ~/go/bin
+  win = %USERPROFILE%\go\bin
+  src = verified on macOS 15.6, 2026-12-22 (each removed: only files, no child folders)
+
+  @ Extra Go SDKs (golang.org/dl)
+  kind = versions
+  safe = caution
+  note = Go versions installed with `go1.x download` must be downloaded again.
+  mac = ~/sdk/*
+  mac = ~/go/go1.*
+  linux = ~/sdk
+  win = %USERPROFILE%\sdk
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (added SDK found unpacked in ~/go)
+
+[golangci-lint] golangci-lint
+cat = lang
+about = Go linter aggregator with its own analysis cache.
+
+  @ Analysis cache
+  kind = cache
+  safe = yes
+  note = The next lint run analyses everything again.
+  clean = golangci-lint cache clean
+  mac = ~/Library/Caches/golangci-lint
+  mac = $GOLANGCI_LINT_CACHE
+  linux = {cache}/golangci-lint
+  win = %LOCALAPPDATA%\golangci-lint
+  src = verified on macOS 15.6, 2026-12-22
+
+[gopls] gopls
+cat = lang
+about = The Go language server used by editors.
+
+  @ Analysis cache
+  kind = cache
+  safe = yes
+  note = Editors re-index Go projects on the next start; gopls trims this cache itself.
+  mac = ~/Library/Caches/gopls
+  linux = {cache}/gopls
+  win = %LOCALAPPDATA%\gopls
+  src = verified on macOS 15.6, 2026-12-22
+
+[gradle] Gradle
+cat = build
+about = Build tool for JVM and Android projects.
+
+  @ Dependency cache (modules-2)
+  kind = cache
+  safe = yes
+  note = All project dependencies are downloaded again on the next build; stop daemons first.
+  mac = ~/.gradle/caches/modules-2
+  mac = $GRADLE_USER_HOME/caches/modules-2
+  linux = ~/.gradle/caches/modules-2
+  win = %USERPROFILE%\.gradle\caches\modules-2
+  src = https://docs.gradle.org/current/userguide/directory_layout.html
+
+  @ Per-version caches, transforms and generated jars
+  kind = cache
+  safe = yes
+  note = Compiled build scripts, artifact transforms and API jars are regenerated; folders of Gradle versions no longer used are pure waste.
+  mac = ~/.gradle/caches
+  mac = $GRADLE_USER_HOME/caches
+  linux = ~/.gradle/caches
+  win = %USERPROFILE%\.gradle\caches
+  each = true
+  src = https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home:cache_cleanup
+
+  @ Local build cache
+  kind = cache
+  safe = yes
+  note = Task outputs are rebuilt instead of restored.
+  mac = ~/.gradle/caches/build-cache-1
+  linux = ~/.gradle/caches/build-cache-1
+  win = %USERPROFILE%\.gradle\caches\build-cache-1
+  src = https://docs.gradle.org/current/userguide/build_cache.html
+
+  @ Wrapper distributions
+  kind = versions
+  safe = yes
+  note = Each Gradle version is downloaded again when a project's wrapper asks for it.
+  mac = ~/.gradle/wrapper/dists
+  mac = $GRADLE_USER_HOME/wrapper/dists
+  linux = ~/.gradle/wrapper/dists
+  win = %USERPROFILE%\.gradle\wrapper\dists
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Daemon logs and registry
+  kind = logs
+  safe = yes
+  note = Only daemon logs are lost; run `gradle --stop` first.
+  mac = ~/.gradle/daemon
+  linux = ~/.gradle/daemon
+  win = %USERPROFILE%\.gradle\daemon
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (clean removed: gradle --stop deletes nothing)
+
+  @ Auto-provisioned JDKs (toolchains)
+  kind = versions
+  safe = caution
+  note = JDKs are downloaded again when a build requests that toolchain.
+  mac = ~/.gradle/jdks
+  linux = ~/.gradle/jdks
+  win = %USERPROFILE%\.gradle\jdks
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[maven] Apache Maven
+cat = build
+about = Build tool and dependency manager for Java.
+
+  @ Local repository
+  kind = cache
+  safe = caution
+  note = Dependencies are downloaded again, but artifacts you built locally with `mvn install` are lost until rebuilt.
+  mac = ~/.m2/repository
+  linux = ~/.m2/repository
+  win = %USERPROFILE%\.m2\repository
+  src = verified on macOS 15.6, 2026-12-22 (clean removed: purge-local-repository only purges one project's dependencies)
+
+  @ Maven wrapper distributions
+  kind = versions
+  safe = yes
+  note = Maven versions are downloaded again by `mvnw`.
+  mac = ~/.m2/wrapper/dists
+  mac = $MAVEN_USER_HOME/wrapper/dists
+  linux = ~/.m2/wrapper/dists
+  win = %USERPROFILE%\.m2\wrapper\dists
+  each = true
+  src = https://maven.apache.org/wrapper/
+
+[ivy] Apache Ivy
+cat = build
+about = Dependency manager used by Ant and older sbt versions.
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Dependencies are downloaded again.
+  mac = ~/.ivy2/cache
+  linux = ~/.ivy2/cache
+  win = %USERPROFILE%\.ivy2\cache
+  src = https://ant.apache.org/ivy/history/latest-milestone/settings/caches.html
+
+  @ Locally published artifacts
+  kind = data
+  safe = caution
+  note = Artifacts from `sbt publishLocal` are lost until published again.
+  mac = ~/.ivy2/local
+  linux = ~/.ivy2/local
+  win = %USERPROFILE%\.ivy2\local
+  src = https://www.scala-sbt.org/1.x/docs/Publishing.html#Publishing+locally
+
+[sbt] sbt
+cat = build
+about = Build tool for Scala.
+
+  @ Boot directory and zinc compiler bridges
+  kind = cache
+  safe = yes
+  note = sbt and Scala versions are downloaded and compiler bridges recompiled on the next start.
+  mac = ~/.sbt/boot
+  mac = ~/.sbt/1.0/zinc
+  linux = ~/.sbt/boot
+  linux = ~/.sbt/1.0/zinc
+  win = %USERPROFILE%\.sbt\boot
+  src = https://www.scala-sbt.org/1.x/docs/Command-Line-Reference.html
+
+[coursier] Coursier
+cat = build
+about = Scala/JVM artifact fetcher and application installer (also used by sbt, Scala CLI, Mill, Metals).
+
+  @ Artifact cache
+  kind = cache
+  safe = yes
+  note = JVM dependencies are downloaded again.
+  mac = ~/Library/Caches/Coursier/v1
+  mac = $COURSIER_CACHE
+  linux = {cache}/coursier/v1
+  win = %LOCALAPPDATA%\Coursier\Cache\v1
+  src = https://get-coursier.io/docs/cache
+
+  @ Archive cache and managed JVMs
+  kind = versions
+  safe = caution
+  note = JDKs installed with `cs java` are downloaded again when requested.
+  mac = ~/Library/Caches/Coursier/arc
+  mac = ~/Library/Caches/Coursier/jvm
+  mac = $COURSIER_ARCHIVE_CACHE
+  linux = {cache}/coursier/arc
+  linux = {cache}/coursier/jvm
+  win = %LOCALAPPDATA%\Coursier\Cache\arc
+  src = https://get-coursier.io/docs/cli-java
+
+[scala-cli] Scala CLI / Bloop
+cat = build
+about = Scala command-line tool and its Bloop compile server.
+
+  @ Scala CLI cache
+  kind = cache
+  safe = yes
+  note = Compiled scripts and downloaded tools are rebuilt.
+  mac = ~/Library/Caches/ScalaCli
+  linux = {cache}/scalacli
+  win = %LOCALAPPDATA%\ScalaCli
+  src = https://scala-cli.virtuslab.org/docs/reference/directories
+
+[bazel] Bazel
+cat = build
+about = Google's build system; keeps a full output base per workspace.
+
+  @ Output user root (output bases, install base, repo cache)
+  kind = cache
+  safe = yes
+  note = Every workspace rebuilds from scratch and external repositories are fetched again; files are read-only, so prefer the clean command.
+  clean = bazel clean --expunge
+  mac = /private/var/tmp/_bazel_*
+  linux = {cache}/bazel
+  win = %USERPROFILE%\_bazel_*
+  each = true
+  src = https://bazel.build/remote/output-directories
+
+[bazelisk] Bazelisk
+cat = build
+about = Launcher that downloads the Bazel version a workspace asks for.
+
+  @ Downloaded Bazel versions
+  kind = versions
+  safe = yes
+  note = Bazel releases are downloaded again when a workspace needs them.
+  mac = ~/Library/Caches/bazelisk
+  mac = $BAZELISK_HOME
+  linux = {cache}/bazelisk
+  win = %LOCALAPPDATA%\bazelisk
+  each = true
+  src = https://github.com/bazelbuild/bazelisk#where-does-bazelisk-get-bazel-from
+
+[kotlin] Kotlin compiler daemon and Kotlin/Native
+cat = lang
+about = Kotlin's background compile daemon, script cache and the Kotlin/Native toolchain bundle.
+
+  @ Daemon run files and logs
+  kind = temp
+  safe = yes
+  note = Recreated when the daemon starts.
+  mac = ~/Library/Application Support/kotlin/daemon
+  linux = ~/.kotlin/daemon
+  win = %LOCALAPPDATA%\kotlin\daemon
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Kotlin/Native compiler and dependencies (.konan)
+  kind = versions
+  safe = yes
+  note = The Kotlin/Native compiler, LLVM and platform libraries (several GB) are downloaded again on the next native build.
+  mac = ~/.konan
+  mac = $KONAN_DATA_DIR
+  linux = ~/.konan
+  win = %USERPROFILE%\.konan
+  each = true
+  src = https://kotlinlang.org/docs/native-get-started.html
+
+  @ Compiled .main.kts script cache
+  kind = cache
+  safe = yes
+  note = Scripts are compiled again on the next run.
+  mac = ~/Library/Caches/main.kts.compiled.cache
+  mac = $KOTLIN_MAIN_KTS_COMPILED_SCRIPTS_CACHE_DIR
+  linux = {cache}/main.kts.compiled.cache
+  win = %LOCALAPPDATA%\main.kts.compiled.cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[jdks] Installed JDKs
+cat = runtime
+about = Java Development Kits installed system-wide, by IDEs, or by installers.
+
+  @ User JDKs (IDE downloads)
+  kind = versions
+  safe = caution
+  note = Projects configured for a removed JDK need it downloaded again.
+  mac = ~/Library/Java/JavaVirtualMachines
+  linux = ~/.jdks
+  win = %USERPROFILE%\.jdks
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ System JDKs
+  kind = versions
+  safe = caution
+  note = Removing a JDK needs admin rights and breaks tools that depend on it.
+  mac = /Library/Java/JavaVirtualMachines
+  linux = /usr/lib/jvm
+  win = C:\Program Files\Java
+  win = C:\Program Files\Eclipse Adoptium
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[sdkman] SDKMAN!
+cat = runtime
+about = Version manager for JDKs and JVM tools (Gradle, Maven, Kotlin, Scala and more).
+
+  @ Installed candidates
+  kind = versions
+  safe = caution
+  note = Each removed JDK or tool version must be installed again.
+  mac = ~/.sdkman/candidates/*
+  mac = $SDKMAN_DIR/candidates/*
+  linux = ~/.sdkman/candidates/*
+  each = true
+  src = https://sdkman.io/usage
+
+  @ Downloaded archives and temp
+  kind = cache
+  safe = yes
+  note = Archives are downloaded again on reinstall.
+  clean = sdk flush
+  mac = ~/.sdkman/archives
+  mac = ~/.sdkman/tmp
+  linux = ~/.sdkman/archives
+  linux = ~/.sdkman/tmp
+  src = https://sdkman.io/usage#flush
+
+[jenv] jEnv
+cat = runtime
+about = Java version switcher; it only stores symlinks to JDKs installed elsewhere.
+
+  @ Version links and shims
+  kind = state
+  safe = caution
+  note = Tiny; removing it forgets which JDKs are registered, not the JDKs themselves.
+  mac = ~/.jenv
+  mac = $JENV_ROOT
+  linux = ~/.jenv
+  src = https://github.com/jenv/jenv
+
+[leiningen] Leiningen
+cat = build
+about = Build tool for Clojure; dependencies go into the Maven local repository.
+
+  @ Self-installs and plugins
+  kind = cache
+  safe = yes
+  note = The Leiningen standalone jar is downloaded again on the next run; profiles.clj in the parent folder is user config and is not included.
+  mac = ~/.lein/self-installs
+  mac = $LEIN_HOME/self-installs
+  linux = ~/.lein/self-installs
+  win = %USERPROFILE%\.lein\self-installs
+  src = https://codeberg.org/leiningen/leiningen
+
+[clojure-cli] Clojure CLI (tools.deps)
+cat = build
+about = Official Clojure command-line tools; git dependencies and classpath caches.
+
+  @ Git dependency checkouts
+  kind = cache
+  safe = yes
+  note = Git dependencies are cloned again.
+  mac = ~/.gitlibs
+  mac = $GITLIBS
+  linux = ~/.gitlibs
+  win = %USERPROFILE%\.gitlibs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Classpath cache
+  kind = cache
+  safe = yes
+  note = Classpaths are recomputed.
+  mac = ~/.clojure/.cpcache
+  linux = ~/.clojure/.cpcache
+  linux = {cache}/clojure
+  win = %USERPROFILE%\.clojure\.cpcache
+  src = verified on macOS 15.6, 2026-12-22
+
+[groovy-grape] Groovy Grape
+cat = build
+about = Groovy's built-in dependency fetcher for scripts using @Grab.
+
+  @ Grapes cache
+  kind = cache
+  safe = yes
+  note = Script dependencies are downloaded again.
+  mac = ~/.groovy/grapes
+  linux = ~/.groovy/grapes
+  win = %USERPROFILE%\.groovy\grapes
+  src = verified on macOS 15.6, 2026-12-22
+
+[jvm-native-caches] JVM native library extraction caches (JavaCPP, Skiko, JNA)
+cat = lang
+about = Folders where JVM libraries unpack their bundled native binaries.
+
+  @ Extracted native libraries
+  kind = cache
+  safe = yes
+  note = Libraries are extracted again the next time an app using them starts.
+  mac = ~/.javacpp/cache
+  mac = ~/.skiko
+  mac = ~/Library/Caches/JNA
+  linux = ~/.javacpp/cache
+  linux = ~/.skiko
+  linux = {cache}/JNA
+  win = %USERPROFILE%\.javacpp\cache
+  win = %USERPROFILE%\.skiko
+  src = verified on macOS 15.6, 2026-12-22
+
+[nuget] NuGet
+cat = lang
+about = The .NET package manager.
+
+  @ Global packages folder
+  kind = cache
+  safe = yes
+  note = Every project restores (downloads) its packages again on the next build.
+  clean = dotnet nuget locals global-packages --clear
+  mac = ~/.nuget/packages
+  mac = $NUGET_PACKAGES
+  linux = ~/.nuget/packages
+  win = %USERPROFILE%\.nuget\packages
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ HTTP cache
+  kind = cache
+  safe = yes
+  note = Package downloads and feed metadata are fetched again; entries expire after 30 minutes anyway.
+  clean = dotnet nuget locals http-cache --clear
+  mac = ~/.local/share/NuGet/http-cache
+  mac = ~/.local/share/NuGet/v3-cache
+  mac = $NUGET_HTTP_CACHE_PATH
+  linux = ~/.local/share/NuGet/http-cache
+  linux = ~/.local/share/NuGet/v3-cache
+  win = %LOCALAPPDATA%\NuGet\v3-cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Temp and plugin caches
+  kind = temp
+  safe = yes
+  note = Scratch files and credential-plugin capability cache are recreated.
+  clean = dotnet nuget locals temp --clear
+  mac = /tmp/NuGetScratch
+  mac = {tmp}/NuGetScratch
+  mac = ~/.local/share/NuGet/plugin-cache
+  mac = $NUGET_SCRATCH
+  mac = $NUGET_PLUGINS_CACHE_PATH
+  linux = /tmp/NuGetScratch
+  linux = ~/.local/share/NuGet/plugin-cache
+  win = %TEMP%\NuGetScratch
+  win = %LOCALAPPDATA%\NuGet\plugins-cache
+  src = verified on macOS 15.6, 2026-12-22 (clean: "all" also clears global-packages; added per-user temp dir)
+
+[dotnet] .NET SDK
+cat = runtime
+about = Microsoft's .NET SDKs, runtimes, workloads and global tools.
+
+  @ Installed SDK versions
+  kind = versions
+  safe = caution
+  note = Projects pinned to a removed SDK (global.json) stop building; needs admin rights for system installs.
+  mac = /usr/local/share/dotnet/sdk/*
+  mac = /opt/homebrew/Cellar/dotnet/*/libexec/sdk/*
+  mac = ~/.dotnet/sdk/*
+  mac = $DOTNET_ROOT/sdk/*
+  linux = /usr/share/dotnet/sdk
+  linux = /usr/lib/dotnet/sdk
+  linux = ~/.dotnet/sdk
+  win = C:\Program Files\dotnet\sdk
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (/* so each version is a row)
+
+  @ Installed runtimes (shared)
+  kind = versions
+  safe = caution
+  note = Apps built for a removed runtime version no longer start.
+  mac = /usr/local/share/dotnet/shared/*
+  mac = /opt/homebrew/Cellar/dotnet/*/libexec/shared/*
+  mac = ~/.dotnet/shared/*
+  linux = /usr/share/dotnet/shared/*
+  linux = /usr/lib/dotnet/shared/*
+  win = C:\Program Files\dotnet\shared\*
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Targeting, runtime and workload packs
+  kind = versions
+  safe = caution
+  note = Holds the SDK's own targeting and runtime packs as well as workloads; removing them breaks builds until the SDK or `dotnet workload install` restores them.
+  clean = dotnet workload clean
+  mac = /usr/local/share/dotnet/packs/*
+  mac = ~/.dotnet/packs/*
+  mac = /usr/local/share/dotnet/metadata
+  mac = /opt/homebrew/Cellar/dotnet/*/libexec/packs/*
+  linux = /usr/share/dotnet/packs
+  linux = /usr/lib/dotnet/packs
+  win = C:\Program Files\dotnet\packs
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (title and note corrected, added ~/.dotnet/packs)
+
+  @ Global tools
+  kind = data
+  safe = caution
+  note = Removes tools installed with `dotnet tool install -g`.
+  mac = ~/.dotnet/tools
+  linux = ~/.dotnet/tools
+  win = %USERPROFILE%\.dotnet\tools
+  src = verified on macOS 15.6, 2026-12-22 (each removed: only shims and the internal .store)
+
+  @ Template engine cache
+  kind = cache
+  safe = caution
+  note = The `dotnet new` template cache is rebuilt; templates installed by hand must be installed again.
+  mac = ~/.templateengine
+  linux = ~/.templateengine
+  win = %USERPROFILE%\.templateengine
+  src = verified on macOS 15.6, 2026-12-22 (holds hand-installed templates)
+
+[composer] Composer
+cat = lang
+about = The PHP dependency manager.
+
+  @ Download cache (files, repo, vcs)
+  kind = cache
+  safe = yes
+  note = Package archives and repository metadata are downloaded again.
+  clean = composer clear-cache
+  mac = ~/Library/Caches/composer
+  mac = $COMPOSER_CACHE_DIR
+  mac = $COMPOSER_HOME/cache
+  linux = {cache}/composer
+  linux = ~/.composer/cache
+  win = %LOCALAPPDATA%\Composer
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Global packages
+  kind = data
+  safe = caution
+  note = Removes tools installed with `composer global require`; they return with `composer global install` if composer.json is kept.
+  mac = ~/.composer/vendor
+  mac = $COMPOSER_HOME/vendor
+  linux = {config}/composer/vendor
+  linux = ~/.composer/vendor
+  win = %APPDATA%\Composer\vendor
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Self-update rollback copies
+  kind = backups
+  safe = yes
+  note = Old composer.phar copies named `<date>-<version>-old.phar` in COMPOSER_HOME; only `composer self-update --rollback` needs them.
+  mac = ~/.composer/*-old.phar
+  linux = {config}/composer
+  win = %APPDATA%\Composer
+  src = verified on macOS 15.6, 2026-12-22 (path was all of COMPOSER_HOME, including auth.json and config; clean removed: it also updates Composer)
+
+[herd] Laravel Herd
+cat = runtime
+about = Local PHP development environment for macOS and Windows (PHP, nginx, dnsmasq, optional databases).
+
+  @ PHP versions and bundled binaries
+  kind = versions
+  safe = caution
+  note = Removes Herd's PHP builds, Composer and CLI tools (and a Redis dump.rdb if one was written here); Herd downloads the programs again, sites are down until then.
+  mac = ~/Library/Application Support/Herd/bin
+  win = %USERPROFILE%\.config\herd\bin
+  src = verified on macOS 15.6, 2026-12-22 (service binaries live in /Users/Shared/Herd)
+
+  @ Service binaries
+  kind = versions
+  safe = caution
+  note = Database and service programs for Herd Pro; downloaded again when a service is installed, instance data is kept elsewhere.
+  mac = /Users/Shared/Herd/services
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (location added)
+
+  @ Service data (MongoDB, MySQL, PostgreSQL, Redis, MinIO, Meilisearch)
+  kind = data
+  safe = no
+  note = Contains the actual databases of Herd Pro services, one folder per service instance.
+  mac = ~/Library/Application Support/Herd/config/services
+  win = %USERPROFILE%\.config\herd\config\services
+  each = true
+  src = verified on macOS 15.6, 2026-12-22 (MongoDB data found)
+
+  @ Site links, certificates and nginx config
+  kind = state
+  safe = no
+  note = Parked/linked sites, TLS certificates and per-site nginx configs; sites must be secured and linked again.
+  mac = ~/Library/Application Support/Herd/config/valet
+  win = %USERPROFILE%\.config\herd\config\valet
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = nginx and PHP-FPM logs are lost.
+  mac = ~/Library/Application Support/Herd/Log
+  win = %USERPROFILE%\.config\herd\Log
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Dev-tools workspace clones
+  kind = data
+  safe = no
+  note = Working copies created by Herd's agent/dev tools; may contain uncommitted work.
+  mac = ~/Library/Application Support/Herd/devtools/clones
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Node versions (Herd's nvm)
+  kind = versions
+  safe = caution
+  note = Node versions installed through Herd must be installed again.
+  mac = ~/Library/Application Support/Herd/config/nvm/versions/node
+  each = true
+  src = https://herd.laravel.com/docs/macos/advanced-usage/node-versions
+
+  @ App cache
+  kind = cache
+  safe = yes
+  note = Recreated by the app.
+  mac = ~/Library/Caches/de.beyondco.herd
+  src = verified on macOS 15.6, 2026-12-22
+
+[valet] Laravel Valet
+cat = runtime
+about = Minimal macOS PHP development environment built on Homebrew's nginx, PHP and dnsmasq.
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = nginx and PHP-FPM error logs are lost.
+  mac = ~/.config/valet/Log
+  src = https://laravel.com/docs/valet#valet-directories-and-files
+
+  @ Sites, certificates and config
+  kind = state
+  safe = no
+  note = Linked sites, TLS certificates and nginx configs.
+  mac = ~/.config/valet
+  src = https://laravel.com/docs/valet#valet-directories-and-files
+
+[phpstan] PHPStan
+cat = lang
+about = PHP static analyser with a result cache in the system temp folder.
+
+  @ Result cache
+  kind = cache
+  safe = yes
+  note = The next analysis runs in full.
+  clean = vendor/bin/phpstan clear-result-cache
+  mac = $TMPDIR/phpstan
+  linux = /tmp/phpstan
+  win = %TEMP%\phpstan
+  src = verified on macOS 15.6, 2026-12-22
+
+[psalm] Psalm
+cat = lang
+about = PHP static analyser with a global parser and result cache.
+
+  @ Global cache
+  kind = cache
+  safe = yes
+  note = The next analysis runs in full.
+  clean = vendor/bin/psalm --clear-global-cache
+  mac = ~/.cache/psalm
+  mac = $XDG_CACHE_HOME/psalm
+  mac = $TMPDIR/psalm
+  linux = {cache}/psalm
+  linux = /tmp/psalm
+  win = %TEMP%\psalm
+  src = https://psalm.dev/docs/running_psalm/configuration/#cachedirectory
+
+[php-cs-fixer] PHP-CS-Fixer / Rector / PHPUnit project caches
+cat = lang
+about = Per-project cache files written by common PHP quality tools.
+
+  @ Project cache files
+  kind = cache
+  safe = yes
+  note = The tools re-check every file on the next run.
+  mac = $TMPDIR/rector_cached_files
+  linux = /tmp/rector_cached_files
+  src = https://cs.symfony.com/doc/usage.html#caching
+
+[phpactor] Phpactor
+cat = lang
+about = PHP language server; keeps a symbol index per project.
+
+  @ Index and cache
+  kind = index
+  safe = yes
+  note = Projects are re-indexed when the language server next opens them.
+  clean = phpactor index:clean
+  mac = ~/.cache/phpactor
+  mac = $XDG_CACHE_HOME/phpactor
+  linux = {cache}/phpactor
+  src = verified on macOS 15.6, 2026-12-22
+
+[pecl] PECL / PEAR
+cat = lang
+about = PHP extension installer; downloads and builds extensions in temp folders.
+
+  @ Download, build and cache folders
+  kind = temp
+  safe = yes
+  note = Extension sources are downloaded again on the next `pecl install`.
+  clean = pecl clear-cache
+  mac = /private/tmp/pear
+  linux = /tmp/pear
+  src = https://pear.php.net/manual/en/guide.users.commandline.config.php
+
+[phpbrew] phpbrew / phpenv
+cat = runtime
+about = Version managers that compile PHP from source.
+
+  @ Installed PHP versions and build trees
+  kind = versions
+  safe = caution
+  note = Each removed PHP version must be compiled again; the `build` and `distfiles` folders alone are safe to delete.
+  mac = ~/.phpbrew/php
+  mac = ~/.phpbrew/build
+  mac = ~/.phpbrew/distfiles
+  mac = $PHPBREW_ROOT/php
+  mac = ~/.phpenv/versions
+  linux = ~/.phpbrew/php
+  linux = ~/.phpbrew/build
+  linux = ~/.phpbrew/distfiles
+  linux = ~/.phpenv/versions
+  each = true
+  src = https://github.com/phpbrew/phpbrew
+
+[rubygems] RubyGems
+cat = lang
+about = Ruby's package manager.
+
+  @ User-installed gems
+  kind = data
+  safe = caution
+  note = Gems installed with `gem install --user-install` must be installed again.
+  clean = gem cleanup --user-install
+  mac = ~/.gem/ruby
+  mac = $GEM_HOME
+  linux = ~/.gem/ruby
+  linux = {data}/gem/ruby
+  win = %USERPROFILE%\.gem\ruby
+  win = %USERPROFILE%\.local\share\gem\ruby
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; clean now targets the user install directory
+
+  @ Gem spec cache
+  kind = cache
+  safe = yes
+  note = The index of available gems is fetched again.
+  clean = gem sources --clear-all
+  mac = ~/.gem/specs
+  mac = $GEM_SPEC_CACHE
+  linux = ~/.gem/specs
+  linux = {cache}/gem/specs
+  win = %USERPROFILE%\.gem\specs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Downloaded .gem archives inside gem homes
+  kind = cache
+  safe = yes
+  note = Installed gems keep working; the .gem archives are only needed for `gem pristine`.
+  mac = ~/.gem/ruby/*/cache
+  mac = /opt/homebrew/lib/ruby/gems/*/cache
+  linux = ~/.gem/ruby/*/cache
+  linux = /var/lib/gems/*/cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[bundler] Bundler
+cat = lang
+about = Ruby dependency manager built on RubyGems.
+
+  @ Compact index and git cache
+  kind = cache
+  safe = yes
+  note = Gem index data and git gems are fetched again on the next `bundle install`.
+  mac = ~/.bundle/cache
+  mac = $BUNDLE_USER_CACHE
+  mac = $BUNDLE_USER_HOME/cache
+  linux = ~/.bundle/cache
+  linux = {cache}/bundler
+  win = %USERPROFILE%\.bundle\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+[rbenv] rbenv
+cat = runtime
+about = Ruby version manager; ruby-build compiles each version from source.
+
+  @ Installed Ruby versions
+  kind = versions
+  safe = caution
+  note = Each removed Ruby, with all gems installed into it, must be compiled and set up again.
+  mac = ~/.rbenv/versions
+  mac = $RBENV_ROOT/versions
+  linux = ~/.rbenv/versions
+  each = true
+  src = https://github.com/rbenv/rbenv#environment-variables
+
+  @ ruby-build download cache
+  kind = cache
+  safe = yes
+  note = Source tarballs are downloaded again; the folder exists only if the user created it.
+  mac = ~/.rbenv/cache
+  mac = $RUBY_BUILD_CACHE_PATH
+  linux = ~/.rbenv/cache
+  src = https://github.com/rbenv/ruby-build#package-download-caching
+
+[rvm] RVM
+cat = runtime
+about = Ruby version manager with gemsets.
+
+  @ Installed Rubies and gemsets
+  kind = versions
+  safe = caution
+  note = Each removed Ruby and its gemsets must be built and installed again.
+  mac = ~/.rvm/rubies
+  mac = ~/.rvm/gems
+  mac = $rvm_path/rubies
+  linux = ~/.rvm/rubies
+  linux = ~/.rvm/gems
+  linux = /usr/local/rvm/rubies
+  each = true
+  src = https://rvm.io/rubies/removing
+
+  @ Archives, sources and logs
+  kind = cache
+  safe = yes
+  note = Downloaded tarballs, extracted build trees and build logs; only needed while compiling.
+  clean = rvm cleanup all
+  mac = ~/.rvm/archives
+  mac = ~/.rvm/src
+  mac = ~/.rvm/log
+  linux = ~/.rvm/archives
+  linux = ~/.rvm/src
+  linux = ~/.rvm/log
+  src = https://rvm.io/rvm/cli
+
+[chruby] chruby / ruby-install
+cat = runtime
+about = Minimal Ruby switcher; ruby-install builds Rubies into a shared folder.
+
+  @ Installed Rubies
+  kind = versions
+  safe = caution
+  note = Each removed Ruby must be compiled again.
+  mac = ~/.rubies
+  mac = /opt/rubies
+  linux = ~/.rubies
+  linux = /opt/rubies
+  each = true
+  src = https://github.com/postmodern/chruby#rubies
+
+  @ ruby-install source archives and build trees
+  kind = cache
+  safe = yes
+  note = Sources are downloaded again on the next install.
+  mac = ~/src
+  linux = ~/src
+  src = https://github.com/postmodern/ruby-install
+
+[solargraph] Solargraph
+cat = lang
+about = Ruby language server; caches documentation for core and gems.
+
+  @ Documentation cache
+  kind = cache
+  safe = yes
+  note = Core and gem documentation is downloaded or rebuilt when the server next starts.
+  clean = solargraph clear
+  mac = ~/.solargraph/cache
+  mac = ~/.cache/solargraph
+  mac = $SOLARGRAPH_CACHE
+  linux = ~/.solargraph/cache
+  linux = {cache}/solargraph
+  win = %USERPROFILE%\.solargraph\cache
+  src = https://solargraph.org/guides/troubleshooting
+
+[swiftpm] Swift Package Manager
+cat = lang
+about = Swift's built-in dependency manager (command line; Xcode keeps its own copies in DerivedData).
+
+  @ Global cache (repositories, artifacts, manifests)
+  kind = cache
+  safe = yes
+  note = Package repositories and binary artifacts are cloned and downloaded again on the next resolve.
+  clean = swift package purge-cache
+  mac = ~/Library/Caches/org.swift.swiftpm
+  linux = {cache}/org.swift.swiftpm
+  linux = ~/.cache/org.swift.swiftpm
+  win = %LOCALAPPDATA%\swiftpm\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed Swift SDKs (cross-compilation)
+  kind = versions
+  safe = caution
+  note = SDKs installed with `swift sdk install` (static Linux, wasm, Android) must be downloaded again.
+  mac = ~/Library/org.swift.swiftpm/swift-sdks
+  linux = ~/.swiftpm/swift-sdks
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[swift-toolchains] Swift toolchains (swiftly, swift.org installers)
+cat = runtime
+about = Extra Swift compiler toolchains installed next to Xcode's, by swiftly or swift.org packages.
+
+  @ User toolchains
+  kind = versions
+  safe = caution
+  note = Each removed toolchain (2-5 GB) must be downloaded again; `swift-latest.xctoolchain` is a symlink.
+  mac = ~/Library/Developer/Toolchains
+  linux = {data}/swiftly/toolchains
+  linux = $SWIFTLY_TOOLCHAINS_DIR
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ System toolchains
+  kind = versions
+  safe = caution
+  note = Toolchains installed for all users; removal needs admin rights.
+  mac = /Library/Developer/Toolchains
+  win = %LOCALAPPDATA%\Programs\Swift\Toolchains
+  each = true
+  src = https://www.swift.org/install/macos/
+
+  @ swiftly home
+  kind = state
+  safe = caution
+  note = swiftly's own binary and config; removing it uninstalls swiftly but not the toolchains on macOS.
+  mac = ~/.swiftly
+  mac = $SWIFTLY_HOME_DIR
+  linux = {data}/swiftly
+  src = https://www.swift.org/swiftly/documentation/swiftlydocs/
+
+[mint] Mint
+cat = lang
+about = Installs and runs Swift command-line tools built from SwiftPM packages.
+
+  @ Built packages
+  kind = data
+  safe = caution
+  note = Each tool is cloned and compiled again the next time it is run.
+  mac = ~/.mint
+  mac = $MINT_PATH
+  linux = ~/.mint
+  src = https://github.com/yonaskolb/Mint#advanced
+
+[cocoapods] CocoaPods
+cat = mobile
+about = Dependency manager for Xcode projects.
+
+  @ Pod download cache
+  kind = cache
+  safe = yes
+  note = Pods are downloaded again on the next `pod install`.
+  clean = pod cache clean --all
+  mac = ~/Library/Caches/CocoaPods
+  mac = $CP_CACHE_DIR
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Spec repositories
+  kind = index
+  safe = yes
+  note = Spec repos are fetched again; a full git clone of the old master repo here can be several GB and is no longer needed with the CDN (trunk).
+  mac = ~/.cocoapods/repos
+  mac = $CP_REPOS_DIR
+  mac = $CP_HOME_DIR/repos
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[carthage] Carthage
+cat = mobile
+about = Decentralised dependency manager for Xcode projects.
+
+  @ Dependency clones, binaries and DerivedData
+  kind = cache
+  safe = yes
+  note = Dependencies are cloned and built again on the next `carthage bootstrap`.
+  mac = ~/Library/Caches/org.carthage.CarthageKit
+  src = https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md#librarycachesorgcarthagecarthagekit
+
+[swiftlint] SwiftLint
+cat = lang
+about = Swift linter with a per-configuration result cache.
+
+  @ Lint cache
+  kind = cache
+  safe = yes
+  note = The next run lints every file again.
+  mac = ~/Library/Caches/SwiftLint
+  src = verified on macOS 15.6, 2026-12-22
+
+[ccache] ccache
+cat = build
+about = Compiler cache for C and C++.
+
+  @ Cache directory
+  kind = cache
+  safe = yes
+  note = Compilations are no longer served from cache until it fills again.
+  clean = ccache --clear
+  mac = ~/Library/Caches/ccache
+  mac = ~/.ccache
+  mac = $CCACHE_DIR
+  linux = {cache}/ccache
+  linux = ~/.ccache
+  win = %LOCALAPPDATA%\ccache
+  src = https://ccache.dev/manual/latest.html#_location_of_the_cache_directory
+
+[clang-module-cache] Clang module cache
+cat = build
+about = Precompiled module files that clang writes when building with -fmodules.
+
+  @ Module cache
+  kind = cache
+  safe = yes
+  note = Modules are compiled again on the next build.
+  mac = ~/.cache/clang/ModuleCache
+  linux = {cache}/clang/ModuleCache
+  src = verified on macOS 15.6, 2026-12-22
+
+[vcpkg] vcpkg
+cat = build
+about = Microsoft's C/C++ library manager.
+
+  @ Binary cache (archives)
+  kind = cache
+  safe = yes
+  note = Libraries are compiled from source again on the next install.
+  mac = ~/.cache/vcpkg/archives
+  mac = $VCPKG_DEFAULT_BINARY_CACHE
+  mac = $XDG_CACHE_HOME/vcpkg/archives
+  linux = {cache}/vcpkg/archives
+  win = %LOCALAPPDATA%\vcpkg\archives
+  src = https://learn.microsoft.com/en-us/vcpkg/users/binarycaching#configuration-syntax
+
+  @ Registry cache
+  kind = cache
+  safe = yes
+  note = Git registries are fetched again.
+  mac = ~/.cache/vcpkg/registries
+  linux = {cache}/vcpkg/registries
+  win = %LOCALAPPDATA%\vcpkg\registries
+  src = https://learn.microsoft.com/en-us/vcpkg/users/config-environment
+
+  @ Downloads, build trees and packages inside the vcpkg checkout
+  kind = cache
+  safe = yes
+  note = Source downloads and intermediate build trees are recreated when a port is built again; <sdk> is the vcpkg git checkout.
+  mac = $VCPKG_DOWNLOADS
+  mac = $VCPKG_ROOT/buildtrees
+  win = C:\vcpkg\buildtrees
+  win = C:\vcpkg\downloads
+  win = C:\vcpkg\packages
+  src = https://learn.microsoft.com/en-us/vcpkg/reference/installation-tree-layout
+
+  @ Installed libraries (classic mode)
+  kind = data
+  safe = caution
+  note = Libraries installed with `vcpkg install` must be built again.
+  mac = $VCPKG_ROOT/installed
+  win = C:\vcpkg\installed
+  src = https://learn.microsoft.com/en-us/vcpkg/reference/installation-tree-layout
+
+[conan1] Conan 1.x
+cat = build
+about = C/C++ package manager, version 1 line.
+
+  @ Package cache (data)
+  kind = cache
+  safe = caution
+  note = Packages are downloaded or built again; locally created packages (`conan create`) are lost.
+  clean = conan remove "*" -f
+  mac = ~/.conan/data
+  mac = $CONAN_USER_HOME/.conan/data
+  linux = ~/.conan/data
+  win = %USERPROFILE%\.conan\data
+  win = C:\.conan
+  src = https://docs.conan.io/1/reference/env_vars.html#conan-user-home
+
+[conan2] Conan 2.x
+cat = build
+about = C/C++ package manager, version 2 line.
+
+  @ Package cache (p)
+  kind = cache
+  safe = caution
+  note = Packages are downloaded or built again; locally created packages are lost. Delete with the command so the cache database stays consistent.
+  clean = conan remove "*" -c
+  mac = ~/.conan2/p
+  mac = $CONAN_HOME/p
+  linux = ~/.conan2/p
+  win = %USERPROFILE%\.conan2\p
+  src = https://docs.conan.io/2/reference/environment.html#conan-home
+
+[cmake] CMake / CPM.cmake
+cat = build
+about = Build system generator; CPM is a popular dependency fetcher built on it.
+
+  @ CPM source cache
+  kind = cache
+  safe = yes
+  note = Dependencies are downloaded again at configure time; the location is whatever the user set in CPM_SOURCE_CACHE.
+  mac = $CPM_SOURCE_CACHE
+  mac = ~/.cache/CPM
+  linux = $CPM_SOURCE_CACHE
+  linux = {cache}/CPM
+  win = %CPM_SOURCE_CACHE%
+  src = https://github.com/cpm-cmake/CPM.cmake#cpm_source_cache
+
+  @ User package registry
+  kind = state
+  safe = yes
+  note = Tiny files pointing at build trees exported with export(PACKAGE).
+  mac = ~/.cmake/packages
+  linux = ~/.cmake/packages
+  src = https://cmake.org/cmake/help/latest/manual/cmake-packages.7.html#user-package-registry
+
+[zig] Zig
+cat = lang
+about = The Zig compiler, which also works as a C/C++ cross-compiler.
+
+  @ Global cache
+  kind = cache
+  safe = yes
+  note = Standard library objects and fetched packages are rebuilt and downloaded again.
+  mac = ~/.cache/zig
+  mac = $ZIG_GLOBAL_CACHE_DIR
+  mac = $XDG_CACHE_HOME/zig
+  linux = {cache}/zig
+  win = %LOCALAPPDATA%\zig
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Project cache
+  kind = cache
+  safe = yes
+  note = The project is rebuilt from scratch.
+  mac = $ZIG_LOCAL_CACHE_DIR
+  src = https://ziglang.org/documentation/master/
+
+  @ Zig versions (zvm, zigup, zls)
+  kind = versions
+  safe = caution
+  note = Each removed Zig version must be downloaded again.
+  mac = ~/.zvm
+  mac = $ZVM_PATH
+  linux = ~/.zvm
+  win = %USERPROFILE%\.zvm
+  each = true
+  src = https://github.com/tristanisham/zvm
+
+[emscripten] Emscripten / emsdk
+cat = lang
+about = C/C++ to WebAssembly compiler toolchain, usually installed through the emsdk git checkout.
+
+  @ emsdk installed toolchains
+  kind = versions
+  safe = caution
+  note = SDK versions (LLVM, node, python, about 1-2 GB each) must be installed again with `emsdk install`; <sdk> is the emsdk checkout.
+  mac = $EMSDK/upstream
+  src = https://emscripten.org/docs/tools_reference/emsdk.html
+
+  @ Compiled system libraries and ports cache
+  kind = cache
+  safe = yes
+  note = System libraries and ports are rebuilt on the next compile.
+  clean = emcc --clear-cache
+  mac = $EM_CACHE
+  mac = ~/.emscripten_cache
+  mac = /opt/homebrew/Cellar/emscripten/*/libexec/cache
+  linux = ~/.emscripten_cache
+  src = https://emscripten.org/docs/tools_reference/emcc.html
+
+[nim] Nim
+cat = lang
+about = The Nim compiler, its nimble package manager and the choosenim installer.
+
+  @ Compiler cache (nimcache)
+  kind = cache
+  safe = yes
+  note = Generated C files and objects are rebuilt on the next compile; one folder per project and build mode.
+  mac = ~/.cache/nim
+  mac = $XDG_CACHE_HOME/nim
+  linux = {cache}/nim
+  win = %USERPROFILE%\nimcache
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Nimble installed packages
+  kind = data
+  safe = caution
+  note = Packages are downloaded again on the next build; installed binaries in ~/.nimble/bin break.
+  mac = ~/.nimble/pkgs2
+  mac = ~/.nimble/pkgs
+  mac = $NIMBLE_DIR/pkgs2
+  linux = ~/.nimble/pkgs2
+  linux = ~/.nimble/pkgs
+  win = %USERPROFILE%\.nimble\pkgs2
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Nimble package download cache
+  kind = cache
+  safe = yes
+  note = Package repositories are cloned again when needed.
+  mac = ~/.nimble/pkgcache
+  mac = ~/.nimble/buildtemp
+  linux = ~/.nimble/pkgcache
+  win = %USERPROFILE%\.nimble\pkgcache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ choosenim toolchains
+  kind = versions
+  safe = caution
+  note = Each removed Nim version must be downloaded or built again.
+  mac = ~/.choosenim/toolchains
+  mac = $CHOOSENIM_DIR/toolchains
+  linux = ~/.choosenim/toolchains
+  win = %USERPROFILE%\.choosenim\toolchains
+  each = true
+  src = https://github.com/nim-lang/choosenim
+
+  @ choosenim downloads
+  kind = cache
+  safe = yes
+  note = Archives are downloaded again.
+  mac = ~/.choosenim/downloads
+  linux = ~/.choosenim/downloads
+  win = %USERPROFILE%\.choosenim\downloads
+  src = https://github.com/nim-lang/choosenim
+
+[elixir] Elixir (Hex and Mix)
+cat = lang
+about = Elixir's package manager (Hex) and build tool (Mix).
+
+  @ Hex package cache
+  kind = cache
+  safe = yes
+  note = Package tarballs and the registry are downloaded again.
+  mac = ~/.hex/packages
+  mac = ~/.hex/cache.ets
+  mac = $HEX_HOME/packages
+  linux = ~/.hex/packages
+  linux = {cache}/hex
+  win = %USERPROFILE%\.hex\packages
+  src = https://hexdocs.pm/hex/Mix.Tasks.Hex.Config.html
+
+  @ Mix archives and escripts
+  kind = data
+  safe = caution
+  note = Removes installed archives (Hex itself, phx_new) and escripts; they must be installed again.
+  mac = ~/.mix
+  mac = $MIX_HOME
+  linux = ~/.mix
+  linux = {data}/mix
+  win = %USERPROFILE%\.mix
+  src = https://hexdocs.pm/mix/Mix.html#module-environment-variables
+
+[rebar3] Rebar3
+cat = build
+about = Build tool for Erlang.
+
+  @ Global cache (hex packages, plugins)
+  kind = cache
+  safe = yes
+  note = Packages and global plugins are downloaded again.
+  mac = ~/.cache/rebar3
+  mac = $REBAR_CACHE_DIR
+  linux = {cache}/rebar3
+  win = %USERPROFILE%\.cache\rebar3
+  src = https://rebar3.org/docs/configuration/configuration/#environment-configuration
+
+[kerl] kerl (Erlang builds)
+cat = runtime
+about = Builds and installs Erlang/OTP versions from source.
+
+  @ Builds and archives
+  kind = cache
+  safe = yes
+  note = Source archives and build trees; installed Erlang versions (chosen by the user elsewhere) keep working.
+  clean = kerl cleanup all
+  mac = ~/.kerl/builds
+  mac = ~/.kerl/archives
+  mac = $KERL_BASE_DIR/builds
+  linux = ~/.kerl/builds
+  linux = ~/.kerl/archives
+  src = https://github.com/kerl/kerl
+
+[asdf] asdf
+cat = runtime
+about = Multi-language version manager driven by plugins.
+
+  @ Installed tool versions
+  kind = versions
+  safe = caution
+  note = Each removed version must be installed (often compiled) again.
+  mac = ~/.asdf/installs/*
+  mac = $ASDF_DATA_DIR/installs/*
+  linux = ~/.asdf/installs/*
+  each = true
+  src = https://asdf-vm.com/manage/configuration.html#asdf-data-dir
+
+  @ Downloads
+  kind = cache
+  safe = yes
+  note = Kept source archives are downloaded again (only present with always_keep_download).
+  mac = ~/.asdf/downloads
+  mac = $ASDF_DATA_DIR/downloads
+  linux = ~/.asdf/downloads
+  src = https://asdf-vm.com/manage/configuration.html#always-keep-download
+
+[mise] mise
+cat = runtime
+about = Multi-language version manager and task runner (successor to rtx, asdf-compatible).
+
+  @ Installed tool versions
+  kind = versions
+  safe = caution
+  note = Each removed version must be installed again.
+  clean = mise prune
+  mac = ~/.local/share/mise/installs/*
+  mac = $MISE_DATA_DIR/installs/*
+  linux = {data}/mise/installs/*
+  win = %LOCALAPPDATA%\mise\installs\*
+  each = true
+  src = https://mise.jdx.dev/directories.html
+
+  @ Downloads
+  kind = cache
+  safe = yes
+  note = Tool archives are downloaded again on reinstall.
+  mac = ~/.local/share/mise/downloads
+  linux = {data}/mise/downloads
+  win = %LOCALAPPDATA%\mise\downloads
+  src = https://mise.jdx.dev/directories.html
+
+  @ Cache
+  kind = cache
+  safe = yes
+  note = Version lists and plugin metadata are fetched again.
+  clean = mise cache clear
+  mac = ~/Library/Caches/mise
+  mac = $MISE_CACHE_DIR
+  linux = {cache}/mise
+  win = %TEMP%\mise
+  src = verified on macOS 15.6, 2026-12-22
+
+[proto] proto
+cat = runtime
+about = Multi-language toolchain manager from moonrepo.
+
+  @ Installed tools
+  kind = versions
+  safe = caution
+  note = Each removed tool version must be downloaded again.
+  clean = proto clean
+  mac = ~/.proto/tools/*
+  mac = $PROTO_HOME/tools/*
+  linux = ~/.proto/tools/*
+  win = %USERPROFILE%\.proto\tools\*
+  each = true
+  src = https://moonrepo.dev/docs/proto/config
+
+  @ Temp and plugin cache
+  kind = cache
+  safe = yes
+  note = Downloads and plugins are fetched again.
+  mac = ~/.proto/temp
+  mac = ~/.proto/cache
+  mac = ~/.proto/plugins
+  linux = ~/.proto/temp
+  win = %USERPROFILE%\.proto\temp
+  src = https://moonrepo.dev/docs/proto/config
+
+[aqua] aqua
+cat = runtime
+about = Declarative CLI version manager that lazily installs pinned tools.
+
+  @ Installed packages
+  kind = versions
+  safe = yes
+  note = Tools are downloaded again the first time they are run.
+  clean = aqua vacuum
+  mac = ~/.local/share/aquaproj-aqua
+  mac = $AQUA_ROOT_DIR
+  mac = $XDG_DATA_HOME/aquaproj-aqua
+  linux = {data}/aquaproj-aqua
+  win = %LOCALAPPDATA%\aquaproj-aqua
+  src = https://aquaproj.github.io/docs/reference/config/#environment-variables
+
+[pkgx] pkgx
+cat = runtime
+about = Runs any tool on demand by downloading it into a private package store.
+
+  @ Package store
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again the next time a tool is run.
+  mac = ~/.pkgx
+  mac = $PKGX_DIR
+  linux = ~/.pkgx
+  src = https://docs.pkgx.sh
+
+  @ Pantry and download cache
+  kind = cache
+  safe = yes
+  note = The package index is fetched again.
+  mac = ~/Library/Caches/pkgx
+  linux = {cache}/pkgx
+  src = https://docs.pkgx.sh
+
+[hermit] Hermit
+cat = runtime
+about = Per-project hermetic tool manager from Cash App.
+
+  @ Shared package state and cache
+  kind = cache
+  safe = yes
+  note = Tools are downloaded and unpacked again when a Hermit project is next activated.
+  clean = hermit clean -a
+  mac = ~/Library/Caches/hermit
+  mac = $HERMIT_STATE_DIR
+  linux = {cache}/hermit
+  src = verified on macOS 15.6, 2026-12-22; hermit clean has no --all flag, -a cleans packages and download cache
+
+[dotslash] DotSlash
+cat = runtime
+about = Meta's launcher that fetches the executable described by a small checked-in file.
+
+  @ Artifact cache
+  kind = cache
+  safe = yes
+  note = Executables are downloaded again on first use.
+  clean = dotslash -- clean
+  mac = ~/Library/Caches/dotslash
+  mac = $DOTSLASH_CACHE
+  linux = {cache}/dotslash
+  win = %LOCALAPPDATA%\dotslash
+  src = verified on macOS 15.6, 2026-12-22
+
+[haskell-stack] Stack
+cat = lang
+about = Haskell build tool that manages its own GHC versions and package snapshots.
+
+  @ GHC installs (programs)
+  kind = versions
+  safe = caution
+  note = Each removed GHC (1-3 GB) is downloaded again when a project needs that resolver.
+  mac = ~/.stack/programs
+  mac = $STACK_ROOT/programs
+  linux = ~/.stack/programs
+  linux = {data}/stack/programs
+  win = %LOCALAPPDATA%\Programs\stack
+  each = true
+  src = https://docs.haskellstack.org/en/stable/topics/stack_root/
+
+  @ Built snapshot packages
+  kind = cache
+  safe = yes
+  note = Dependencies are compiled again, which can take a long time.
+  mac = ~/.stack/snapshots
+  mac = $STACK_ROOT/snapshots
+  linux = ~/.stack/snapshots
+  win = %APPDATA%\stack\snapshots
+  src = https://docs.haskellstack.org/en/stable/topics/stack_root/
+
+  @ Pantry (package index and source cache)
+  kind = cache
+  safe = yes
+  note = The Hackage index and package sources are downloaded again.
+  mac = ~/.stack/pantry
+  linux = ~/.stack/pantry
+  win = %APPDATA%\stack\pantry
+  src = https://docs.haskellstack.org/en/stable/topics/stack_root/
+
+[cabal] Cabal
+cat = lang
+about = Haskell's standard build tool and package installer.
+
+  @ Downloaded packages and index
+  kind = cache
+  safe = yes
+  note = The Hackage index and source tarballs are downloaded again.
+  mac = ~/.cabal/packages
+  mac = ~/.cache/cabal/packages
+  mac = $CABAL_DIR/packages
+  linux = ~/.cabal/packages
+  linux = {cache}/cabal/packages
+  win = %APPDATA%\cabal\packages
+  src = https://cabal.readthedocs.io/en/stable/config.html#directories
+
+  @ Built package store
+  kind = cache
+  safe = yes
+  note = Dependencies are compiled again; tools installed with `cabal install` link into the store and break.
+  mac = ~/.cabal/store
+  mac = ~/.local/state/cabal/store
+  mac = $CABAL_DIR/store
+  linux = ~/.cabal/store
+  linux = {state}/cabal/store
+  win = %APPDATA%\cabal\store
+  each = true
+  src = https://cabal.readthedocs.io/en/stable/config.html#directories
+
+[ghcup] GHCup
+cat = runtime
+about = Installer for the Haskell toolchain (GHC, cabal, stack, HLS).
+
+  @ Installed GHC versions
+  kind = versions
+  safe = caution
+  note = Each removed GHC must be downloaded again.
+  mac = ~/.ghcup/ghc
+  mac = $GHCUP_INSTALL_BASE_PREFIX/.ghcup/ghc
+  linux = ~/.ghcup/ghc
+  linux = {data}/ghcup/ghc
+  win = C:\ghcup\ghc
+  each = true
+  src = https://www.haskell.org/ghcup/guide/
+
+  @ Download cache, temp and logs
+  kind = cache
+  safe = yes
+  note = Installer archives and build logs; downloaded again when needed.
+  clean = ghcup gc --cache --tmpdirs
+  mac = ~/.ghcup/cache
+  mac = ~/.ghcup/tmp
+  mac = ~/.ghcup/logs
+  linux = ~/.ghcup/cache
+  linux = {cache}/ghcup
+  win = C:\ghcup\cache
+  src = https://www.haskell.org/ghcup/guide/#gc
+
+  @ Haskell Language Server builds
+  kind = versions
+  safe = caution
+  note = HLS versions must be installed again; each bundles one binary per GHC version.
+  clean = ghcup gc --hls-no-ghc
+  mac = ~/.ghcup/hls
+  linux = ~/.ghcup/hls
+  win = C:\ghcup\hls
+  each = true
+  src = https://www.haskell.org/ghcup/guide/#gc
+
+[opam] opam (OCaml)
+cat = lang
+about = OCaml's package manager; each "switch" is a full compiler plus packages.
+
+  @ Switches
+  kind = versions
+  safe = caution
+  note = Each removed switch (compiler and all packages built for it) must be rebuilt from source; every folder next to config/repo/log/download-cache/opam-init is a switch.
+  mac = ~/.opam
+  mac = $OPAMROOT
+  linux = ~/.opam
+  win = %LOCALAPPDATA%\opam
+  each = true
+  src = verified on macOS 15.6, 2026-12-22; opam-init is not a switch
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Source archives are downloaded again.
+  clean = opam clean --download-cache
+  mac = ~/.opam/download-cache
+  mac = $OPAMROOT/download-cache
+  linux = ~/.opam/download-cache
+  win = %LOCALAPPDATA%\opam\download-cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs and repository state
+  kind = logs
+  safe = yes
+  note = Build logs are lost; repository data is fetched again with `opam update`.
+  clean = opam clean --logs --repo-cache
+  mac = ~/.opam/log
+  linux = ~/.opam/log
+  win = %LOCALAPPDATA%\opam\log
+  src = verified on macOS 15.6, 2026-12-22
+
+[dune] Dune
+cat = build
+about = OCaml build system with a shared build cache.
+
+  @ Shared cache
+  kind = cache
+  safe = yes
+  note = Build artifacts are rebuilt instead of restored.
+  clean = dune cache trim --size=0
+  mac = ~/.cache/dune
+  mac = $DUNE_CACHE_ROOT
+  mac = $XDG_CACHE_HOME/dune
+  linux = {cache}/dune
+  win = %LOCALAPPDATA%\dune
+  src = verified on macOS 15.6, 2026-12-22
+
+[dart-pub] Dart pub
+cat = lang
+about = Package manager for Dart and Flutter.
+
+  @ Package cache (hosted and git)
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next `pub get`; globally activated tools must be activated again.
+  clean = dart pub cache clean
+  mac = ~/.pub-cache
+  mac = $PUB_CACHE
+  linux = ~/.pub-cache
+  win = %LOCALAPPDATA%\Pub\Cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Analysis server cache
+  kind = cache
+  safe = yes
+  note = Editors re-analyse Dart projects on the next start; this folder grows without limit.
+  mac = ~/.dartServer
+  mac = $ANALYZER_STATE_LOCATION_OVERRIDE
+  linux = ~/.dartServer
+  win = %LOCALAPPDATA%\.dartServer
+  src = verified on macOS 15.6, 2026-12-22
+
+[flutter] Flutter SDK
+cat = mobile
+about = Google's UI toolkit; the SDK is a git checkout that downloads engine artifacts into itself.
+
+  @ SDK artifact cache (bin/cache)
+  kind = cache
+  safe = yes
+  note = The Dart SDK and engine artifacts (several GB) are downloaded again the next time `flutter` runs; <sdk> is the Flutter checkout.
+  mac = $FLUTTER_ROOT/bin/cache
+  mac = ~/fvm/versions/*/bin/cache
+  src = verified on macOS 15.6, 2026-12-22 (added FVM-installed SDKs; removed `flutter precache`, which downloads artifacts)
+
+[fvm] FVM (Flutter Version Management)
+cat = mobile
+about = Installs several Flutter SDK versions side by side and pins one per project.
+
+  @ Installed Flutter versions
+  kind = versions
+  safe = caution
+  note = Each removed SDK (1-3 GB) is downloaded again when a project pinned to it runs `fvm install`.
+  mac = ~/fvm/versions
+  mac = $FVM_CACHE_PATH/versions
+  linux = ~/fvm/versions
+  win = %USERPROFILE%\fvm\versions
+  win = %LOCALAPPDATA%\fvm\versions
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Git reference cache
+  kind = cache
+  safe = yes
+  note = The local mirror of the Flutter repository is cloned again on the next install; `cache.git.backup.*` folders next to it are leftovers that are not needed.
+  mac = ~/fvm/cache.git
+  mac = $FVM_CACHE_PATH/cache.git
+  mac = ~/fvm/cache.git.backup.*
+  mac = $FVM_CACHE_PATH/cache.git.backup.*
+  linux = ~/fvm/cache.git
+  win = %USERPROFILE%\fvm\cache.git
+  src = verified on macOS 15.6, 2026-12-22 (added the backup folders)
+
+[julia] Julia
+cat = lang
+about = The Julia language; everything lives in a "depot" folder.
+
+  @ Packages, artifacts and precompile cache
+  kind = cache
+  safe = yes
+  note = Packages and binary artifacts are downloaded and precompiled again; unused ones are better removed with the clean command.
+  clean = julia -e 'using Pkg; Pkg.gc(collect_delay=Day(0))'
+  mac = ~/.julia/packages
+  mac = ~/.julia/artifacts
+  mac = ~/.julia/compiled
+  mac = ~/.julia/scratchspaces
+  mac = $JULIA_DEPOT_PATH/artifacts
+  linux = ~/.julia/packages
+  linux = ~/.julia/artifacts
+  linux = ~/.julia/compiled
+  win = %USERPROFILE%\.julia\packages
+  win = %USERPROFILE%\.julia\artifacts
+  win = %USERPROFILE%\.julia\compiled
+  src = https://docs.julialang.org/en/v1/manual/environment-variables/#JULIA_DEPOT_PATH
+
+  @ Registries and logs
+  kind = index
+  safe = yes
+  note = The General registry is fetched again; REPL history in ~/.julia/logs/repl_history.jl is lost.
+  mac = ~/.julia/registries
+  linux = ~/.julia/registries
+  win = %USERPROFILE%\.julia\registries
+  src = https://pkgdocs.julialang.org/v1/registries/
+
+  @ Environments and dev packages
+  kind = data
+  safe = no
+  note = Named environments and packages checked out for development (`Pkg.develop`) can hold uncommitted work.
+  mac = ~/.julia/environments
+  mac = ~/.julia/dev
+  linux = ~/.julia/dev
+  win = %USERPROFILE%\.julia\dev
+  src = https://pkgdocs.julialang.org/v1/managing-packages/#developing
+
+  @ juliaup-installed Julia versions
+  kind = versions
+  safe = caution
+  note = Each removed Julia version must be downloaded again.
+  clean = juliaup gc
+  mac = ~/.julia/juliaup
+  linux = ~/.julia/juliaup
+  win = %USERPROFILE%\.julia\juliaup
+  each = true
+  src = https://github.com/JuliaLang/juliaup
+
+[r] R
+cat = lang
+about = The R language for statistics, its user package library and renv cache.
+
+  @ User package library
+  kind = data
+  safe = caution
+  note = Every package installed with install.packages() must be installed (often compiled) again.
+  mac = ~/Library/R/*/*/library
+  mac = $R_LIBS_USER
+  linux = ~/R/*/*
+  win = %LOCALAPPDATA%\R\win-library
+  each = true
+  src = https://cran.r-project.org/doc/manuals/r-release/R-admin.html#Managing-libraries
+
+  @ Installed R versions
+  kind = versions
+  safe = caution
+  note = Removes that R version and the packages in its system library.
+  mac = /Library/Frameworks/R.framework/Versions
+  win = C:\Program Files\R
+  each = true
+  src = https://cran.r-project.org/doc/manuals/r-release/R-admin.html#Uninstalling-under-macOS
+
+  @ renv global package cache
+  kind = cache
+  safe = caution
+  note = renv project libraries are symlinks into this cache, so every renv project needs `renv::restore()` afterwards.
+  mac = ~/Library/Caches/org.R-project.R/R/renv
+  mac = $RENV_PATHS_ROOT
+  linux = {cache}/R/renv
+  win = %LOCALAPPDATA%\R\cache\R\renv
+  src = https://rstudio.github.io/renv/reference/paths.html
+
+  @ Other R user caches (pak, pkgcache, reticulate)
+  kind = cache
+  safe = yes
+  note = Download caches of R packaging tools; fetched again when needed.
+  mac = ~/Library/Caches/org.R-project.R/R
+  linux = {cache}/R
+  win = %LOCALAPPDATA%\R\cache\R
+  each = true
+  src = https://stat.ethz.ch/R-manual/R-devel/library/tools/html/userdir.html
+
+[luarocks] LuaRocks
+cat = lang
+about = Package manager for Lua modules.
+
+  @ User rocks tree
+  kind = data
+  safe = caution
+  note = Modules installed with `luarocks install --local` must be installed again.
+  mac = ~/.luarocks
+  linux = ~/.luarocks
+  win = %APPDATA%\luarocks
+  src = https://github.com/luarocks/luarocks/wiki/File-locations
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Manifests and rock archives are downloaded again.
+  mac = ~/.cache/luarocks
+  linux = {cache}/luarocks
+  win = %LOCALAPPDATA%\LuaRocks\Cache
+  src = https://github.com/luarocks/luarocks/wiki/File-locations
+
+[perl-cpan] Perl (CPAN, cpanm, perlbrew, plenv)
+cat = lang
+about = Perl module installers and version managers.
+
+  @ CPAN build and source cache
+  kind = cache
+  safe = yes
+  note = Module sources are downloaded and unpacked again on the next install.
+  mac = ~/.cpan/build
+  mac = ~/.cpan/sources
+  mac = ~/.cpanm/work
+  mac = $PERL_CPANM_HOME/work
+  linux = ~/.cpan/build
+  linux = ~/.cpan/sources
+  linux = ~/.cpanm/work
+  win = %USERPROFILE%\.cpanm\work
+  src = https://metacpan.org/pod/App::cpanminus
+
+  @ local::lib modules
+  kind = data
+  safe = caution
+  note = User-installed Perl modules must be installed again.
+  mac = ~/perl5/lib
+  linux = ~/perl5/lib
+  src = https://metacpan.org/pod/local::lib
+
+  @ perlbrew / plenv Perl versions
+  kind = versions
+  safe = caution
+  note = Each removed Perl must be compiled again; perlbrew's `build` and `dists` folders alone are safe.
+  clean = perlbrew clean
+  mac = ~/perl5/perlbrew/perls
+  mac = ~/perl5/perlbrew/build
+  mac = ~/perl5/perlbrew/dists
+  mac = $PERLBREW_ROOT/perls
+  mac = ~/.plenv/versions
+  linux = ~/perl5/perlbrew/perls
+  linux = ~/.plenv/versions
+  each = true
+  src = https://perlbrew.pl/
+
+[elm] Elm
+cat = lang
+about = Functional language for web frontends with a global package cache.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = Packages are downloaded again on the next build.
+  mac = ~/.elm
+  mac = $ELM_HOME
+  linux = ~/.elm
+  win = %APPDATA%\elm
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[haxelib] Haxe (haxelib)
+cat = lang
+about = Library manager for the Haxe language.
+
+  @ Library repository
+  kind = data
+  safe = caution
+  note = Installed Haxe libraries (hxcpp and others) must be installed again.
+  mac = ~/.haxelib
+  mac = $HAXELIB_PATH
+  mac = ~/haxelib
+  mac = /usr/local/lib/haxe/lib
+  linux = ~/haxelib
+  linux = /usr/lib/haxe/lib
+  win = %HAXEPATH%\lib
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[vlang] V (vlang)
+cat = lang
+about = The V language; modules and compiler caches live in two home folders.
+
+  @ Installed modules
+  kind = data
+  safe = caution
+  note = Modules have to be installed again with `v install`.
+  mac = ~/.vmodules
+  mac = $VMODULES
+  linux = ~/.vmodules
+  win = %USERPROFILE%\.vmodules
+  src = verified on macOS 15.6, 2026-12-22 (split off the compiler cache; installed modules are not restored automatically)
+
+  @ Compiler object cache
+  kind = cache
+  safe = yes
+  note = The object cache is rebuilt on the next compile.
+  mac = ~/.vmodules/.cache
+  mac = $VCACHE
+  src = verified on macOS 15.6, 2026-12-22 (split from the modules folder)
+
+[common-lisp] Common Lisp (ASDF output cache, Quicklisp)
+cat = lang
+about = Compiled-file cache of the ASDF build system and the Quicklisp library manager.
+
+  @ Compiled fasl cache
+  kind = cache
+  safe = yes
+  note = Lisp systems are recompiled on the next load.
+  mac = ~/.cache/common-lisp
+  mac = $XDG_CACHE_HOME/common-lisp
+  linux = {cache}/common-lisp
+  win = %LOCALAPPDATA%\cache\common-lisp
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Quicklisp libraries
+  kind = data
+  safe = caution
+  note = Downloaded libraries are fetched again, but `local-projects` inside holds the user's own code.
+  mac = ~/quicklisp/dists
+  mac = ~/quicklisp/tmp
+  linux = ~/quicklisp/dists
+  win = %USERPROFILE%\quicklisp\dists
+  src = https://www.quicklisp.org/beta/
+
+[scheme-caches] Scheme caches (Guile, CHICKEN, Racket)
+cat = lang
+about = Auto-compilation and package caches of Scheme implementations.
+
+  @ Guile compiled cache
+  kind = cache
+  safe = yes
+  note = Scheme files are auto-compiled again.
+  mac = ~/.cache/guile/ccache
+  linux = {cache}/guile/ccache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ CHICKEN egg cache
+  kind = cache
+  safe = yes
+  note = Egg sources are downloaded again on the next `chicken-install`.
+  clean = chicken-install -purge
+  mac = ~/.cache/chicken-install
+  mac = $CHICKEN_EGG_CACHE
+  linux = {cache}/chicken-install
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Racket user packages
+  kind = data
+  safe = caution
+  note = Packages installed with `raco pkg install` must be installed again.
+  mac = ~/Library/Racket
+  mac = $PLTADDONDIR
+  linux = {data}/racket
+  win = %APPDATA%\Racket
+  each = true
+  src = https://docs.racket-lang.org/reference/Filesystem.html#%28def._%28%28quote._~23~25kernel%29._find-system-path%29%29
+
+  @ Racket download cache
+  kind = cache
+  safe = yes
+  note = Package downloads are fetched again when needed.
+  mac = ~/Library/Caches/Racket
+  linux = {cache}/racket
+  src = verified on macOS 15.6, 2026-12-22 (split from the user packages)
+
+[wasmtime] Wasmtime / Wasmer
+cat = runtime
+about = WebAssembly runtimes that cache compiled modules.
+
+  @ Wasmtime compilation cache
+  kind = cache
+  safe = yes
+  note = Modules are compiled again on the next run.
+  mac = ~/Library/Caches/BytecodeAlliance.wasmtime
+  linux = {cache}/wasmtime
+  win = %LOCALAPPDATA%\BytecodeAlliance\wasmtime\cache
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Wasmer cache
+  kind = cache
+  safe = yes
+  note = Compiled modules and downloaded packages are fetched again.
+  clean = wasmer cache clean
+  mac = ~/.wasmer/cache
+  mac = $WASMER_DIR/cache
+  linux = ~/.wasmer/cache
+  win = %USERPROFILE%\.wasmer\cache
+  src = https://docs.wasmer.io/runtime/cli
+
+[tree-sitter] tree-sitter CLI
+cat = build
+about = Parser generator; the CLI compiles grammars into shared libraries.
+
+  @ Compiled grammar cache
+  kind = cache
+  safe = yes
+  note = Grammars are compiled again on next use.
+  mac = ~/Library/Caches/tree-sitter
+  mac = ~/.cache/tree-sitter
+  linux = {cache}/tree-sitter
+  win = %LOCALAPPDATA%\tree-sitter
+  src = verified on macOS 15.6, 2026-12-22
+
+[homebrew] Homebrew
+cat = build
+about = The macOS (and Linux) package manager.
+
+  @ Download cache (bottles, casks, sources)
+  kind = cache
+  safe = yes
+  note = Installers are downloaded again only if a package is reinstalled.
+  clean = brew cleanup --prune=all -s
+  mac = ~/Library/Caches/Homebrew
+  mac = $HOMEBREW_CACHE
+  linux = {cache}/Homebrew
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Logs
+  kind = logs
+  safe = yes
+  note = Build logs of past installs are lost.
+  mac = ~/Library/Logs/Homebrew
+  mac = $HOMEBREW_LOGS
+  linux = {cache}/Homebrew/Logs
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed formulae (Cellar)
+  kind = versions
+  safe = caution
+  note = Each folder is an installed package; remove with brew so links and dependents stay consistent. Old versions go with `brew cleanup`.
+  clean = brew cleanup
+  mac = /opt/homebrew/Cellar
+  mac = /usr/local/Cellar
+  linux = /home/linuxbrew/.linuxbrew/Cellar
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Installed casks (Caskroom)
+  kind = versions
+  safe = caution
+  note = Cask metadata and, for some casks, the actual binaries; remove with `brew uninstall --cask`.
+  mac = /opt/homebrew/Caskroom
+  mac = /usr/local/Caskroom
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Taps (formula repositories)
+  kind = index
+  safe = caution
+  note = Third-party taps must be tapped again; a full homebrew-core/homebrew-cask git clone here is no longer needed since Homebrew 4 uses the JSON API.
+  mac = /opt/homebrew/Library/Taps/*
+  mac = /usr/local/Homebrew/Library/Taps/*
+  linux = /home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/*
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Portable Ruby
+  kind = versions
+  safe = caution
+  note = Homebrew's own Ruby; it is downloaded again on the next brew command, old versions are removed by `brew cleanup`.
+  mac = /opt/homebrew/Library/Homebrew/vendor/portable-ruby
+  mac = /usr/local/Homebrew/Library/Homebrew/vendor/portable-ruby
+  linux = /home/linuxbrew/.linuxbrew/Homebrew/Library/Homebrew/vendor/portable-ruby
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Service data (var)
+  kind = data
+  safe = no
+  note = Databases and state of brew-installed services (mysql, postgresql@N, redis, ...) live here.
+  mac = /opt/homebrew/var
+  mac = /usr/local/var
+  linux = /home/linuxbrew/.linuxbrew/var
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+[macports] MacPorts
+cat = build
+about = The other macOS package manager, installed under /opt/local.
+
+  @ Distfiles and build directories
+  kind = cache
+  safe = yes
+  note = Sources are downloaded again if a port is rebuilt.
+  clean = sudo port clean --all installed
+  mac = /opt/local/var/macports/distfiles
+  mac = /opt/local/var/macports/build
+  src = https://guide.macports.org/chunked/internals.hierarchy.html
+
+  @ Installed port images (software)
+  kind = versions
+  safe = caution
+  note = Archives of every installed and inactive port version; remove inactive ones with the command.
+  clean = sudo port uninstall inactive
+  mac = /opt/local/var/macports/software
+  each = true
+  src = https://guide.macports.org/chunked/using.common-tasks.html
+
+[nix] Nix
+cat = build
+about = Functional package manager; everything is stored immutably in /nix/store.
+
+  @ Nix store
+  kind = versions
+  safe = caution
+  note = Never delete by hand; the garbage collector removes store paths no profile or generation refers to.
+  clean = nix-collect-garbage -d
+  mac = /nix/store
+  linux = /nix/store
+  src = https://nix.dev/manual/nix/latest/package-management/garbage-collection
+
+  @ User cache (fetchers, eval cache, tarballs)
+  kind = cache
+  safe = yes
+  note = Flake inputs and tarballs are fetched and evaluated again.
+  mac = ~/.cache/nix
+  mac = $XDG_CACHE_HOME/nix
+  linux = {cache}/nix
+  src = https://nix.dev/manual/nix/latest/command-ref/env-common
+
+[scoop] Scoop
+cat = build
+about = Command-line installer for Windows.
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Installers are downloaded again on reinstall.
+  clean = scoop cache rm *
+  win = %USERPROFILE%\scoop\cache
+  win = %SCOOP%\cache
+  src = https://github.com/ScoopInstaller/Scoop/wiki/Commands
+
+  @ Installed apps (old versions kept)
+  kind = versions
+  safe = caution
+  note = Each app folder keeps old versions next to `current`; remove them with the command.
+  clean = scoop cleanup *
+  win = %USERPROFILE%\scoop\apps
+  win = %SCOOP%\apps
+  each = true
+  src = https://github.com/ScoopInstaller/Scoop/wiki/Commands
+
+[chocolatey] Chocolatey
+cat = build
+about = Package manager for Windows.
+
+  @ Download cache
+  kind = cache
+  safe = yes
+  note = Installers are downloaded again on reinstall.
+  win = %TEMP%\chocolatey
+  src = https://docs.chocolatey.org/en-us/configuration/#general
+
+  @ Installed packages (lib)
+  kind = versions
+  safe = caution
+  note = Package folders with their nupkg files; remove with `choco uninstall`. `lib-bad` and `lib-bkp` next to it are leftovers that are safe to delete.
+  win = C:\ProgramData\chocolatey\lib
+  win = %ChocolateyInstall%\lib
+  each = true
+  src = https://docs.chocolatey.org/en-us/choco/setup/
+
+[tldr] tldr clients
+cat = misc
+about = Community cheat-sheet pages cached locally by the various tldr clients.
+
+  @ Page cache
+  kind = cache
+  safe = yes
+  note = Pages are downloaded again on the next update.
+  clean = tldr --clear-cache
+  mac = ~/Library/Caches/tealdeer
+  mac = $TEALDEER_CACHE_DIR
+  mac = ~/.tldr
+  mac = ~/.cache/tldr
+  mac = ~/Library/Caches/tlrc
+  linux = {cache}/tealdeer
+  linux = ~/.tldr
+  linux = {cache}/tldr
+  linux = {cache}/tlrc
+  win = %LOCALAPPDATA%\tealdeer
+  win = %USERPROFILE%\.tldr
+  src = https://tealdeer-rs.github.io/tealdeer/config.html
+
+[terraform] Terraform / OpenTofu
+cat = devops
+about = Infrastructure-as-code tool that downloads large provider plugins per project.
+
+  @ Shared plugin cache
+  kind = cache
+  safe = yes
+  note = Providers are downloaded again on the next `terraform init`; only exists when plugin_cache_dir or TF_PLUGIN_CACHE_DIR is configured.
+  mac = $TF_PLUGIN_CACHE_DIR
+  mac = ~/.terraform.d/plugin-cache
+  linux = $TF_PLUGIN_CACHE_DIR
+  linux = ~/.terraform.d/plugin-cache
+  win = %TF_PLUGIN_CACHE_DIR%
+  win = %APPDATA%\terraform.d\plugin-cache
+  src = https://developer.hashicorp.com/terraform/cli/config/config-file#provider-plugin-cache
+
+  @ Manually installed providers
+  kind = data
+  safe = caution
+  note = Providers placed here by hand (local mirrors) are not downloadable automatically.
+  mac = ~/.terraform.d/plugins
+  linux = ~/.terraform.d/plugins
+  linux = {data}/terraform/plugins
+  win = %APPDATA%\terraform.d\plugins
+  src = https://developer.hashicorp.com/terraform/cli/config/config-file#implied-local-mirror-directories
+
+  @ Terraform versions (tfenv, tenv)
+  kind = versions
+  safe = caution
+  note = Each removed Terraform/OpenTofu version is downloaded again when a project pins it.
+  mac = ~/.tfenv/versions
+  mac = ~/.tenv
+  mac = $TENV_ROOT
+  mac = /opt/homebrew/Cellar/tfenv/*/versions
+  linux = ~/.tfenv/versions
+  linux = ~/.tenv
+  win = %USERPROFILE%\.tenv
+  each = true
+  src = https://github.com/tofuutils/tenv
+
+[texlive] TeX Live / MacTeX / BasicTeX
+cat = lang
+about = The TeX typesetting distribution; a full install is 5-8 GB per year.
+
+  @ Installed distributions
+  kind = versions
+  safe = caution
+  note = Each year folder is a complete TeX install; old years are unused once a newer one is installed, but removal needs admin rights.
+  mac = /usr/local/texlive
+  linux = /usr/local/texlive
+  linux = ~/texlive
+  win = C:\texlive
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ Per-user generated files (TEXMFVAR, TEXMFCONFIG)
+  kind = cache
+  safe = yes
+  note = Font caches and format files are regenerated on the next run; folders of old years are leftovers.
+  mac = ~/Library/texlive
+  linux = ~/.texlive*
+  win = %USERPROFILE%\.texlive*
+  each = true
+  src = verified on macOS 15.6, 2026-12-22
+
+  @ User texmf tree
+  kind = data
+  safe = no
+  note = Personally installed packages, classes and fonts.
+  mac = ~/Library/texmf
+  linux = ~/texmf
+  win = %USERPROFILE%\texmf
+  src = https://www.tug.org/texlive/doc/texlive-en/texlive-en.html#x1-110002.3
+
+  @ TinyTeX
+  kind = versions
+  safe = caution
+  note = The whole TinyTeX distribution; reinstall with tinytex::install_tinytex().
+  mac = ~/Library/TinyTeX
+  linux = ~/.TinyTeX
+  win = %APPDATA%\TinyTeX
+  src = https://yihui.org/tinytex/faq/
+
+  @ Tectonic bundle cache
+  kind = cache
+  safe = yes
+  note = TeX support files are downloaded again on the next compile.
+  mac = ~/Library/Caches/Tectonic
+  linux = {cache}/Tectonic
+  win = %LOCALAPPDATA%\TectonicProject\Tectonic
+  src = https://tectonic-typesetting.github.io/book/latest/v2cli/show/user-cache-dir.html
+

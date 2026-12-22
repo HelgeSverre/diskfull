@@ -1,0 +1,19 @@
+# Build output
+/bin/
+/nimcache/
+/.nimcache/
+
+# Nim-generated binaries and debug symbols
+*.exe
+*.out
+*.dSYM/
+
+# Local tooling and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Stray SwiftPM marker
+/.build/
