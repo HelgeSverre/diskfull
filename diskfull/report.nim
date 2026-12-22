@@ -33,6 +33,8 @@ type
     splits*: Table[int, int]   ## split depth per scanned root row
     fresh*: int                ## roots that had to be scanned
     reused*: int               ## roots answered from the stored scan
+    taken*: Table[int, int64]  ## scan time of the reused roots
+    oldest*: int64             ## scan time of the oldest reused root
 
   Totals = object
     bytes, files, newest: int64
@@ -74,11 +76,15 @@ proc realPath(p: string): string =
   try: expandFilename(p)
   except CatchableError: p
 
-proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache): CatalogPlan =
+proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache,
+           wanted: proc (tool: Tool, loc: Location): bool = nil): CatalogPlan =
   ## Resolves every catalog location to the paths that exist here and queues
   ## them. Each path is scanned once: a location nested inside another is
   ## left out of the outer one, and a path named twice goes to the first.
   ## Roots found in `stored` are taken from there instead of being scanned.
+  ## Locations that `wanted` turns down are not scanned and get no row, but
+  ## they still keep their paths out of the locations around them, so the
+  ## rows that remain show the same sizes as in a full scan.
   var seen: HashSet[string]
   let home = getHomeDir().strip(leading = false, chars = {DirSep})
   var pending: seq[tuple[scan: int, path: string, split: int]]
@@ -94,10 +100,19 @@ proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache): CatalogPlan =
           seen.incl real
           ls.paths.add real
       if ls.paths.len == 0: continue
+      if wanted != nil and not wanted(tool, loc):
+        for p in ls.paths: pending.add (-1, p, 0)
+        continue
       result.scans.add ls
       for p in ls.paths:
         pending.add (result.scans.high, p, if loc.each and not ls.globbed: 1 else: 0)
   for item in pending:
+    if item.scan < 0:
+      if dirExists(item.path): s.claim item.path
+      else:
+        let (dir, name) = splitPath(item.path)
+        s.claimFile(dir, name)
+      continue
     let ls = addr result.scans[item.scan]
     if dirExists(item.path):
       let split = item.split
@@ -111,6 +126,8 @@ proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache): CatalogPlan =
           discard s.addKnown(item.path / k.name, k.name, root, k.bytes, k.files, 0,
                              k.denied, k.protected)
         inc result.reused
+        result.taken[root] = c.taken
+        if result.oldest == 0 or c.taken < result.oldest: result.oldest = c.taken
       else:
         root = s.addRoot(item.path, split)
         inc result.fresh

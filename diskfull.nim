@@ -1,4 +1,4 @@
-import std/[atomics, json, monotimes, os, strutils, terminal, times]
+import std/[atomics, json, monotimes, os, strutils, tables, terminal, times]
 import diskfull/[cache, catalog, completions, interrupt, options, paths, render, report,
                  scan, util, volume]
 
@@ -156,11 +156,18 @@ template timed(label: string, body: untyped) =
 proc runCatalog(cli: CliOptions, cat: Catalog) =
   let s = newScanner()
   let stored = if cli.refresh: ScanCache() else: cache.load()
+  globMemo = stored.globs
+  # Only what the filters can show is scanned.
+  let safeOnly = cli.safeOnly
+  let categories = cli.categories
+  proc wanted(tool: Tool, loc: Location): bool =
+    (not safeOnly or loc.safe == sYes) and (categories.len == 0 or tool.cat in categories)
   var scanPlan: CatalogPlan
-  timed "plan": scanPlan = s.plan(cat, stored)
+  timed "plan": scanPlan = s.plan(cat, stored, wanted)
   var seconds: float
   timed "scan": seconds = runScan(s, cli.threads, cli.json)
-  if scanPlan.reused == 0: cache.save(s, scanPlan.splits)
+  if scanPlan.fresh > 0 or stored.roots.len == 0:
+    cache.save(s, scanPlan.splits, taken = scanPlan.taken, carry = stored, globs = globMemo)
   var sum: Summary
   let filters = Filters(minSize: cli.minSize, items: cli.items, safeOnly: cli.safeOnly,
                         flat: cli.flat)
@@ -177,8 +184,8 @@ proc runCatalog(cli: CliOptions, cat: Catalog) =
   if not cli.safeOnly: parts.add humanSize(sum.safeBytes) & " safe to delete"
   parts.add formatCount(sum.files) & (if sum.files == 1: " file" else: " files")
   var extra = notes(sum, cli)
-  if scanPlan.reused > 0:
-    let minutes = max(getTime().toUnix - stored.taken, 0) div 60
+  if scanPlan.fresh == 0 and scanPlan.reused > 0:
+    let minutes = max(getTime().toUnix - scanPlan.oldest, 0) div 60
     parts.add "scanned " & (if minutes < 1: "just now" else: $minutes & " min ago") &
       " (-r scans again)"
   else:

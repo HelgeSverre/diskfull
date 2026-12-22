@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4
+
+- `--safe` and `-c` scan only the locations they can show; the sizes are the
+  same as in a full scan.
+- The stored scan keeps a time per location, so a filtered run and a full run
+  share it, and it remembers what each wildcard path matched. A repeat run no
+  longer lists large directories such as a temp folder with 100 000 entries.
+
 ## 0.1.3
 
 - `-c` without a name lists the categories and how many tools each has.

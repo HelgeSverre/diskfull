@@ -7,12 +7,19 @@
 ##   {tmp}        the per-user temporary directory
 ##   *            wildcard inside one path segment
 
-import std/[os, strutils, tables]
+import std/[os, strutils, tables, times]
 import ./scan
 
 const MaxGlobResults = 4096
 
 var listings: Table[string, seq[tuple[name: string, isDir: bool]]]
+
+type GlobMemo* = Table[string, tuple[taken: int64, paths: seq[string]]]
+
+var globMemo*: GlobMemo
+  ## What each wildcard pattern matched and when it was listed. Filled from
+  ## the stored scan, so a second run does not list large directories again
+  ## (a temp folder can hold 100 000 entries).
 
 proc xdg(variable, fallback: string): string =
   let v = getEnv(variable)
@@ -119,11 +126,13 @@ proc expandPath*(tmpl: string): seq[string] =
   if '*' notin p:
     if fileExists(p) or dirExists(p): result.add p
     return
+  if p in globMemo: return globMemo[p].paths
   let parts = p.split({'/', '\\'})
   when defined(windows):
     expandGlob(parts[0], parts[1 .. ^1], 0, result)
   else:
     expandGlob("", parts[1 .. ^1], 0, result)
+  globMemo[p] = (getTime().toUnix, result)
 
 var homeForms: seq[string]
 

@@ -1,5 +1,5 @@
 import std/[os, osproc, strutils, tables, tempfiles, times, unittest]
-import diskfull/[cache, catalog, render, report, scan]
+import diskfull/[cache, catalog, paths, render, report, scan]
 
 proc fill(path: string, bytes: int) =
   createDir(parentDir(path))
@@ -141,6 +141,48 @@ cat = system
     check cache.load(file, now = getTime().toUnix + MaxAgeSeconds + 5).roots.len == 0
     writeFile(file, "garbage\n")
     check cache.load(file).roots.len == 0
+
+  test "a filtered run scans only what it shows and keeps the same sizes":
+    let file = real / "scan-cache"
+    let s = newScanner()
+    let safeOnly = proc (tool: Tool, loc: Location): bool = loc.safe == sYes
+    let p = s.plan(cat, ScanCache(), safeOnly)
+    check p.scans.len == 2          # Cache and Other caches; Versions and the image are left out
+    check p.fresh == 2
+    s.start(2)
+    s.finish()
+    var sum: Summary
+    let rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1, safeOnly: true), @[], sum)
+    check find(rows, "Versions") == nil
+    check find(rows, "Known Tool").bytes == duBytes(real / "caches" / "known")
+    check find(rows, "Caches").bytes ==
+      duBytes(real / "caches") - duBytes(real / "caches" / "known")
+    cache.save(s, p.splits, file, now = 1000)
+
+    # A full run afterwards reuses those two and scans the rest; saving it
+    # keeps each root's own time, and the older ones expire first.
+    let stored = cache.load(file, now = 1010)
+    check stored.roots.len == 2
+    let s2 = newScanner()
+    let p2 = s2.plan(cat, stored)
+    check p2.reused == 2 and p2.fresh == 1
+    check p2.oldest == 1000
+    s2.start(2)
+    s2.finish()
+    cache.save(s2, p2.splits, file, now = 1500, taken = p2.taken, carry = stored)
+    check cache.load(file, now = 1600).roots.len == 4
+    check cache.load(file, now = 1000 + MaxAgeSeconds + 5).roots.len == 2
+    check cache.load(file, now = 1500 + MaxAgeSeconds + 5).roots.len == 0
+
+  test "wildcard matches are stored with the scan":
+    let file = real / "scan-cache"
+    var globs: GlobMemo
+    globs[real & "/versions/*"] = (2000'i64, @[real / "versions" / "v1"])
+    let s = newScanner()
+    cache.save(s, initTable[int, int](), file, now = 2000, globs = globs)
+    check cache.load(file, now = 2100).globs[real & "/versions/*"].paths ==
+      @[real / "versions" / "v1"]
+    check cache.load(file, now = 2000 + MaxAgeSeconds + 5).globs.len == 0
 
 suite "project report":
   test "projects group their artifacts and --older filters by age":
