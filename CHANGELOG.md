@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Windows: directories are listed with `FindFirstFileEx`, so no file is
+  opened to read its size. A warm catalog scan of a fresh Windows Server
+  takes half the time.
+- Windows: projects below paths longer than 260 characters are found.
+
 ## 0.1.0
 
 - Catalog scan: about 450 tools and 1000 locations on macOS, Linux and

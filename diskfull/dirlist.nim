@@ -197,28 +197,60 @@ elif defined(posix):
       discard closedir(d)
 
 else:
-  import std/[os, times]
+  import std/[os, times, winlean]
+
+  # FindFirstFileEx returns size, time and attributes with each name, so no
+  # file is opened. Sizes are file lengths; hard links are not deduplicated.
+  proc findFirstFileExW(name: WideCString, infoLevel: int32, data: var WIN32_FIND_DATA,
+                        searchOp: int32, filter: pointer, flags: int32): Handle
+    {.stdcall, dynlib: "kernel32", importc: "FindFirstFileExW".}
+
+  const
+    FindExInfoBasic = 1'i32
+    FindFirstExLargeFetch = 2'i32
+    AttrDirectory = 0x10'i32
+    AttrReparsePoint = 0x400'i32
+    TagSymlink = 0xA000000C'u32
+    TagMountPoint = 0xA0000003'u32
+    ErrFileNotFound = 2
+    ErrPathNotFound = 3
+    ErrAccessDenied = 5
 
   iterator entries*(path: string, buf: pointer, status: var ListStatus): Entry =
-    status = if dirExists(path): lsOk else: lsMissing
-    if status == lsOk:
-      try:
-        for kind, full in walkDir(path):
-          let name = extractFilename(full)
-          var e = Entry(name: name.cstring, nameLen: name.len, kind: ekOther, links: 1)
-          case kind
-          of pcDir: e.kind = ekDir
-          of pcLinkToDir, pcLinkToFile: e.kind = ekLink
-          of pcFile:
-            e.kind = ekFile
-            try:
-              let info = getFileInfo(full, followSymlink = false)
-              e.alloc = info.size
-              e.mtime = info.lastWriteTime.toUnix
-            except CatchableError: discard
+    listedDirAlloc = 0
+    var pattern = path & "\\*"
+    if pattern.len >= 248 and pattern.len > 2 and pattern[1] == ':':
+      pattern = "\\\\?\\" & pattern
+    var data: WIN32_FIND_DATA
+    let h = findFirstFileExW(newWideCString(pattern), FindExInfoBasic, data, 0, nil,
+                             FindFirstExLargeFetch)
+    if h == Handle(-1):
+      status = case int(osLastError())
+        of ErrFileNotFound, ErrPathNotFound: lsMissing
+        of ErrAccessDenied: lsDenied
+        else: lsFailed
+    else:
+      status = lsOk
+      while true:
+        let name = $cast[WideCString](addr data.cFileName[0])
+        if name != "." and name != "..":
+          var e = Entry(name: name.cstring, nameLen: name.len, kind: ekFile, links: 1)
+          let attrs = data.dwFileAttributes
+          # The reparse tag sits in dwReserved0, right after nFileSizeLow.
+          let tag = cast[ptr uint32](cast[uint](addr data.nFileSizeLow) + 4)[]
+          if (attrs and AttrReparsePoint) != 0 and (tag == TagSymlink or tag == TagMountPoint):
+            e.kind = ekLink
+          elif (attrs and AttrDirectory) != 0:
+            e.kind = ekDir
+          else:
+            e.alloc = (int64(cast[uint32](data.nFileSizeHigh)) shl 32) or
+                      int64(cast[uint32](data.nFileSizeLow))
+            let ticks = (int64(cast[uint32](data.ftLastWriteTime.dwHighDateTime)) shl 32) or
+                        int64(cast[uint32](data.ftLastWriteTime.dwLowDateTime))
+            e.mtime = ticks div 10_000_000 - 11_644_473_600
           yield e
-      except CatchableError:
-        status = lsDenied
+        if findNextFileW(h, data) == 0: break
+      findClose(h)
 
 proc fileAlloc*(path: string, size: var int64, mtime: var int64): bool =
   ## Allocated size of a single file, for catalog locations that are files
