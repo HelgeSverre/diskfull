@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.8
+
+- New location: the command-line trash at `~/.local/share/Trash` on macOS,
+  which Finder does not show or empty.
+- New tools: AgentsView, SidePulse and Unsloth Studio.
+- Folders in `~/.local/share` (macOS) and `~/.local/state` (macOS and Linux)
+  that no entry covers are listed in a catch-all row.
+
 ## 0.1.7
 
 - Filtered runs (`--safe`, `-c`) no longer resolve the paths of locations

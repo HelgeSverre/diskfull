@@ -689,6 +689,14 @@ about = Deleted files wait in the Trash until it is emptied; every volume has it
   win = C:\$Recycle.Bin
   src = verified locally (~/.Trash is EPERM without Full Disk Access); https://specifications.freedesktop.org/trash-spec/latest/ ; Windows: one $Recycle.Bin\<SID> per user on every drive, `Clear-RecycleBin` in PowerShell
 
+  @ Command-line trash (trash-cli, gio)
+  kind = temp
+  safe = caution
+  note = A second trash that Finder does not show and Empty Trash does not clear; trash-cli and other freedesktop.org tools put deleted files here. Emptying it is permanent.
+  clean = trash-empty
+  mac = ~/.local/share/Trash
+  src = verified on macOS 15.6, 2026-12-24 ; same folder as the Linux User Trash, https://specifications.freedesktop.org/trash-spec/latest/
+
   @ Per-volume Trash on other disks
   kind = temp
   safe = caution
@@ -1079,6 +1087,16 @@ about = Per-app data folders in the user Library; sandboxed apps get a container
   win = %PROGRAMDATA%
   each = true
   src = verified on macOS 15.6, 2026-12-22
+
+  @ Command-line tool data (~/.local/share, ~/.local/state)
+  kind = data
+  safe = no
+  note = Data and state of command-line tools that follow the XDG folder convention; what each folder holds depends on the tool.
+  mac = ~/.local/share
+  mac = ~/.local/state
+  linux = {state}
+  each = true
+  src = verified on macOS 15.6, 2026-12-24 ; https://specifications.freedesktop.org/basedir-spec/latest/ ; on Linux ~/.local/share is under Application Support
 
   @ Container caches of sandboxed apps
   kind = cache

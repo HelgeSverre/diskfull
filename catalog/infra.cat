@@ -2463,6 +2463,70 @@ about = Sourcegraph's coding agent CLI.
   mac = ~/.amp/.package.backup
   src = verified on macOS 15.6, 2026-12-22 (added)
 
+[agentsview] AgentsView
+cat = ai
+about = Local viewer that copies the sessions of many coding agents into one searchable SQLite database.
+
+  @ Session archive
+  kind = data
+  safe = no
+  note = sessions.db (12 GB seen) holds a copy of every synced session, including ones whose original transcript is gone; a new sync only brings back sessions that still exist.
+  clean = agentsview db compact   # frees unused database pages
+  mac = ~/.agentsview
+  linux = ~/.agentsview
+  win = %USERPROFILE%\.agentsview
+  src = verified on macOS 15.6, 2026-12-24 ; https://github.com/kenn-io/agentsview ; AGENTSVIEW_DATA_DIR moves it
+
+  @ Usage cache
+  kind = cache
+  safe = yes
+  note = Computed usage statistics; rebuilt from sessions.db. Stop AgentsView first.
+  mac = ~/.agentsview/usage-cache-*.db
+  linux = ~/.agentsview/usage-cache-*.db
+  win = %USERPROFILE%\.agentsview\usage-cache-*.db
+  src = verified on macOS 15.6, 2026-12-24 ; purpose taken from the file name and the versioned files beside it
+
+[sidepulse] SidePulse
+cat = ai
+about = Status light and menu-bar monitor for coding agents.
+
+  @ Agent event logs
+  kind = logs
+  safe = caution
+  note = One line per agent hook event, never rotated (3.9 GB seen). SidePulse reads only the most recent lines, so deleting old logs loses the event history and the current session status.
+  mac = ~/.local/state/sidepulse/agent-monitor
+  linux = {state}/sidepulse/agent-monitor
+  src = verified on macOS 15.6, 2026-12-24 ; default_state_dir and read_recent_lines in the installed Python package
+
+[unsloth] Unsloth Studio
+cat = ai
+about = Local app for running and fine-tuning models.
+
+  @ Package cache
+  kind = cache
+  safe = yes
+  note = uv's download cache for the Studio environment; packages are downloaded again on the next install or update.
+  mac = ~/.unsloth/studio/cache
+  src = verified on macOS 15.6, 2026-12-24
+
+  @ App environment and runtimes
+  kind = versions
+  safe = caution
+  note = The Studio Python environment with its bundled Node, llama.cpp and audio.cpp; deleting it means reinstalling.
+  mac = ~/.unsloth/studio/unsloth_studio
+  mac = ~/.unsloth/studio/.venv_*
+  mac = ~/.unsloth/node
+  mac = ~/.unsloth/llama.cpp
+  mac = ~/.unsloth/audio.cpp
+  src = verified on macOS 15.6, 2026-12-24
+
+  @ Projects, datasets and outputs
+  kind = data
+  safe = no
+  note = The Studio database, uploaded datasets, training runs and exported models.
+  mac = ~/.unsloth/studio
+  src = verified on macOS 15.6, 2026-12-24
+
 [goose] Goose
 cat = ai
 about = Block's open-source local AI agent.
