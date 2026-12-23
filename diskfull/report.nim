@@ -85,22 +85,85 @@ proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache,
   ## Locations that `wanted` turns down are not scanned and get no row, but
   ## they still keep their paths out of the locations around them, so the
   ## rows that remain show the same sizes as in a full scan.
+  var realCache: Table[string, string]
+  proc resolve(p: string): string =
+    if p in stored.roots: return p
+    if p in realCache: return realCache[p]
+    result = realPath(p)
+    realCache[p] = result
+
+  # When filtering, expand wanted locations first so unwanted templates whose
+  # static prefix cannot overlap any wanted path do not touch the filesystem.
+  var wantedExpanded: Table[(int, int), seq[string]]
+  var wantedPaths: HashSet[string]
+  var wantedParents: HashSet[string]   # every directory above a wanted path
+
+  proc mayOverlap(prefix: string): bool =
+    ## Whether something below `prefix` can be a wanted path, or lie in one.
+    if prefix in wantedPaths or prefix in wantedParents: return true
+    var dir = prefix
+    while true:
+      let up = parentDir(dir)
+      if up.len == 0 or up == dir: return false
+      if up in wantedPaths: return true
+      dir = up
+  if wanted != nil:
+    for ti, tool in cat.tools:
+      for li, loc in tool.locations:
+        if not wanted(tool, loc): continue
+        var paths: seq[string]
+        for tmpl in loc.paths:
+          for p in expandPath(tmpl):
+            let real = resolve(p)
+            paths.add real
+            if not wantedPaths.containsOrIncl(real):
+              var dir = real
+              while true:
+                let up = parentDir(dir)
+                if up.len == 0 or up == dir or wantedParents.containsOrIncl(up): break
+                dir = up
+        if paths.len > 0:
+          wantedExpanded[(ti, li)] = move(paths)
+
   var seen: HashSet[string]
   let home = getHomeDir().strip(leading = false, chars = {DirSep})
   var pending: seq[tuple[scan: int, path: string, split: int]]
   for ti, tool in cat.tools:
     for li, loc in tool.locations:
+      let isWanted = wanted == nil or wanted(tool, loc)
       var ls = LocationScan(tool: ti, location: li)
-      for tmpl in loc.paths:
-        if '*' in tmpl: ls.globbed = true
-        for p in expandPath(tmpl):
-          let real = realPath(p)
+      if wanted != nil and isWanted:
+        for tmpl in loc.paths:
+          if '*' in tmpl: ls.globbed = true
+        for real in wantedExpanded.getOrDefault((ti, li)):
           if real.count(DirSep) < 2 or real in seen or
               (home & DirSep).startsWith(real & DirSep): continue
           seen.incl real
           ls.paths.add real
+      elif wanted != nil and not isWanted:
+        if wantedPaths.len == 0: continue
+        for tmpl in loc.paths:
+          var ok: bool
+          let pref = staticPrefix(tmpl, ok)
+          if not ok: continue
+          if not mayOverlap(resolve(pref)): continue
+          for p in expandPath(tmpl):
+            let real = resolve(p)
+            if real.count(DirSep) < 2 or real in seen or
+                (home & DirSep).startsWith(real & DirSep): continue
+            seen.incl real
+            ls.paths.add real
+      else:
+        for tmpl in loc.paths:
+          if '*' in tmpl: ls.globbed = true
+          for p in expandPath(tmpl):
+            let real = resolve(p)
+            if real.count(DirSep) < 2 or real in seen or
+                (home & DirSep).startsWith(real & DirSep): continue
+            seen.incl real
+            ls.paths.add real
       if ls.paths.len == 0: continue
-      if wanted != nil and not wanted(tool, loc):
+      if not isWanted:
         for p in ls.paths: pending.add (-1, p, 0)
         continue
       result.scans.add ls

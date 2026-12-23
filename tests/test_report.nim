@@ -174,6 +174,18 @@ cat = system
     check cache.load(file, now = 1000 + MaxAgeSeconds + 5).roots.len == 2
     check cache.load(file, now = 1500 + MaxAgeSeconds + 5).roots.len == 0
 
+  test "a location that is filtered out still keeps its folder out of the one around it":
+    let s = newScanner()
+    let onlyCatchAll = proc (tool: Tool, loc: Location): bool = tool.id == "generic"
+    let p = s.plan(cat, ScanCache(), onlyCatchAll)
+    check p.scans.len == 1
+    s.start(2)
+    s.finish()
+    var sum: Summary
+    let rows = catalogRows(s, cat, p, Filters(minSize: 0, items: -1), @[], sum)
+    check find(rows, "Caches").bytes ==
+      duBytes(real / "caches") - duBytes(real / "caches" / "known")
+
   test "wildcard matches are stored with the scan":
     let file = real / "scan-cache"
     var globs: GlobMemo

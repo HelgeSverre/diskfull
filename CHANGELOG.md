@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.7
+
+- Filtered runs (`--safe`, `-c`) no longer resolve the paths of locations
+  that cannot touch the ones shown. `diskfull -c js -r` skips the temp
+  folder listing: its preparation step drops from about 3 s to under 0.1 s.
+- Wildcard paths are listed with one directory read and no per-entry checks,
+  and stored runs skip resolving paths that are already stored.
+- A filtered `--refresh` keeps the wildcard matches it did not list again.
+
 ## 0.1.6
 
 - Project scan: the build tools inside a Unity editor install

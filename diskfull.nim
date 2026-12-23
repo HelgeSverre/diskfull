@@ -164,8 +164,12 @@ proc runCatalog(cli: CliOptions, cat: Catalog) =
   # Only what the filters can show is scanned.
   let safeOnly = cli.safeOnly
   let categories = cli.categories
-  proc wanted(tool: Tool, loc: Location): bool =
-    (not safeOnly or loc.safe == sYes) and (categories.len == 0 or tool.cat in categories)
+  let wanted =
+    if safeOnly or categories.len > 0:
+      proc (tool: Tool, loc: Location): bool =
+        (not safeOnly or loc.safe == sYes) and (categories.len == 0 or tool.cat in categories)
+    else:
+      nil
   var scanPlan: CatalogPlan
   timed "plan": scanPlan = s.plan(cat, stored, wanted)
   var seconds: float

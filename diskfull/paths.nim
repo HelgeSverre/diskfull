@@ -8,11 +8,19 @@
 ##   *            wildcard inside one path segment
 
 import std/[os, strutils, tables, times]
+when defined(posix):
+  import std/posix
 import ./scan
 
 const MaxGlobResults = 4096
 
-var listings: Table[string, seq[tuple[name: string, isDir: bool]]]
+type
+  DirEntryKind = enum
+    dekOther, dekDir, dekUnknown
+
+  DirListing = ref seq[tuple[name: string, kind: DirEntryKind]]
+
+var listings: Table[string, DirListing]
 
 type GlobMemo* = Table[string, tuple[taken: int64, paths: seq[string]]]
 
@@ -93,28 +101,88 @@ proc substitute*(tmpl: string, ok: var bool): string =
       result.add c
       inc i
 
+proc pathExistsFollow(p: string): bool {.inline.} =
+  when defined(posix):
+    var st: Stat
+    stat(p.cstring, st) == 0
+  else:
+    fileExists(p) or dirExists(p)
+
+proc pathExistsAny(p: string): bool {.inline.} =
+  when defined(posix):
+    var st: Stat
+    lstat(p.cstring, st) == 0
+  else:
+    fileExists(p) or dirExists(p) or symlinkExists(p)
+
+proc listDirFast(prefix: string): DirListing =
+  new(result)
+  when defined(posix):
+    let dir = if prefix.len == 0: "/" else: prefix
+    let d = opendir(dir.cstring)
+    if d == nil: return
+    while true:
+      let ent = readdir(d)
+      if ent == nil: break
+      let np = cast[cstring](addr ent.d_name)
+      let nl = np.len
+      if nl == 0 or (np[0] == '.' and (nl == 1 or (nl == 2 and np[1] == '.'))): continue
+      var name = newString(nl)
+      copyMem(addr name[0], np, nl)
+      let kind =
+        if ent.d_type == DT_DIR.int8: dekDir
+        elif ent.d_type == DT_LNK.int8 or ent.d_type == DT_UNKNOWN.int8: dekUnknown
+        else: dekOther
+      result[].add (move(name), kind)
+    discard closedir(d)
+  else:
+    try:
+      for kind, name in walkDir(prefix, relative = true):
+        result[].add (name, if kind in {pcDir, pcLinkToDir}: dekDir else: dekOther)
+    except CatchableError:
+      discard
+
 proc expandGlob(prefix: string, segments: seq[string], at: int, found: var seq[string]) =
   if found.len >= MaxGlobResults: return
   if at == segments.len:
-    if fileExists(prefix) or dirExists(prefix) or symlinkExists(prefix): found.add prefix
+    if pathExistsAny(prefix): found.add prefix
     return
   let seg = segments[at]
   if '*' notin seg:
     expandGlob(prefix & DirSep & seg, segments, at + 1, found)
     return
   # Several templates share a wildcard parent; list each directory once.
-  if prefix notin listings:
-    var entries: seq[tuple[name: string, isDir: bool]]
-    try:
-      for kind, name in walkDir(prefix, relative = true):
-        entries.add (name, kind in {pcDir, pcLinkToDir})
-    except CatchableError:
-      discard
+  var entries = listings.getOrDefault(prefix)
+  if entries == nil:
+    entries = listDirFast(prefix)
     listings[prefix] = entries
-  let entries = listings[prefix]
-  for e in entries:
-    if wildMatch(seg, e.name) and (at == segments.len - 1 or e.isDir):
-      expandGlob(prefix & DirSep & e.name, segments, at + 1, found)
+  let isLast = at == segments.len - 1
+  for e in entries[]:
+    if not wildMatch(seg, e.name): continue
+    let child = prefix & DirSep & e.name
+    if isLast:
+      found.add child
+      if found.len >= MaxGlobResults: return
+    elif e.kind == dekDir or (e.kind == dekUnknown and dirExists(child)):
+      expandGlob(child, segments, at + 1, found)
+
+proc staticPrefix*(tmpl: string, ok: var bool): string =
+  ## Substituted path up to the parent of the first wildcard segment, or the
+  ## whole path when there is no wildcard.
+  var p = substitute(tmpl, ok)
+  if not ok or not p.isAbsolute:
+    ok = false
+    return ""
+  when defined(windows):
+    p = p.replace('/', '\\')
+  let star = p.find('*')
+  if star < 0: return p
+  let sep = p.rfind(DirSep, last = star)
+  if sep <= 0:
+    when defined(windows): p[0 ..< min(2, p.len)]
+    else: "/"
+  else:
+    p[0 ..< sep]
 
 proc expandPath*(tmpl: string): seq[string] =
   ## Every existing path the template names. Wildcards may match many.
@@ -124,7 +192,7 @@ proc expandPath*(tmpl: string): seq[string] =
   when defined(windows):
     p = p.replace('/', '\\')
   if '*' notin p:
-    if fileExists(p) or dirExists(p): result.add p
+    if pathExistsFollow(p): result.add p
     return
   if p in globMemo: return globMemo[p].paths
   let parts = p.split({'/', '\\'})

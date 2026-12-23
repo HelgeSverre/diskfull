@@ -2,7 +2,7 @@
 ## instant. One line per scanned root, followed by one line per child row,
 ## then what each wildcard pattern matched.
 
-import std/[atomics, os, strutils, tables, times]
+import std/[atomics, os, sets, strutils, tables, times]
 import ./[paths, scan]
 
 type
@@ -85,12 +85,13 @@ proc save*(s: ptr Scanner, splits: Table[int, int], path = cacheFile(),
   var kids: Table[int, seq[int]]
   for i, f in s.found:
     if f.parent >= 0: kids.mgetOrPut(f.parent, @[]).add i
-  var text = Magic & "\n"
-  var written: seq[string]
+  var text = newStringOfCap(64 * 1024)
+  text.add Magic & "\n"
+  var written: HashSet[string]
   for i, f in s.found:
     if f.parent >= 0 or f.rule >= 0 or not clean(f.path): continue
     let slot = f.slot
-    written.add f.path
+    written.incl f.path
     text.add "R\t" & $splits.getOrDefault(i) & "\t" & $slot.bytes.load & "\t" &
       $slot.files.load & "\t" & $slot.denied.load & "\t" & $slot.protected.load & "\t" &
       $slot.newest.load & "\t" & $taken.getOrDefault(i, now) & "\t" & f.path & "\n"
@@ -109,6 +110,11 @@ proc save*(s: ptr Scanner, splits: Table[int, int], path = cacheFile(),
         $c.protected & "\t" & c.name & "\n"
   for pattern, g in globs:
     if not clean(pattern): continue
+    text.add "G\t" & $g.taken & "\t" & pattern & "\n"
+    for p in g.paths:
+      if clean(p): text.add "P\t" & p & "\n"
+  for pattern, g in carry.globs:
+    if pattern in globs or not clean(pattern): continue
     text.add "G\t" & $g.taken & "\t" & pattern & "\n"
     for p in g.paths:
       if clean(p): text.add "P\t" & p & "\n"
