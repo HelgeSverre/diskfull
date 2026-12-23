@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- Project scan: the build tools inside a Unity editor install
+  (`PlaybackEngines`) are no longer reported as project output.
+
 ## 0.1.5
 
 - Project scan: `--older` and `--safe` search first and size only the

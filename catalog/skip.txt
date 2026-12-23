@@ -49,6 +49,10 @@ System Volume Information
 .TemporaryItems
 __MACOSX
 
+# Installed engines: the build tools they ship are part of the install
+# (Unity keeps Emscripten, with its node_modules and CMake trees, here)
+PlaybackEngines
+
 # macOS bundles
 *.app
 *.framework
