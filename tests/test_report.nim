@@ -158,6 +158,9 @@ cat = system
     check find(rows, "Caches").bytes ==
       duBytes(real / "caches") - duBytes(real / "caches" / "known")
     cache.save(s, p.splits, file, now = 1000)
+    # The folders last changed before that made-up scan time.
+    for dir in [real / "caches", real / "caches" / "known"]:
+      setLastModificationTime(dir, fromUnix(500))
 
     # A full run afterwards reuses those two and scans the rest; saving it
     # keeps each root's own time, and the older ones expire first.
@@ -195,6 +198,67 @@ cat = system
     check cache.load(file, now = 2100).globs[real & "/versions/*"].paths ==
       @[real / "versions" / "v1"]
     check cache.load(file, now = 2000 + MaxAgeSeconds + 5).globs.len == 0
+
+  test "a stored folder is scanned again once its entries change":
+    let file = real / "scan-cache"
+    let s = newScanner()
+    let p = s.plan(cat, ScanCache())
+    s.start(2)
+    s.finish()
+    cache.save(s, p.splits, file)
+    removeDir(real / "versions" / "v2")
+    setLastModificationTime(real / "versions", getTime() + initDuration(seconds = 5))
+    let s2 = newScanner()
+    let p2 = s2.plan(cat, cache.load(file))
+    check p2.fresh == 1 and p2.reused == 2
+    s2.start(2)
+    s2.finish()
+    var sum: Summary
+    let rows = catalogRows(s2, cat, p2, Filters(minSize: 0, items: -1), @[], sum)
+    check find(rows, "v2") == nil
+    check find(rows, "Versions").bytes == duBytes(real / "versions")
+
+  test "stored wildcard matches that were deleted are left out":
+    let pattern = real / "versions" / "*"
+    globMemo[pattern] = (getTime().toUnix, @[real / "versions" / "v1", real / "versions" / "gone"])
+    check expandPath(pattern) == @[real / "versions" / "v1"]
+    globMemo.del pattern
+
+  test "children that share a name show their paths":
+    fill(real / "other" / "v1" / "bin", 200_000)
+    fill(real / "other" / "v3" / "bin", 150_000)
+    var two: Catalog
+    parseCatalog("""
+[tool] Tool
+cat = lang
+  @ Builds
+  each = true
+  mac = $1/versions
+  mac = $1/other
+""".replace("$1", real), two, "mac")
+    let s = newScanner()
+    let p = s.plan(two, ScanCache())
+    s.start(2)
+    s.finish()
+    var sum: Summary
+    let builds = catalogRows(s, two, p, Filters(minSize: 0, items: -1), @[], sum)[0].children[0]
+    check builds.children.len == 4
+    check builds.path == ""
+    for c in builds.children:
+      check c.path == c.paths[0]
+      check c.path.endsWith(DirSep & c.label)
+    check builds.children[0].path != builds.children[1].path
+
+    # Without a clash the location keeps its path and the rows only store theirs.
+    sum = Summary()
+    let s2 = newScanner()
+    let p2 = s2.plan(cat, ScanCache())
+    s2.start(2)
+    s2.finish()
+    let versions = find(catalogRows(s2, cat, p2, Filters(minSize: 0, items: -1), @[], sum), "Versions")
+    check versions.path == tildePath(real / "versions")
+    check versions.children[0].path == ""
+    check versions.children[0].paths == @[tildePath(real / "versions" / "v1")]
 
 suite "project report":
   test "projects group their artifacts and --older filters by age":
@@ -272,3 +336,11 @@ safe = yes
       @["old/.next", "old/node_modules"]
     check names(wantedArtifacts(finder, cat, @[real], Filters(olderDays: 180, safeOnly: true))) ==
       @["old/node_modules"]
+    check names(wantedArtifacts(finder, cat, @[real], Filters(text: "OLD"))) ==
+      @["old/.next", "old/node_modules"]
+    check names(wantedArtifacts(finder, cat, @[real], Filters(text: "cargo"))) == @["new/target"]
+    # The searched directory's own path does not count as a match.
+    check names(wantedArtifacts(finder, cat, @[real], Filters(text: "diskfull-projects"))).len == 0
+    sum = Summary()
+    rows = projectRows(s, cat, @[real], Filters(minSize: 0, items: -1, text: "next"), sum)
+    check rows.len == 1 and rows[0].detail == ".next" and sum.rows == 1

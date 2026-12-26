@@ -98,6 +98,8 @@ proc writeJson(rows: seq[Row], sum: Summary, seconds: float) =
   stdout.write doc.pretty & "\n"
 
 proc notes(sum: Summary, cli: CliOptions): seq[string] =
+  if cli.filter.len > 0 and sum.rows == 0 and sum.protected == 0 and sum.needRoot == 0:
+    result.add "nothing found here matches \"" & cli.filter & "\""
   if sum.hidden > 0:
     result.add $sum.hidden & " smaller than " & humanSize(cli.minSize) & " not shown (" &
       humanSize(sum.hiddenBytes) & "); -a shows them"
@@ -119,6 +121,7 @@ proc printList(cat: Catalog, cli: CliOptions) =
       for loc in tool.locations:
         if loc.paths.len == 0: continue
         if cli.safeOnly and loc.safe != sYes: continue
+        if cli.filter.len > 0 and not matches(tool, loc, cli.filter): continue
         inc locations
         trow.children.add Row(label: loc.title, detail: loc.detail, path: loc.paths[0],
                               paths: loc.paths, verdict: verdictOf(loc.safe),
@@ -164,10 +167,12 @@ proc runCatalog(cli: CliOptions, cat: Catalog) =
   # Only what the filters can show is scanned.
   let safeOnly = cli.safeOnly
   let categories = cli.categories
+  let text = cli.filter
   let wanted =
-    if safeOnly or categories.len > 0:
+    if safeOnly or categories.len > 0 or text.len > 0:
       proc (tool: Tool, loc: Location): bool =
-        (not safeOnly or loc.safe == sYes) and (categories.len == 0 or tool.cat in categories)
+        (not safeOnly or loc.safe == sYes) and (categories.len == 0 or tool.cat in categories) and
+          (text.len == 0 or matches(tool, loc, text))
     else:
       nil
   var scanPlan: CatalogPlan
@@ -192,9 +197,9 @@ proc runCatalog(cli: CliOptions, cat: Catalog) =
   if not cli.safeOnly: parts.add humanSize(sum.safeBytes) & " safe to delete"
   parts.add formatCount(sum.files) & (if sum.files == 1: " file" else: " files")
   var extra = notes(sum, cli)
-  if scanPlan.fresh == 0 and scanPlan.reused > 0:
+  if scanPlan.reused > 0:
     let minutes = max(getTime().toUnix - scanPlan.oldest, 0) div 60
-    parts.add "scanned " & (if minutes < 1: "just now" else: $minutes & " min ago") &
+    parts.add (if scanPlan.fresh > 0: "partly scanned " else: "scanned ") & (if minutes < 1: "just now" else: $minutes & " min ago") &
       " (-r scans again)"
   else:
     parts.add formatFloat(seconds, ffDecimal, 1) & " s"
@@ -204,7 +209,9 @@ proc runProjects(cli: CliOptions, cat: Catalog) =
   var roots: seq[string]
   for p in cli.paths:
     let abs = try: expandFilename(expandTilde(p)) except CatchableError: ""
-    if abs.len == 0 or not dirExists(abs): fail("no such directory: " & p)
+    if abs.len == 0 or not dirExists(abs):
+      fail("no such directory: " & p &
+        (if DirSep in p: "" else: " (to search by name: --filter " & quoteShell(p) & ")"))
     # A directory named twice, or inside another one, is searched once.
     var covered = false
     for r in roots:
@@ -222,9 +229,9 @@ proc runProjects(cli: CliOptions, cat: Catalog) =
   s.setRules(rules)
   for r in roots: s.addSearch(r)
   let filters = Filters(minSize: cli.minSize, items: cli.items, safeOnly: cli.safeOnly,
-                        olderDays: cli.olderDays, flat: cli.flat)
+                        olderDays: cli.olderDays, flat: cli.flat, text: cli.filter)
   var seconds: float
-  if cli.olderDays > 0 or cli.safeOnly:
+  if cli.olderDays > 0 or cli.safeOnly or cli.filter.len > 0:
     # Search first, then size only what the filters can show.
     s.findOnly = true
     seconds = runScan(s, cli.threads, cli.json)

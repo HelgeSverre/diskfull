@@ -91,6 +91,16 @@ diskfull -a
 flag or separate names with commas. `-L` (or `--depth`) limits how deep the
 tree goes: `-L 1` shows categories, `-L 2` adds tools.
 
+`-f` (or `--filter`) searches by name. It shows every location with the text
+in its tool name, title or path, whatever its size, and scans only those:
+
+```sh
+diskfull -f junie
+```
+
+With a project folder it matches the project path and the kind of output:
+`diskfull ~/code -f node_modules`.
+
 Some locations list their largest children: one row per Xcode project in
 DerivedData, per installed toolchain, per model. `-n` (or `--items`) sets how
 many are listed (5 by default, `-1` for all); the rest are added up in a
@@ -155,8 +165,10 @@ all entries in a directory with one system call, and it walks directories on
 8 threads.
 
 A scan of the known locations is stored for 30 minutes, so running Diskfull
-again with other flags is instant. The footer says how old the stored scan
-is. `-r` (or `--refresh`) scans again. Project scans are not stored.
+again with other flags is fast. A location is scanned again sooner when
+something was added to or removed from its folder. Changes deeper inside show
+up after 30 minutes, or with `-r` (or `--refresh`), which scans again. The
+footer says how old the stored scan is. Project scans are not stored.
 
 Cloud-only files (iCloud Drive, Dropbox, Google Drive, OneDrive) are counted
 as the space they use on this disk. Diskfull does not download them.
@@ -191,12 +203,13 @@ diskfull [options] <dir>...  build output and dependencies of the projects in <d
 | Flag | Effect | Environment variable |
 | --- | --- | --- |
 | `-c`, `--category <name>` | Show only this category; repeat or separate with commas. Without a name, lists the categories | — |
+| `-f`, `--filter <text>` | Show only what has this text in its name or path, whatever its size unless `-m` is given | — |
 | `-m`, `--min-size <size>` | Hide rows smaller than this, such as `500M` or `2G` (default `100M`) | `DISKFULL_MIN_SIZE=<size>` |
 | `-a`, `--all` | Show every row and every child row | — |
 | `-L`, `--depth <n>` | Limit tree depth; `-1` means unlimited | `DISKFULL_DEPTH=<n>` |
 | `-n`, `--items <n>` | Child rows per location; `-1` means all (default `5`) | `DISKFULL_ITEMS=<n>` |
 | `-s`, `--safe` | Show only what is safe to delete | — |
-| `-i`, `--info` | Explain each row and show its cleanup command | — |
+| `-i`, `--info` | Explain each row and show its cleanup command, if any | — |
 | `--flat` | One sorted list instead of a tree | — |
 | `--older <days>` | Projects untouched for at least this many days | — |
 | `--json` | Machine-readable output | — |

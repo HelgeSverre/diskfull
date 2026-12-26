@@ -109,3 +109,20 @@ suite "catalog":
       check withPaths > 150
       for r in cat.rules:
         check r.dirs.len > 0
+
+suite "filter":
+  test "matches tool, location and path without regard to case":
+    var cat: Catalog
+    parseCatalog("""
+[toolbox] JetBrains Toolbox
+cat = ide
+  @ Junie CLI versions (all)
+  mac = ~/.local/share/junie/versions
+  @ Logs
+  mac = ~/Library/Logs/Toolbox
+""", cat, "mac")
+    let tool = cat.tools[0]
+    check matches(tool, tool.locations[0], "JUNIE")
+    check not matches(tool, tool.locations[1], "junie")
+    check matches(tool, tool.locations[1], "jetbrains")
+    check matches(tool, tool.locations[1], "library/logs")

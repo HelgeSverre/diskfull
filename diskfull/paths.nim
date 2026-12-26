@@ -194,7 +194,11 @@ proc expandPath*(tmpl: string): seq[string] =
   if '*' notin p:
     if pathExistsFollow(p): result.add p
     return
-  if p in globMemo: return globMemo[p].paths
+  if p in globMemo:
+    # A match may have been deleted since it was stored.
+    for match in globMemo[p].paths:
+      if pathExistsAny(match): result.add match
+    return
   let parts = p.split({'/', '\\'})
   when defined(windows):
     expandGlob(parts[0], parts[1 .. ^1], 0, result)

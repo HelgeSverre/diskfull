@@ -29,6 +29,7 @@ type
   CliOptions* = object
     paths*: seq[string]       ## project roots; empty means the catalog scan
     categories*: seq[string]
+    filter*: string           ## show only what contains this text
     listCategories*: bool      ## `-c` without a value
     minSize*: int64
     depth*: int               ## -1 means unlimited
@@ -57,12 +58,13 @@ const
 
 const OptionSpecs*: seq[OptionSpec] = @[
   OptionSpec(shortName: "-c", longName: "--category", description: "show only this category (repeatable); no name lists them", argKind: akString, argName: "name", repeatable: true),
+  OptionSpec(shortName: "-f", longName: "--filter", description: "show only what has this text in its name or path", argKind: akString, argName: "text"),
   OptionSpec(shortName: "-m", longName: "--min-size", description: "hide rows smaller than this, e.g. 500M or 2G (default 100M)", argKind: akString, argName: "size"),
   OptionSpec(shortName: "-a", longName: "--all", description: "show every row, whatever its size", argKind: akNone),
   OptionSpec(shortName: "-L", longName: "--depth", description: "limit tree depth", argKind: akInt, argName: "n"),
   OptionSpec(shortName: "-n", longName: "--items", description: "child rows per location; -1 means all (default 5)", argKind: akInt, argName: "n"),
   OptionSpec(shortName: "-s", longName: "--safe", description: "show only what is safe to delete", argKind: akNone),
-  OptionSpec(shortName: "-i", longName: "--info", description: "explain each row and show its cleanup command", argKind: akNone),
+  OptionSpec(shortName: "-i", longName: "--info", description: "explain each row and show its cleanup command, if any", argKind: akNone),
   OptionSpec(longName: "--flat", description: "one sorted list instead of a tree", argKind: akNone),
   OptionSpec(longName: "--older", description: "projects untouched for at least this many days", argKind: akInt, argName: "days"),
   OptionSpec(longName: "--json", description: "machine-readable output", argKind: akNone),
@@ -250,6 +252,10 @@ proc parseArgs*(argv: seq[string], env = EnvOptions()): CliOptions =
       of "--category":
         for part in argVal.split(','):
           if part.strip().len > 0: result.categories.add part.strip().toLowerAscii
+      of "--filter":
+        result.filter = argVal.strip()
+        if result.filter.len == 0:
+          raise newException(ValueError, "missing value for " & flag)
       of "--min-size":
         result.minSize = parseSize(argVal, "--min-size")
         explicit.incl sMinSize
@@ -294,6 +300,11 @@ proc parseArgs*(argv: seq[string], env = EnvOptions()): CliOptions =
     else:
       result.paths.add a
     inc i
+
+  # A search shows every match, however small, unless a size is asked for.
+  if result.filter.len > 0 and sMinSize notin explicit:
+    result.minSize = 0
+    explicit.incl sMinSize
 
   # Informational commands work even when persistent preferences are invalid.
   if not result.showHelp and not result.showVersion and result.completionShell.len == 0:

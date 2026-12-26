@@ -79,6 +79,13 @@ suite "options":
     check o.safeOnly and o.info
     check o.paths == @["~/code", "/tmp"]
 
+  test "a filter shows small matches unless a size is given":
+    check parseArgs(@["--filter", "junie"]).filter == "junie"
+    check parseArgs(@["-f", "junie"], EnvOptions(minSize: "5G")).minSize == 0
+    check parseArgs(@["-f", "junie"]).items == DefaultItems
+    check parseArgs(@["-f", "junie", "-m", "1G"]).minSize == 1024 * 1024 * 1024
+    expect ValueError: discard parseArgs(@["--filter="])
+
   test "defaults, --all and environment":
     check parseArgs(@[]).minSize == DefaultMinSize
     check parseArgs(@[]).items == DefaultItems

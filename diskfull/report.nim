@@ -10,6 +10,7 @@ type
     safeOnly*: bool
     olderDays*: int
     flat*: bool
+    text*: string         ## project scan: part of a path or rule name
 
   Summary* = object
     bytes*: int64
@@ -70,6 +71,10 @@ proc accessOf(t: Totals): Access =
   elif t.denied > 0: acRoot
   else: acOk
 
+proc statTime(path: string): int64 =
+  try: getLastModificationTime(path).toUnix
+  except CatchableError: 0
+
 # --- catalog scan ------------------------------------------------------------
 
 proc realPath(p: string): string =
@@ -81,7 +86,8 @@ proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache,
   ## Resolves every catalog location to the paths that exist here and queues
   ## them. Each path is scanned once: a location nested inside another is
   ## left out of the outer one, and a path named twice goes to the first.
-  ## Roots found in `stored` are taken from there instead of being scanned.
+  ## Roots found in `stored` are taken from there instead of being scanned,
+  ## unless something was added to or removed from them since.
   ## Locations that `wanted` turns down are not scanned and get no row, but
   ## they still keep their paths out of the locations around them, so the
   ## rows that remain show the same sizes as in a full scan.
@@ -181,7 +187,8 @@ proc plan*(s: ptr Scanner, cat: Catalog, stored: ScanCache,
       let split = item.split
       s.claim item.path
       var root: int
-      if item.path in stored.roots and stored.roots[item.path].split == split:
+      if item.path in stored.roots and stored.roots[item.path].split == split and
+          statTime(item.path) <= stored.roots[item.path].taken:
         let c = stored.roots[item.path]
         root = s.addKnown(item.path, "", -1, c.row.bytes, c.row.files, c.row.newest,
                           c.row.denied, c.row.protected)
@@ -250,7 +257,8 @@ proc catalogRows*(s: ptr Scanner, cat: Catalog, plan: CatalogPlan, f: Filters,
         own.denied += kt.denied
         own.protected += kt.protected
         if loc.each and not ls.globbed:
-          items.add Row(label: s.found[ki].name, bytes: kt.bytes, files: kt.files)
+          items.add Row(label: s.found[ki].name, bytes: kt.bytes, files: kt.files,
+                        paths: @[tildePath(s.found[ri].path / s.found[ki].name)])
       if loc.each and ls.globbed:
         items.add Row(label: extractFilename(s.found[ri].path), bytes: own.bytes,
                       files: own.files, path: tildePath(s.found[ri].path))
@@ -276,17 +284,19 @@ proc catalogRows*(s: ptr Scanner, cat: Catalog, plan: CatalogPlan, f: Filters,
                   files: total.files, verdict: verdictOf(loc.safe), access: access,
                   note: loc.note, clean: loc.clean)
     for p in ls.paths: row.paths.add tildePath(p)
+    row.children = itemRows(items, total.bytes, f)
     # Items that share a name are told apart by their paths.
     var names: HashSet[string]
     var clash = false
-    for it in items:
+    for it in row.children:
       if names.containsOrIncl(it.label): clash = true
     if clash:
-      for it in items:
+      for it in row.children:
         if it.path.len > 0:
           it.label = it.path
           it.path = ""
-    row.children = itemRows(items, total.bytes, f)
+        elif it.paths.len > 0:
+          it.path = it.paths[0]
     var withPaths = false
     for c in row.children:
       if c.path.len > 0: withPaths = true
@@ -336,10 +346,6 @@ proc catalogRows*(s: ptr Scanner, cat: Catalog, plan: CatalogPlan, f: Filters,
 
 # --- project scan ------------------------------------------------------------
 
-proc statTime(path: string): int64 =
-  try: getLastModificationTime(path).toUnix
-  except CatchableError: 0
-
 proc lastWorkedOn(project, stopAt: string, cache: var Table[string, int64]): int64 =
   ## When the repository that holds `project` last saw a commit, checkout,
   ## stage or fetch; 0 outside a repository.
@@ -367,10 +373,18 @@ proc stopFor(project: string, roots: seq[string]): string =
   for r in roots:
     if project == r or project.startsWith(r & DirSep): result = r
 
+proc matches(found: Found, rule: ProjectRule, roots: seq[string], text: string): bool =
+  ## Whether `text` occurs in the rule's name or in the path below the
+  ## searched directory, without regard to case.
+  if text.len == 0: return true
+  let t = text.toLowerAscii
+  let below = found.path[min(stopFor(found.project, roots).len, found.path.len) .. ^1]
+  t in below.toLowerAscii or t in rule.name.toLowerAscii
+
 proc wantedArtifacts*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters): seq[int] =
   ## The artifact directories the filters can show, decided from what the
-  ## search found, before anything is sized. `--older` and `--safe` then
-  ## read only those.
+  ## search found, before anything is sized. `--older`, `--safe` and
+  ## `--filter` then read only those.
   let now = getTime().toUnix
   var gitTimes: Table[string, int64]
   var ages: Table[string, int64]
@@ -385,6 +399,7 @@ proc wantedArtifacts*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filte
     let mtime = ages[found.project]
     if f.olderDays > 0 and (mtime == 0 or now - mtime < int64(f.olderDays) * 86400): continue
     if f.safeOnly and cat.rules[found.rule].safe != sYes: continue
+    if not found.matches(cat.rules[found.rule], roots, f.text): continue
     result.add i
 
 proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
@@ -416,6 +431,7 @@ proc projectRows*(s: ptr Scanner, cat: Catalog, roots: seq[string], f: Filters,
       t.add found.slot
       if mtime == 0: mtime = found.projectMtime
       if f.safeOnly and rule.safe != sYes: continue
+      if not found.matches(rule, roots, f.text): continue
       if t.bytes == 0: continue
       var label = found.path
       if label.startsWith(project & DirSep): label = label[project.len + 1 .. ^1]

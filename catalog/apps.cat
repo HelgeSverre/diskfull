@@ -129,7 +129,7 @@ about = Installer and updater that manages JetBrains IDE installs and can keep p
   @ Junie CLI versions
   kind = versions
   safe = caution
-  note = One folder per Junie CLI release installed by Toolbox; the one the current symlink points to is in use and the older ones are leftovers.
+  note = One folder per Junie CLI release, installed by its own updater; the one the `current` symlink points to is in use and the older ones are leftovers.
   mac = ~/.local/share/junie/versions
   linux = {data}/junie/versions
   each = true

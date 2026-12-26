@@ -199,6 +199,15 @@ proc parseCatalog*(text: string, cat: var Catalog, platformKey = PlatformKey) =
       of "about": cat.tools[^1].about = value
       else: discard
 
+proc matches*(tool: Tool, loc: Location, text: string): bool =
+  ## Whether `text` occurs in the tool's name or in the location's title or
+  ## paths, without regard to case.
+  let t = text.toLowerAscii
+  for s in [tool.id, tool.name, loc.title, loc.detail]:
+    if t in s.toLowerAscii: return true
+  for p in loc.paths:
+    if t in p.toLowerAscii: return true
+
 proc parseSkipList*(text: string, cat: var Catalog) =
   for raw in text.splitLines:
     let t = stripComment(raw).strip()

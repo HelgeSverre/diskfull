@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- New flag `-f`, `--filter <text>`: shows only what has the text in its name
+  or path, whatever its size. `diskfull -f junie` scans nothing else. It also
+  works with a project folder and with `--list`.
+- A stored location is scanned again when something was added to or removed
+  from its folder, and deleted wildcard matches are left out, so a cleanup
+  shows up without `-r`.
+- Child rows that share a name show their paths, and `--json` gives the path
+  of every child row.
+- Junie CLI versions: the note names Junie's own updater, not Toolbox.
+
 ## 0.1.8
 
 - New location: the command-line trash at `~/.local/share/Trash` on macOS,
